@@ -4,7 +4,7 @@
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** consolidado
 **Última verificação contra o código:** 17/10/2026
-**Última revisão documental:** 17/10/2026
+**Última revisão documental:** 30/11/2026
  
 ---
  
@@ -49,7 +49,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Certificados | 🟡 | Tela de cadastro | [portfolio.md](portfolio/portfolio.md) |
 | Jornada de entrada | 🟡 | Onboarding pós-cadastro | [how-to-join.md](jornada-de-entrada/jornada-de-entrada-how-to-join.md) |
 | **Feedback e reputação** | 🔴 | Rotas v2 + tela de avaliação | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
-| Dashboard do membro | 🔴 | A tela inteira | [dashboard-membro.md](dashboard/dashboard-membro.md) |
+| Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
 | Fórum | ⚪ | Tudo | — |
@@ -74,7 +74,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 4 | Rotas de feedback v2 | ⛔ `POST /api/feedback` ainda recebe `rating` (v1) |
 | 5 | Tela `/dashboard/feedbacks` | ⛔ O meio que falta entre API e portfólio |
 | 6 | Bloco de corroborações no portfólio | ⛔ Onde o sinal se torna público |
-| 7 | Dashboard do membro (parcial) | ⛔ Blocos de projeto e perfil não dependem do feedback |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos pronto (#315); perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  
@@ -120,11 +120,15 @@ de 3; `rating` eliminado; denúncia ao avaliar e em cada texto recebido; lista
 final de 7 eixos. **Ainda em aberto:** revisão jurídica do acesso às avaliações
 por quem não avaliou.
  
-### 🔴 Dashboard do membro
- 
-`/dashboard` é a **primeira tela pós-login** e hoje é placeholder de 24 linhas.
-Agora possui documento de produto — a lacuna apontada na revisão anterior foi
-preenchida.
+### 🟡 Dashboard do membro
+
+`/dashboard` é a **primeira tela pós-login**. Deixou de ser placeholder: mostra
+os projetos que a pessoa criou e os que assumiu, agrupados por status (#315),
+via `src/lib/dashboard.service.ts`.
+
+Faltam os blocos de pendências e de reputação, que dependem do feedback v2, e o
+de primeiros passos, que depende da definição de "perfil completo". Detalhes em
+`dashboard-membro.md`, seção 10.
  
 ### 🟡 Exclusão de conta
  
@@ -251,3 +255,4 @@ documento de produto novo; ao descobrir divergência.
 | 18/08/2026 | Encerramento de projeto isolado como bloqueio do feedback; ordem de execução; decisões de feedback fechadas; divergências corrigidas registradas; adicionados Dashboard do Membro e Exclusão de Conta 
 | 17/10/2026 | Nova verificação contra o código: encerramento manual e migration v2 concluídos, feedback desbloqueado; exclusão de conta reclassificada e regra de anonimização registrada; SEC-03 e BUG-02 resolvidas; decisões pendentes da mantenedoria (seção 6A) |
 | 25/10/2026 | Seção 6.4: correções de acesso (PR #889) e de exibição do feedback (PR #891) registradas |
+| 30/11/2026 | Dashboard do membro passa a 🟡 com o bloco de projetos (#315); link do documento corrigido |

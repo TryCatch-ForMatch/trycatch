@@ -11,6 +11,7 @@ Permite criar, listar, atualizar, excluir, contar e resumir projetos cadastrados
     ├── [id]/route.ts
     ├── count/route.ts
     ├── summary/route.ts
+    ├── user/route.ts
     └── route.ts
 ```
 
@@ -27,6 +28,8 @@ Permite criar, listar, atualizar, excluir, contar e resumir projetos cadastrados
 | DELETE   | `/api/team-project/:id`       | Remove um projeto pelo ID                         | -                                                 |
 | GET      | `/api/team-project/count`     | Retorna a quantidade total de projetos            | `count`                                           |
 | GET      | `/api/team-project/summary`   | Retorna um resumo dos projetos                    | `id`, `name`, `description`, `deadline`, `skills`, `stack-status (stacksFilled, stacksTotal)`,  |
+| GET      | `/api/team-project/user`      | Projetos criados e assumidos pela pessoa logada (`dashboard.service.ts`) | `createdProjects`, `joinedProjects`, cada um com `id`, `name`, `description`, `deadline`, `status`, `skills`, `stacksFilled`, `stacksTotal` |
+| PATCH    | `/api/team-project/user`      | Conclui um projeto `EM_ANDAMENTO` com todas as stacks assumidas (só o owner) | `id`, `status` (`CONCLUIDO`)                      |
 
 **Campos principais:**
 - `id`: Identificador do projeto

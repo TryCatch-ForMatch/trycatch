@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão inicial proposta — requer validação
-**Status da implementação:** 🔴 não iniciada — `/dashboard` é placeholder de 24 linhas
+**Status da implementação:** 🟡 parcial — bloco de projetos no ar (#315); demais blocos pendentes
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > 📌 **Este documento preenche uma lacuna.** Existe o épico
@@ -167,12 +167,40 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
  
 ## 10. Relação com implementação técnica
  
-- Depende de agregações novas (pendências, contagem de feedback, projetos por
-  status);
-- Recomendado um `dashboard.service.ts` seguindo o padrão de
-  `portfolio.service.ts`;
-- Server Component chamando o serviço diretamente, sem fetch interno;
+- Depende de agregações novas (pendências, contagem de feedback);
 - Rota `GET /api/dashboard/feedbacks` já existe e pode ser reaproveitada.
+
+### 10.1 O que já está implementado
+
+| Bloco | Situação | Onde |
+|---|---|---|
+| Projetos (4.2) | 🟢 | `src/components/Dashboard/UserProjects/` |
+| Pendências (4.1) | 🔴 | — |
+| Reputação e portfólio (4.3) | 🔴 | — |
+| Primeiros passos (4.4) | 🔴 | — |
+
+- **Serviço:** `src/lib/dashboard.service.ts`, função `getUserProjects(userId)`.
+  Uma consulta busca os projetos em que a pessoa é dona ou assumiu stack e os
+  separa em `createdProjects` e `joinedProjects`, cada um com `status`.
+- **Página:** `src/app/(private)/dashboard/page.tsx` é Server Component e chama o
+  serviço diretamente, sem fetch interno.
+- **API:** `GET /api/team-project/user` usa o mesmo serviço; a regra não fica
+  duplicada entre rota e página.
+- **Bloco de projetos:** agrupado em Abertos (`BUSCANDO`), Em produção
+  (`EM_ANDAMENTO`) e Finalizados (`CONCLUIDO`), sem grupo vazio. Cada card
+  indica, em texto, se a pessoa criou ou assumiu o projeto e leva a
+  `/dashboard/team-projects/[id]`, onde está a ação de concluir. Sem projetos,
+  a pessoa vê os caminhos para a listagem e para o cadastro.
+
+### 10.2 Divergências conhecidas
+
+- **Textos em `MESSAGES` (seção 8):** `src/constants/messages.ts` importa
+  `next/server` e não pode ser usado em componentes de interface sem quebrar os
+  testes (jsdom). Os textos do dashboard ficam no componente, como no restante
+  da interface.
+- **`ADMIN` (seção 5):** o documento prevê a mesma estrutura para `ADMIN`, mas
+  `/dashboard` redireciona quem é `ADMIN` para `/dashboard/admin-page`.
+  Comportamento mantido até decisão da mantenedoria.
 ---
  
 ## 11. Dependências
@@ -182,7 +210,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Encerramento manual de projeto (#553) | 🔴 bloqueia a pendência de avaliação |
 | Modelo de feedback v2 | 🔴 bloqueia o bloco de reputação |
 | Perfil e portfólio | 🟢 prontos |
-| Projetos | 🟡 parcial |
+| Projetos | 🟢 bloco de projetos implementado (#315) |
  
 **O dashboard pode ser construído em partes.** Blocos de projeto, perfil e
 primeiros passos não dependem do feedback e podem ir ao ar antes.
@@ -212,4 +240,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | Versão | Alteração |
 |---|---|
 | Inicial | Criação do documento para cobrir a lacuna do épico #630 |
+| 30/11/2026 | Bloco de projetos implementado (#315); seção 10 com o que está no ar e as divergências conhecidas |
  
