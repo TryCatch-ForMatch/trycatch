@@ -21,7 +21,7 @@ interface UserProject {
 }
 
 interface UserProjectsProps {
-  projects: UserProjectsData;
+  readonly projects: UserProjectsData;
 }
 
 export function UserProjects({ projects }: UserProjectsProps) {

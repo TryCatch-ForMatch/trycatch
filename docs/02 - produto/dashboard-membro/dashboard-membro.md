@@ -174,7 +174,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 
 | Bloco | Situação | Onde |
 |---|---|---|
-| Projetos (4.2) | 🟢 | `src/components/Dashboard/UserProjects/` |
+| Projetos (4.2) | 🟡 | `src/components/Dashboard/UserProjects/` — faltam o destaque da stack assumida e o link para o feedback dos concluídos |
 | Pendências (4.1) | 🔴 | — |
 | Reputação e portfólio (4.3) | 🔴 | — |
 | Primeiros passos (4.4) | 🔴 | — |
@@ -191,6 +191,9 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   indica, em texto, se a pessoa criou ou assumiu o projeto e leva a
   `/dashboard/team-projects/[id]`, onde está a ação de concluir. Sem projetos,
   a pessoa vê os caminhos para a listagem e para o cadastro.
+- **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
+  projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
+  projeto (depende do feedback v2).
 
 ### 10.2 Divergências conhecidas
 
@@ -210,7 +213,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Encerramento manual de projeto (#553) | 🔴 bloqueia a pendência de avaliação |
 | Modelo de feedback v2 | 🔴 bloqueia o bloco de reputação |
 | Perfil e portfólio | 🟢 prontos |
-| Projetos | 🟢 bloco de projetos implementado (#315) |
+| Projetos | 🟡 bloco de projetos implementado (#315), sem o destaque da stack nem o link para o feedback |
  
 **O dashboard pode ser construído em partes.** Blocos de projeto, perfil e
 primeiros passos não dependem do feedback e podem ir ao ar antes.

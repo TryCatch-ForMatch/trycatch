@@ -122,13 +122,15 @@ por quem não avaliou.
  
 ### 🟡 Dashboard do membro
 
-`/dashboard` é a **primeira tela pós-login**. Deixou de ser placeholder: mostra
-os projetos que a pessoa criou e os que assumiu, agrupados por status (#315),
-via `src/lib/dashboard.service.ts`.
+`/dashboard` é a **primeira tela pós-login**. Deixou de ser placeholder: para
+quem não é `ADMIN`, mostra os projetos que a pessoa criou e os que assumiu,
+agrupados por status (#315), via `src/lib/dashboard.service.ts`. Quem é `ADMIN`
+continua indo para `/dashboard/admin-page`.
 
-Faltam os blocos de pendências e de reputação, que dependem do feedback v2, e o
-de primeiros passos, que depende da definição de "perfil completo". Detalhes em
-`dashboard-membro.md`, seção 10.
+No bloco de projetos, faltam o destaque da stack assumida e o link para o
+feedback dos projetos concluídos. Faltam também os blocos de pendências e de
+reputação, que dependem do feedback v2, e o de primeiros passos, que depende da
+definição de "perfil completo". Detalhes em `dashboard-membro.md`, seção 10.
  
 ### 🟡 Exclusão de conta
  
