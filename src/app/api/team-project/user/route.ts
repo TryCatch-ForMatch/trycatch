@@ -5,6 +5,7 @@ import { checkAuth } from '@/lib/check-auth';
 import { z } from 'zod';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
+import { getUserProjects } from '@/lib/dashboard.service';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
 
@@ -22,60 +23,7 @@ export async function GET() {
   if (!authorized || !session) return response;
 
   try {
-    // Projetos criados pelo usuário
-    const createdProjects = await prisma.project.findMany({
-      where: { ownerId: session.user.id },
-      include: {
-        skills: { include: { skill: true } },
-        stacks: true,
-        stacksTaken: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    // Projetos que o usuário assumiu via StackTaken
-    const takenRecords = await prisma.stackTaken.findMany({
-      where: { userId: session.user.id },
-      select: { projectId: true },
-    });
-
-    const projectIdsFromTaken = Array.from(
-      new Set(takenRecords.map((r) => r.projectId))
-    );
-
-    // Exclui os projetos que o usuário já criou para não duplicar
-    const projectsFromTaken = await prisma.project.findMany({
-      where: {
-        id: { in: projectIdsFromTaken },
-        NOT: { ownerId: session.user.id },
-      },
-      include: {
-        skills: { include: { skill: true } },
-        stacks: true,
-        stacksTaken: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    // Função para formatar projetos no estilo summary
-    const formatProject = (p: (typeof createdProjects)[0]) => ({
-      id: p.id,
-      name: p.name,
-      description: p.description,
-      deadline: p.deadline.toISOString(),
-      skills: p.skills.map((ps) => ({
-        id: ps.skill.id,
-        name: ps.skill.name,
-        iconUrl: ps.skill.iconUrl,
-      })),
-      stacksFilled: p.stacksTaken.length,
-      stacksTotal: p.stacks.length,
-    });
-
-    const result = {
-      createdProjects: createdProjects.map(formatProject),
-      joinedProjects: projectsFromTaken.map(formatProject),
-    };
+    const result = await getUserProjects(session.user.id);
 
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
