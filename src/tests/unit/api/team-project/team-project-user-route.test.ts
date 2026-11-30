@@ -73,6 +73,29 @@ describe('GET /api/team-project/user', () => {
     authorizeUser();
   });
 
+  it('deve retornar os projetos criados e assumidos com o status', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([
+      {
+        id: projectId,
+        name: 'Projeto',
+        description: 'Descrição',
+        deadline: new Date('2026-12-31T00:00:00.000Z'),
+        status: ProjectStatus.EM_ANDAMENTO,
+        ownerId,
+        skills: [],
+        _count: { stacks: 2, stacksTaken: 1 },
+      },
+    ]);
+
+    const response = await GET();
+    const body = await response?.json();
+
+    expect(response?.status).toBe(200);
+    expect(body.createdProjects).toHaveLength(1);
+    expect(body.createdProjects[0].status).toBe(ProjectStatus.EM_ANDAMENTO);
+    expect(body.joinedProjects).toEqual([]);
+  });
+
   it('deve registrar erro estruturado quando a busca falhar', async () => {
     (prisma.project.findMany as jest.Mock).mockRejectedValue(
       new Error('Database error')
