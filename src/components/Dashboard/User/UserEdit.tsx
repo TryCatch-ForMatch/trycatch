@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -34,6 +34,17 @@ const userEditFormSchema = z.object({
 
 type UserEditFormValues = z.infer<typeof userEditFormSchema>;
 
+const AVATAR_MAX_SIZE = 2 * 1024 * 1024;
+const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
+
+async function uploadAvatar(file: File): Promise<string | undefined> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const { data: json } = await apiTryCatch.post('/upload/avatar', formData);
+  return json?.data?.url;
+}
+
 interface UserEditProps {
   user: User;
 }
@@ -58,39 +69,60 @@ export function UserEdit({ user }: UserEditProps) {
       bio: user.bio || '',
     },
   });
-  const avatarPreview = watch('avatar');
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const savedAvatar = watch('avatar');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [localPreview, setLocalPreview] = useState<string | null>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+  const avatarPreview = localPreview ?? savedAvatar;
 
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+  useEffect(() => {
+    return () => {
+      if (localPreview) URL.revokeObjectURL(localPreview);
+    };
+  }, [localPreview]);
+
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
-    setUploadingAvatar(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const { data: json } = await apiTryCatch.post('/upload/avatar', formData);
-
-      const urlEnviada = json?.data?.url;
-      if (urlEnviada) {
-        setValue('avatar', urlEnviada, { shouldValidate: true });
-        toast.success('Avatar atualizado com sucesso!');
-      } else {
-        toast.error('Servidor não retornou a URL do avatar');
-      }
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Falha no upload do avatar'));
-    } finally {
-      setUploadingAvatar(false);
+    if (!AVATAR_TYPES.includes(file.type)) {
+      toast.error('Formato não suportado. Envie PNG, JPEG ou WebP.');
+      return;
     }
+
+    if (file.size > AVATAR_MAX_SIZE) {
+      toast.error('A imagem deve ter no máximo 2 MB.');
+      return;
+    }
+
+    setAvatarFile(file);
+    setLocalPreview(URL.createObjectURL(file));
   }
 
   const onSubmit = async (values: UserEditFormValues) => {
-    try {
-      await apiTryCatch.put(`/user/${user.id}`, values);
+    let avatar = values.avatar;
 
+    if (avatarFile) {
+      try {
+        avatar = await uploadAvatar(avatarFile);
+      } catch (error) {
+        toast.error(getApiErrorMessage(error, 'Falha no upload do avatar'));
+        return;
+      }
+
+      if (!avatar) {
+        toast.error('Servidor não retornou a URL do avatar');
+        return;
+      }
+    }
+
+    try {
+      await apiTryCatch.put(`/user/${user.id}`, { ...values, avatar });
+
+      setValue('avatar', avatar ?? '');
+      setAvatarFile(null);
+      setLocalPreview(null);
       toast.success('Perfil atualizado com sucesso!');
       router.refresh();
     } catch (error) {
@@ -103,7 +135,9 @@ export function UserEdit({ user }: UserEditProps) {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="flex flex-col items-center gap-4">
-            <Label className="text-base font-semibold">Avatar</Label>
+            <Label htmlFor="avatar-upload" className="text-base font-semibold">
+              Avatar
+            </Label>
 
             {avatarPreview && (
               <Image
@@ -118,19 +152,25 @@ export function UserEdit({ user }: UserEditProps) {
             <Button
               type="button"
               variant="outline"
-              disabled={uploadingAvatar}
+              disabled={isSubmitting}
               onClick={() => avatarInputRef.current?.click()}
             >
-              {uploadingAvatar ? 'Enviando...' : 'Escolher imagem'}
+              Escolher imagem
             </Button>
+
+            {avatarFile && (
+              <p className="text-sm text-muted-foreground">
+                A nova imagem será enviada ao salvar as alterações.
+              </p>
+            )}
 
             <Input
               ref={avatarInputRef}
               id="avatar-upload"
               type="file"
-              accept="image/*"
+              accept={AVATAR_TYPES.join(',')}
               onChange={handleAvatarChange}
-              disabled={uploadingAvatar}
+              disabled={isSubmitting}
               tabIndex={-1}
               aria-hidden
               className="hidden"
