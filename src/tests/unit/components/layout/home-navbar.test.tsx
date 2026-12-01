@@ -81,6 +81,17 @@ describe('HomeNavBar', () => {
       expect(screen.getAllByRole('list')).toHaveLength(1);
     });
 
+    it('fecha o menu do celular ao clicar no botão Login', async () => {
+      renderWithStatus('unauthenticated');
+      await openMobileMenu();
+
+      await userEvent.click(
+        within(mobileList()).getByRole('link', { name: 'Login' })
+      );
+
+      expect(screen.getAllByRole('list')).toHaveLength(1);
+    });
+
     it('foca o primeiro link ao abrir e devolve o foco ao botão com Esc', async () => {
       renderWithStatus('unauthenticated');
       await openMobileMenu();
