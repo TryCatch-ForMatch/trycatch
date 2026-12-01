@@ -10,8 +10,10 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   const params = await context.params;
+  // Só ADMIN: a resposta traz a autoria da avaliação (`fromUser`), que nunca é
+  // exibida para quem participa (seção 7 do documento de feedback).
   const { authorized, response, session } = await checkAuth({
-    allowedRoles: ROLE_GROUPS.ALL,
+    allowedRoles: ROLE_GROUPS.ADMIN,
   });
   if (!authorized || !session) return response;
 
