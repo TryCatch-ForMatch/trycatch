@@ -17,6 +17,11 @@ import { toast } from 'sonner';
 import Image from 'next/image';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import {
+  AVATAR_MAX_SIZE,
+  AVATAR_MESSAGES,
+  AVATAR_TYPES,
+} from '@/lib/validations/avatar.schema';
 
 const userEditFormSchema = z.object({
   name: z.string().min(1, 'O nome é obrigatório.'),
@@ -33,9 +38,6 @@ const userEditFormSchema = z.object({
 });
 
 type UserEditFormValues = z.infer<typeof userEditFormSchema>;
-
-const AVATAR_MAX_SIZE = 2 * 1024 * 1024;
-const AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 
 async function uploadAvatar(file: File): Promise<string | undefined> {
   const formData = new FormData();
@@ -87,12 +89,12 @@ export function UserEdit({ user }: UserEditProps) {
     if (!file) return;
 
     if (!AVATAR_TYPES.includes(file.type)) {
-      toast.error('Formato não suportado. Envie PNG, JPEG ou WebP.');
+      toast.error(AVATAR_MESSAGES.invalidType);
       return;
     }
 
     if (file.size > AVATAR_MAX_SIZE) {
-      toast.error('A imagem deve ter no máximo 2 MB.');
+      toast.error(AVATAR_MESSAGES.tooLarge);
       return;
     }
 
