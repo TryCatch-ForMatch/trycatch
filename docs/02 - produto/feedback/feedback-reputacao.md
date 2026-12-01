@@ -357,16 +357,31 @@ Restrições:
 1. Owner marca o projeto como `CONCLUIDO`;
 2. Todos os participantes recebem notificação por e-mail e pendência no dashboard,
    com o aviso obrigatório da seção 8 (prazo de 14 dias e consequência);
-3. A pessoa acessa `/dashboard/feedbacks`, aba "Pendentes";
-4. Vê a lista dos colegas daquele projeto, com a stack que cada um assumiu;
-5. Para cada colega:
+3. No detalhe do projeto (`/dashboard/team-projects/[id]`), quem participou vê:
+   - um aviso no topo, com quantas pessoas faltam avaliar, a data em que a janela
+     fecha, o aviso obrigatório da seção 8 e o botão "Avaliar a equipe";
+   - um selo **"Avaliar"** no nome de cada colega que ainda não avaliou. Se o
+     colega assumiu mais de uma stack, todas as etiquetas dele mostram o mesmo
+     estado, porque a avaliação é por pessoa.
+
+   O aviso e o selo levam à aba "Pendentes"; o formulário não é repetido nesta
+   tela;
+4. A pessoa acessa `/dashboard/feedbacks`, aba "Pendentes";
+5. Vê a lista dos colegas daquele projeto, com a stack que cada um assumiu;
+6. Para cada colega:
    - seleciona até 3 eixos (ou nenhum),
    - opcionalmente escreve o feedback de desenvolvimento,
    - se escreveu, decide se autoriza publicação,
    - se necessário, usa **"Relatar um problema com esta pessoa"** (seção 7.1);
-6. Envia. **Não há edição depois.** A interface deve avisar disso antes do envio,
+7. Envia. **Não há edição depois.** A interface deve avisar disso antes do envio,
    junto com o aviso da seção 6.5 de `governanca-dados-lgpd.md` (o que acontece
    com as avaliações dadas se a conta for excluída).
+
+> 🔒 **Pendências são de quem vê.** O aviso e o selo do passo 3 mostram só o
+> que **a própria pessoa** ainda deve. A interface nunca mostra se outra pessoa
+> já avaliou alguém, nem quem avaliou quem: isso quebraria o anonimato (seção 7)
+> e a proteção contra retaliação (seção 8).
+
 ### 10.2 Receber
  
 1. Notificação por e-mail: existe feedback novo (sem conteúdo);
@@ -670,3 +685,4 @@ Documentos técnicos relacionados:
 | 02/11/2026 | `rating` **eliminado**: fora do formulário e removido do schema |
 | 02/11/2026 | Denúncia em dois momentos: ao avaliar ("Relatar um problema com esta pessoa") e em cada texto recebido ("Denunciar abuso ou desrespeito") |
 | 02/11/2026 | Eixos: sai *Entrega no prazo* (prazo incorporado a *Entrega o que assume*); entra *Encara stack que não conhecia*; *Puxa a equipe junto* vira *Ajuda a equipe a avançar*; *Recebe revisão sem travar o time* vira *Ouve a crítica e ajusta* |
+| 01/12/2026 | Detalhe do projeto passa a mostrar a quem participou as próprias pendências: aviso no topo e selo "Avaliar" no nome de cada colega ainda não avaliado (#948). Nunca mostra as avaliações de outras pessoas |
