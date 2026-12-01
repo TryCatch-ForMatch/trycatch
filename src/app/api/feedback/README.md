@@ -26,6 +26,5 @@ Permite criar e listar feedbacks relacionados a projetos e usuários.
 - `projectId`: Projeto relacionado ao feedback
 - `fromUserId`: Usuário que enviou o feedback
 - `toUserId`: Usuário que recebeu o feedback
-- `rating`: Nota ou avaliação (ex: número de estrelas)
 - `comment`: Comentário textual do feedback
 - `createdAt`: Data de criação do feedback

@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão 2.1 — regras do ciclo de avaliação definidas (02/11/2026)
-**Status da implementação:** 🔴 não iniciada — schema v2 aplicado (PR #723); faltam a migration desta versão (seção 12.1), as rotas e as telas. A API antiga ainda recebe `rating`
+**Status da implementação:** 🔴 não iniciada — schema desta versão pronto (#911): `rating` removido, eixos atualizados, `Project.completedAt`, denúncias e liberações. Faltam as rotas e as telas
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > ⚠️ **Esta versão substitui a v1.** A v1 previa `rating` numérico agregado como
@@ -468,11 +468,17 @@ enum FeedbackAttrEnum {
 }
 ```
 
-> 🛠️ **Migration pendente (decisões de 02/11/2026):** o banco ainda tem
-> `rating` e o valor `ENTREGA_NO_PRAZO` no enum. A próxima migration remove os
-> dois, acrescenta `ENCARA_STACK_NOVA` e cria a estrutura de denúncia da seção
-> 7.1, o registro de liberação por pedido da seção 8 e `Project.completedAt`, a
-> data que marca o início da janela de 14 dias (a definir na issue de schema).
+> ✅ **Migration aplicada (#911, decisões de 02/11/2026):**
+> `20261201160736_feedback_v2_ciclo` remove `rating`, troca `ENTREGA_NO_PRAZO`
+> por `ENCARA_STACK_NOVA` (registros antigos passam a `ENTREGA_O_COMBINADO`) e
+> cria:
+>
+> - `Project.completedAt`: data de conclusão, preenchida por
+>   `PATCH /api/team-project/user`. Marca o início da janela de 14 dias;
+> - `FeedbackReport`: denúncias da seção 7.1, com tipo (`RECEIVED_TEXT` ou
+>   `TEAM_MEMBER`), situação (`OPEN` ou `RESOLVED`) e quem resolveu;
+> - `FeedbackRelease`: liberação por pedido da seção 8, única por pessoa e
+>   projeto, com quem liberou e o motivo.
  
 > ✅ **Decidido em 19/08/2026** pela
 > [spike de schema](../../03%20-%20tecnico/spikes/spike-schema-atributos-feedback.md):
@@ -628,7 +634,7 @@ Documentos técnicos relacionados:
  
 1. ✅ ~~Encerramento manual de projeto~~ — disponível desde o PR #708
 2. ✅ ~~Spike de schema~~ — concluída em 19/08/2026: tabela relacional
-3. 🛠️ Migration + rotas (criação, agregação, publicação de texto)
+3. 🛠️ ~~Migration~~ (#911) + rotas (criação, agregação, publicação de texto)
 4. 🖥️ Tela `/dashboard/feedbacks` (abas Pendentes e Recebidos)
 5. 🎨 Bloco de corroborações no portfólio público
 6. ✉️ E-mail de notificação (sem conteúdo)
