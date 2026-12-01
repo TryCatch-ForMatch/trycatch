@@ -15,16 +15,21 @@ Esta pasta contém as rotas para upload de avatar de usuário, utilizando o Clou
 
 | Método   | Rota                   | Descrição                       | Campos principais         |
 |----------|------------------------|---------------------------------|--------------------------|
-| POST     | `/api/upload/avatar`   | Faz upload de avatar do usuário | `file` (imagem), `userId`|
+| POST     | `/api/upload/avatar`   | Faz upload de avatar do usuário | `file` (imagem)          |
 
 **Campos principais:**
 - `file`: Arquivo de imagem enviado para ser usado como avatar
-- `userId`: Identificador do usuário (pode ser obtido da sessão/autenticação)
+
+**Resposta:** `data.url`, a URL da imagem no Cloudinary.
 
 ---
 
 ## 🔒 Observações
 
-- A rota pode exigir autenticação.
-- O arquivo é validado antes do upload (tipo, tamanho, etc).
-- O avatar é salvo no Cloudinary e o caminho é atualizado no perfil do usuário.
+- Exige sessão ativa (qualquer papel).
+- Aceita PNG, JPEG ou WebP de até 2 MB.
+- O arquivo é salvo em `avatars/<id da pessoa logada>`, sobrescrevendo o anterior.
+- A rota **não** altera o perfil: ela devolve a URL, e quem chama grava o
+  avatar com `PUT /api/user/:id`.
+- Na tela de perfil, o upload só acontece ao salvar as alterações; selecionar a
+  imagem mostra apenas o preview local.

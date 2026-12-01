@@ -140,6 +140,56 @@ formato de resposta** — não escolha por conta própria. Oriente a pessoa a
 perguntar na própria issue. É contribuição legítima, e ensina que perguntar faz
 parte do trabalho.
 
+### Assumir a issue
+
+Toda issue em trabalho precisa estar **atribuída a quem está fazendo** e com o
+card em **In Progress** no quadro do projeto. É assim que a equipe sabe quem
+está em quê e evita duas pessoas na mesma tarefa.
+
+Se a ferramenta tiver o `gh`, faça isto depois de confirmar o entendimento e
+antes de escrever código:
+
+1. **Confira o estado da issue** (`gh issue view <número> --json assignees,projectItems`):
+   - **Sem ninguém atribuído:** siga para o passo 2.
+   - **Atribuída à própria pessoa:** confira só o card (passo 3).
+   - **Atribuída a outra pessoa:** **não assuma.** Oriente a pessoa a perguntar
+     na issue se pode pegar a tarefa, ou a escolher outra.
+   - **Card em Blocked:** a issue depende de outra que ainda não terminou. Não
+     comece; mostre de qual ela depende e ajude a escolher outra.
+2. **Peça confirmação e atribua:** atribuir e mover o card mudam o quadro de
+   todo mundo, então confirme antes:
+
+   > Vou atribuir a issue #123 a você e mover o card para In Progress. Posso?
+
+   ```bash
+   gh issue edit <número> --add-assignee @me
+   ```
+3. **Mova o card para In Progress:**
+
+   ```bash
+   ITEM=$(gh project item-list 4 --owner TryCatch-ForMatch --format json --limit 1000 \
+     --jq '.items[] | select(.content.number == <número>) | .id')
+
+   gh project item-edit --id "$ITEM" \
+     --project-id PVT_kwDODK8KOs4A5pvn \
+     --field-id PVTSSF_lADODK8KOs4A5pvnzguafiI \
+     --single-select-option-id 47fc9ee4
+   ```
+
+   Os comandos de projeto pedem a permissão `project` no `gh`. Se der erro de
+   permissão, a pessoa roda `gh auth refresh -s project` e tenta de novo.
+
+**Sem permissão para atribuir ou mover o card:** quem ainda não é membro da
+organização não consegue se atribuir nem mexer no quadro. Nesse caso, oriente a
+pessoa a comentar na issue pedindo para ser atribuída:
+
+> Posso pegar esta issue?
+
+e a esperar a resposta da mantenedoria antes de começar.
+
+**Sem o `gh`:** oriente a pessoa a fazer o mesmo pela interface do GitHub, ou a
+comentar na issue como acima.
+
 ## Passo 4 — Criar a branch
 
 Sugira o nome seguindo a convenção do projeto:
@@ -318,7 +368,8 @@ Independentemente do nível, pare e pergunte diante de:
 - qual papel (`ADMIN`, `USER`, `MENTOR`) pode acessar o quê;
 - formato de resposta de API não documentado;
 - qualquer coisa que altere dado em produção;
-- alterações pendentes no working tree que você não sabe de onde vieram.
+- alterações pendentes no working tree que você não sabe de onde vieram;
+- issue atribuída a outra pessoa ou com o card em Blocked.
 
 **Nunca invente** nome de variável, regra de negócio, comportamento esperado ou
 valor de configuração. Se não está claro no código, na documentação ou na issue,
