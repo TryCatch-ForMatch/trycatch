@@ -9,7 +9,13 @@ import { cn } from '@/lib/utils';
 import { useEffect, useRef, useState } from 'react';
 import { navLinks } from './navLinks';
 
-function NavAuthButton({ className }: { className?: string }) {
+function NavAuthButton({
+  className,
+  onClick,
+}: {
+  className?: string;
+  onClick?: () => void;
+}) {
   const { status } = useSession();
 
   if (status === 'loading') {
@@ -23,7 +29,7 @@ function NavAuthButton({ className }: { className?: string }) {
       asChild
       className={cn('rounded-full bg-gray-400 hover:bg-gray-400/90', className)}
     >
-      <Link href={isAuthenticated ? '/dashboard' : '/login'}>
+      <Link href={isAuthenticated ? '/dashboard' : '/login'} onClick={onClick}>
         {isAuthenticated ? 'Dashboard' : 'Login'}
       </Link>
     </Button>
@@ -128,12 +134,17 @@ export function HomeNavBar() {
           >
             <ul className="flex flex-col gap-4 px-6 py-6 text-lg">
               {navLinks.map(({ href, label }) => (
-                <li key={href} onClick={() => setOpen(false)}>
-                  <Link href={href}>{label}</Link>
+                <li key={href}>
+                  <Link href={href} onClick={() => setOpen(false)}>
+                    {label}
+                  </Link>
                 </li>
               ))}
-              <li onClick={() => setOpen(false)}>
-                <NavAuthButton className="mt-2" />
+              <li>
+                <NavAuthButton
+                  className="mt-2"
+                  onClick={() => setOpen(false)}
+                />
               </li>
             </ul>
           </div>
