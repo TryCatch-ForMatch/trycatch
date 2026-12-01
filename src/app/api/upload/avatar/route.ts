@@ -8,15 +8,17 @@ import { checkAuth } from '@/lib/check-auth';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { buildResponse } from '@/constants/messages';
 import { logger } from '@/lib/logger';
+import {
+  AVATAR_MAX_SIZE,
+  AVATAR_MESSAGES,
+  AVATAR_TYPES,
+} from '@/lib/validations/avatar.schema';
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME!,
   api_key: process.env.CLOUDINARY_API_KEY!,
   api_secret: process.env.CLOUDINARY_API_SECRET!,
 });
-
-const TAMANHO_MAXIMO = 2 * 1024 * 1024; // 2 MB
-const TIPOS_ACEITOS = ['image/png', 'image/jpeg', 'image/webp'];
 
 export async function POST(req: NextRequest) {
   const { authorized, response, session } = await checkAuth({
@@ -38,18 +40,18 @@ export async function POST(req: NextRequest) {
 
     // Primeira barreira. O `type` vem do cliente e pode ser forjado — a
     // validação real de conteúdo fica com o Cloudinary, via `resource_type`.
-    if (!TIPOS_ACEITOS.includes(file.type)) {
+    if (!AVATAR_TYPES.includes(file.type)) {
       return buildResponse({
         success: false,
-        message: 'Formato não suportado. Envie PNG, JPEG ou WebP.',
+        message: AVATAR_MESSAGES.invalidType,
         status: 400,
       });
     }
 
-    if (file.size > TAMANHO_MAXIMO) {
+    if (file.size > AVATAR_MAX_SIZE) {
       return buildResponse({
         success: false,
-        message: 'A imagem deve ter no máximo 2 MB.',
+        message: AVATAR_MESSAGES.tooLarge,
         status: 400,
       });
     }
