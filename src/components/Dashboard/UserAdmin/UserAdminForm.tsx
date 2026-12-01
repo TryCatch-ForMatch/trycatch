@@ -27,6 +27,11 @@ import { ROLE_OPTIONS } from '@/lib/role-labels';
 import Image from 'next/image';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import {
+  AVATAR_MAX_SIZE,
+  AVATAR_MESSAGES,
+  AVATAR_TYPES,
+} from '@/lib/validations/avatar.schema';
 
 const userAdminSchema = z.object({
   name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
@@ -106,6 +111,18 @@ export function UserAdminForm() {
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (!AVATAR_TYPES.includes(file.type)) {
+      toast.error(AVATAR_MESSAGES.invalidType);
+      clearAvatar();
+      return;
+    }
+
+    if (file.size > AVATAR_MAX_SIZE) {
+      toast.error(AVATAR_MESSAGES.tooLarge);
+      clearAvatar();
+      return;
+    }
 
     setAvatarFile(file);
     setAvatarPreview(URL.createObjectURL(file));
@@ -187,8 +204,8 @@ export function UserAdminForm() {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="space-y-1">
-            <Label>Nome</Label>
-            <InputField {...register('name')} />
+            <Label htmlFor="new-user-name">Nome</Label>
+            <InputField id="new-user-name" {...register('name')} />
             {errors.name && (
               <p className="text-xs text-destructive">{errors.name.message}</p>
             )}
@@ -196,8 +213,12 @@ export function UserAdminForm() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1">
-              <Label>Email</Label>
-              <InputField type="email" {...register('email')} />
+              <Label htmlFor="new-user-email">Email</Label>
+              <InputField
+                id="new-user-email"
+                type="email"
+                {...register('email')}
+              />
               {errors.email && (
                 <p className="text-xs text-destructive">
                   {errors.email.message}
@@ -206,8 +227,9 @@ export function UserAdminForm() {
             </div>
 
             <div className="space-y-1">
-              <Label>Senha</Label>
+              <Label htmlFor="new-user-password">Senha</Label>
               <InputField
+                id="new-user-password"
                 type="password"
                 autoComplete="new-password"
                 {...register('password')}
@@ -284,7 +306,7 @@ export function UserAdminForm() {
                 ref={avatarInputRef}
                 id="new-user-avatar"
                 type="file"
-                accept="image/*"
+                accept={AVATAR_TYPES.join(',')}
                 onChange={handleAvatarChange}
               />
 
