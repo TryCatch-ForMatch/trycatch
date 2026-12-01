@@ -113,7 +113,7 @@ export async function PATCH(request: NextRequest) {
       });
     }
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const totalProjectStacks = await tx.projectStack.count({
         where: { projectId },
       });
@@ -122,24 +122,42 @@ export async function PATCH(request: NextRequest) {
       });
 
       if (totalProjectStacks === 0 || totalStackTaken < totalProjectStacks) {
-        return null;
+        return { error: 'STACKS_PENDENTES' as const };
       }
 
-      return tx.project.update({
-        where: { id: projectId },
-        // `completedAt` abre a janela de 14 dias do feedback (seção 8).
+      // Só grava se o projeto ainda estiver EM_ANDAMENTO. Assim, duas
+      // conclusões ao mesmo tempo (um duplo clique, por exemplo) não regravam
+      // `completedAt`, que abre a janela de 14 dias do feedback (seção 8).
+      const { count } = await tx.project.updateMany({
+        where: { id: projectId, status: ProjectStatus.EM_ANDAMENTO },
         data: { status, completedAt: new Date() },
       });
+
+      if (count === 0) {
+        return { error: 'JA_CONCLUIDO' as const };
+      }
+
+      return {
+        project: await tx.project.findUniqueOrThrow({
+          where: { id: projectId },
+        }),
+      };
     });
 
-    if (!updated) {
+    if ('error' in result) {
       return buildResponse({
         success: false,
         message: MESSAGES.GENERAL.INVALID_DATA,
         status: 400,
-        errors: ['Todas as stacks devem estar assumidas para concluir.'],
+        errors: [
+          result.error === 'STACKS_PENDENTES'
+            ? 'Todas as stacks devem estar assumidas para concluir.'
+            : 'Projeto só pode ser concluído em status EM_ANDAMENTO.',
+        ],
       });
     }
+
+    const updated = result.project;
 
     // se houver lógica de verificação pós-update
     await checkProjectStatus(projectId);
