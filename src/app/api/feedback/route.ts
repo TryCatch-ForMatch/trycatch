@@ -9,7 +9,6 @@ import { logger } from '@/lib/logger';
 const feedbackSchema = z.object({
   projectId: z.string(),
   toUserId: z.string(),
-  rating: z.number().int().min(1).max(5),
   comment: z.string().optional(),
   anonymous: z.boolean(),
   stackTakenId: z.string().optional(),
@@ -45,8 +44,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const { projectId, toUserId, rating, comment, anonymous, stackTakenId } =
-    parsed.data;
+  const { projectId, toUserId, comment, anonymous, stackTakenId } = parsed.data;
   const fromUserId = session.user.id;
 
   if (fromUserId === toUserId) {
@@ -121,7 +119,6 @@ export async function POST(request: NextRequest) {
         projectId,
         fromUserId,
         toUserId,
-        rating,
         comment,
         anonymous,
         stackTakenId,

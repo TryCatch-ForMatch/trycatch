@@ -127,7 +127,8 @@ export async function PATCH(request: NextRequest) {
 
       return tx.project.update({
         where: { id: projectId },
-        data: { status },
+        // `completedAt` abre a janela de 14 dias do feedback (seção 8).
+        data: { status, completedAt: new Date() },
       });
     });
 

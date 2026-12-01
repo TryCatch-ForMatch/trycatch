@@ -140,9 +140,8 @@ export async function getPublicPortfolio(
   if (user.showProjects) response.projects = Array.from(projectMap.values());
   if (user.showCertificates) response.certificates = user.certificates;
   if (user.showFeedback) {
-    // `rating` deixou de ser exposto publicamente — seção 14 do documento de
-    // produto. A camada pública passa a ser as corroborações por eixo; o texto
-    // é complemento, nunca evidência quantificada.
+    // A camada pública é a das corroborações por eixo; o texto é complemento,
+    // nunca evidência quantificada. Ver seção 14 do documento de produto.
     response.feedback = user.feedbacksReceived.map((fb) => ({
       id: fb.id,
       comment: fb.comment,

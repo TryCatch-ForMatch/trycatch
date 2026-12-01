@@ -38,7 +38,6 @@ jest.mock('@/lib/logger', () => ({
 const validPayload = {
   projectId: 'project-1',
   toUserId: 'user-2',
-  rating: 5,
   comment: 'Ótima colaboração.',
   anonymous: false,
   stackTakenId: 'stack-taken-1',
@@ -190,7 +189,6 @@ describe('POST /api/feedback', () => {
       projectId: 'project-1',
       fromUserId: 'user-1',
       toUserId: 'user-2',
-      rating: 5,
       comment: 'Ótima colaboração.',
       anonymous: false,
       stackTakenId: 'stack-taken-1',
@@ -220,7 +218,6 @@ describe('POST /api/feedback', () => {
         projectId: 'project-1',
         fromUserId: 'user-1',
         toUserId: 'user-2',
-        rating: 5,
         comment: 'Ótima colaboração.',
         anonymous: false,
         stackTakenId: 'stack-taken-1',

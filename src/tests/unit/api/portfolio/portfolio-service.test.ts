@@ -153,7 +153,7 @@ describe('getPublicPortfolio', () => {
       });
     });
 
-    it('não busca a autoria nem a nota do feedback', async () => {
+    it('não busca a autoria do feedback', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
         userWithFeedback(true)
       );
@@ -163,7 +163,6 @@ describe('getPublicPortfolio', () => {
       const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
       expect(select.feedbacksReceived.select).not.toHaveProperty('fromUser');
       expect(select.feedbacksReceived.select).not.toHaveProperty('anonymous');
-      expect(select.feedbacksReceived.select).not.toHaveProperty('rating');
     });
 
     it('devolve o feedback sempre sem autoria', async () => {

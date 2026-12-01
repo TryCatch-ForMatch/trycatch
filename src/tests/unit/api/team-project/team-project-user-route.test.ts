@@ -151,10 +151,28 @@ describe('PATCH /api/team-project/user', () => {
 
     expect(prisma.project.update).toHaveBeenCalledWith({
       where: { id: projectId },
-      data: { status: ProjectStatus.CONCLUIDO },
+      data: { status: ProjectStatus.CONCLUIDO, completedAt: expect.any(Date) },
     });
 
     expect(checkProjectStatus).toHaveBeenCalledWith(projectId);
+  });
+
+  it('registra a data de conclusão no momento em que o projeto é concluído', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-01T12:00:00.000Z') });
+
+    try {
+      await PATCH(
+        createRequest({
+          id: projectId,
+          status: ProjectStatus.CONCLUIDO,
+        })
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+
+    const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+    expect(data.completedAt).toEqual(new Date('2026-12-01T12:00:00.000Z'));
   });
 
   it('bloqueia conclusão quando usuário não é owner', async () => {
