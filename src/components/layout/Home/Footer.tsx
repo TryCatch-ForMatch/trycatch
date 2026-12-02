@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { footerColumns } from './footerLinks';
 
 export default function Footer() {
   return (
@@ -24,82 +25,30 @@ export default function Footer() {
           </div>
 
           <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:gap-24">
-            <div className="flex flex-col gap-4">
-              <h4 className="text-[16px] font-medium text-gray-400 md:text-[18px]">
-                Navegue
-              </h4>
+            {footerColumns.map(({ title, links }) => (
+              <div key={title} className="flex flex-col gap-4">
+                <h4 className="text-[16px] font-medium text-gray-400 md:text-[18px]">
+                  {title}
+                </h4>
 
-              <ul className="flex flex-col gap-2 text-[14px] text-gray-300 md:text-[16px]">
-                <li>
-                  <Link href="/" className="hover:text-gray-400">
-                    Início
-                  </Link>
-                </li>
-
-                <li>
-                  <Link href="/#aboutUs" className="hover:text-gray-400">
-                    Sobre
-                  </Link>
-                </li>
-
-                <li>
-                  <Link href="/portfolios" className="hover:text-gray-400">
-                    Portfólios
-                  </Link>
-                </li>
-
-                <li>
-                  <Link href="/#FAQ" className="hover:text-gray-400">
-                    Dúvidas
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <h4 className="text-[16px] font-medium text-gray-400 md:text-[18px]">
-                Contato
-              </h4>
-
-              <ul className="flex flex-col gap-2 text-[14px] text-gray-300 md:text-[16px]">
-                <li>
-                  <Link
-                    href="https://www.linkedin.com/company/trycatch-app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-gray-400"
-                  >
-                    LinkedIn
-                  </Link>
-                </li>
-
-                <li>
-                  <Link href="/contact" className="hover:text-gray-400">
-                    Fale Conosco
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="flex flex-col gap-4">
-              <h4 className="text-[16px] font-medium text-gray-400 md:text-[18px]">
-                Institucional
-              </h4>
-
-              <ul className="flex flex-col gap-2 text-[14px] text-gray-300 md:text-[16px]">
-                <li>
-                  <Link href="/privacy" className="hover:text-gray-400">
-                    Política de Privacidade
-                  </Link>
-                </li>
-
-                <li>
-                  <Link href="/terms" className="hover:text-gray-400">
-                    Termos de Uso
-                  </Link>
-                </li>
-              </ul>
-            </div>
+                <ul className="flex flex-col gap-2 text-[14px] text-gray-300 md:text-[16px]">
+                  {links.map(({ href, label, external }) => (
+                    <li key={href}>
+                      <Link
+                        href={href}
+                        className="hover:text-gray-400"
+                        {...(external && {
+                          target: '_blank',
+                          rel: 'noopener noreferrer',
+                        })}
+                      >
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
 
