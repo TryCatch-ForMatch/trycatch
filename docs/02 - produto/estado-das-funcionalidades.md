@@ -71,7 +71,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 1 | Encerramento manual de projeto (#553) | ✅ Endpoint e botão prontos; restam #555, #557, #559 e #560 |
 | 2 | Spike de schema do feedback | ✅ Concluído (PR #722) |
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
-| 4 | Rotas de feedback v2 | ⛔ Schema pronto (#911); as rotas ainda são da v1 |
+| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912) e pendências (#913) prontos; faltam recebidas (#914), agregação (#915), denúncia (#916) e liberação (#917) |
 | 5 | Tela `/dashboard/feedbacks` | ⛔ O meio que falta entre API e portfólio |
 | 6 | Bloco de corroborações no portfólio | ⛔ Onde o sinal se torna público |
 | 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos pronto (#315); perfil e primeiros passos não dependem do feedback |
@@ -87,8 +87,9 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 O que já existe:
  
 ```
-✅ POST/GET /api/feedback              criar e listar (ainda no formato v1)
-✅ GET      /api/feedback/[id]         consultar
+✅ POST     /api/feedback              enviar avaliação, formato v2 (#912)
+✅ GET      /api/feedback/pending      colegas que faltam avaliar (#913)
+✅ GET      /api/feedback e /[id]      só ADMIN: devolvem a autoria
 ✅ GET      /api/dashboard/feedbacks   agregação para o painel
 ✅ PortfolioFeedbackSection            exibe só o texto; `rating` removido do schema (#911)
 ✅ Modelo v2 no schema.prisma          corroborações por eixo (PR #723)
@@ -98,7 +99,7 @@ O que já existe:
 O que falta:
  
 ```
-⛔ Rotas de feedback v2                schema pronto (#911); rotas ainda v1
+⛔ Rotas de feedback v2                recebidas (#914), agregação (#915), denúncia (#916), liberação (#917)
 ⛔ /dashboard/feedbacks                <UnderDevelopment />
 ⛔ Bloco de corroborações              no portfólio público
 ```
@@ -259,3 +260,4 @@ documento de produto novo; ao descobrir divergência.
 | 25/10/2026 | Seção 6.4: correções de acesso (PR #889) e de exibição do feedback (PR #891) registradas |
 | 30/11/2026 | Dashboard do membro passa a 🟡 com o bloco de projetos (#315); link do documento corrigido |
 | 01/12/2026 | Feedback: schema do ciclo v2 pronto (#911) — `rating` removido, eixos atualizados, `completedAt`, denúncias e liberações |
+| 03/12/2026 | Feedback: envio da avaliação no formato v2 (#912) e rota de pendências (#913) |
