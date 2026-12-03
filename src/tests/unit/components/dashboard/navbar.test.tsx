@@ -25,6 +25,13 @@ const me = {
   avatar: 'https://res.cloudinary.com/demo/image/upload/v1/avatars/user-1.png',
 };
 
+const NEW_AVATAR =
+  'https://res.cloudinary.com/demo/image/upload/v2/avatars/user-1.png';
+
+// O next/image troca o `src` por `/_next/image?url=<endereço codificado>`.
+const imageSource = (alt: string) =>
+  decodeURIComponent(screen.getByAltText(alt).getAttribute('src') ?? '');
+
 function renderNavbar() {
   const { queryClient, Wrapper } = createQueryWrapper();
   render(<Navbar />, { wrapper: Wrapper });
@@ -72,20 +79,17 @@ describe('Navbar — quem está logado', () => {
     mockedGet.mockResolvedValue({ data: me });
     const { queryClient } = renderNavbar();
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
+    expect(imageSource('Ada Lovelace')).toContain(me.avatar);
 
     mockedGet.mockResolvedValue({
-      data: {
-        ...me,
-        name: 'Ada King',
-        avatar:
-          'https://res.cloudinary.com/demo/image/upload/v2/avatars/user-1.png',
-      },
+      data: { ...me, name: 'Ada King', avatar: NEW_AVATAR },
     });
     await act(() =>
       queryClient.invalidateQueries({ queryKey: queryKeys.currentUser })
     );
 
     expect(await screen.findByText('Ada King')).toBeInTheDocument();
-    expect(screen.getByAltText('Ada King')).toBeInTheDocument();
+    expect(imageSource('Ada King')).toContain(NEW_AVATAR);
+    expect(imageSource('Ada King')).not.toContain(me.avatar);
   });
 });
