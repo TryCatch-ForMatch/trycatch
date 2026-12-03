@@ -77,6 +77,7 @@ export function EditUserAdminForm({ user, onSuccess, onClose }: Props) {
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('userId', user.id);
 
       const { data: json } = await apiTryCatch.post('/upload/avatar', formData);
 
@@ -153,6 +154,8 @@ export function EditUserAdminForm({ user, onSuccess, onClose }: Props) {
               <Image
                 src={avatarUrl}
                 alt="Avatar Preview"
+                width={64}
+                height={64}
                 className="mt-2 h-16 w-16 rounded-full border object-cover"
               />
             )}

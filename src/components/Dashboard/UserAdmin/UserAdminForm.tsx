@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -27,12 +27,16 @@ import { ROLE_OPTIONS } from '@/lib/role-labels';
 import Image from 'next/image';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import {
+  AVATAR_MAX_SIZE,
+  AVATAR_MESSAGES,
+  AVATAR_TYPES,
+} from '@/lib/validations/avatar.schema';
 
 const userAdminSchema = z.object({
   name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
   email: z.email('Email inválido'),
   password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
-  avatar: z.url('URL inválida').optional().or(z.literal('')),
   linkedin: z.url('URL inválida').optional().or(z.literal('')),
   github: z.url('URL inválida').optional().or(z.literal('')),
   bio: z.string().optional(),
@@ -41,6 +45,17 @@ const userAdminSchema = z.object({
 });
 
 type FormValues = z.infer<typeof userAdminSchema>;
+
+async function uploadAvatar(file: File, userId: string) {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('userId', userId);
+
+  const { data: json } = await apiTryCatch.post('/upload/avatar', formData);
+  const url: string | undefined = json?.data?.url;
+  if (!url) throw new Error('URL do avatar não retornada');
+  return url;
+}
 
 export function UserAdminForm() {
   const router = useRouter();
@@ -58,7 +73,6 @@ export function UserAdminForm() {
       name: '',
       email: '',
       password: '',
-      avatar: '',
       linkedin: '',
       github: '',
       bio: '',
@@ -67,13 +81,20 @@ export function UserAdminForm() {
     },
   });
 
-  const avatarUrl = watch('avatar');
   const selectedSkills = watch('skills');
   const selectedRole = watch('role');
 
   const [skills, setSkills] = useState<Skill[]>([]);
   const [loading, setLoading] = useState(false);
-  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
 
   useEffect(() => {
     const fetchSkills = async () => {
@@ -87,32 +108,30 @@ export function UserAdminForm() {
     fetchSkills();
   }, []);
 
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setUploadingAvatar(true);
-
-    try {
-      const formDataUpload = new FormData();
-      formDataUpload.append('file', file);
-
-      const { data: json } = await apiTryCatch.post(
-        '/upload/avatar',
-        formDataUpload
-      );
-
-      const urlEnviada = json?.data?.url;
-      if (urlEnviada) {
-        setValue('avatar', urlEnviada);
-      } else {
-        toast.error('URL do avatar não retornada');
-      }
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Falha no upload do avatar'));
-    } finally {
-      setUploadingAvatar(false);
+    if (!AVATAR_TYPES.includes(file.type)) {
+      toast.error(AVATAR_MESSAGES.invalidType);
+      clearAvatar();
+      return;
     }
+
+    if (file.size > AVATAR_MAX_SIZE) {
+      toast.error(AVATAR_MESSAGES.tooLarge);
+      clearAvatar();
+      return;
+    }
+
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  }
+
+  function clearAvatar() {
+    setAvatarFile(null);
+    setAvatarPreview(null);
+    if (avatarInputRef.current) avatarInputRef.current.value = '';
   }
 
   const handleAddSkill = (skillId: string) => {
@@ -138,10 +157,40 @@ export function UserAdminForm() {
     setLoading(true);
 
     try {
-      await apiTryCatch.post('/user-admin', data);
+      const { data: created } = await apiTryCatch.post<{ id: string }>(
+        '/user-admin',
+        data
+      );
 
-      toast.success('Usuário criado com sucesso!');
+      let avatarFailed = false;
+
+      if (avatarFile) {
+        try {
+          const avatar = await uploadAvatar(avatarFile, created.id);
+          const { name, email, linkedin, github, bio, role } = data;
+          await apiTryCatch.put(`/user-admin/${created.id}`, {
+            name,
+            email,
+            linkedin,
+            github,
+            bio,
+            role,
+            avatar,
+          });
+        } catch {
+          avatarFailed = true;
+        }
+      }
+
+      if (avatarFailed) {
+        toast.error(
+          'Usuário criado, mas o avatar não foi enviado. Tente novamente pela edição.'
+        );
+      } else {
+        toast.success('Usuário criado com sucesso!');
+      }
       reset();
+      clearAvatar();
       router.refresh();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao cadastrar usuário.'));
@@ -155,8 +204,8 @@ export function UserAdminForm() {
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
           <div className="space-y-1">
-            <Label>Nome</Label>
-            <InputField {...register('name')} />
+            <Label htmlFor="new-user-name">Nome</Label>
+            <InputField id="new-user-name" {...register('name')} />
             {errors.name && (
               <p className="text-xs text-destructive">{errors.name.message}</p>
             )}
@@ -164,8 +213,12 @@ export function UserAdminForm() {
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1">
-              <Label>Email</Label>
-              <InputField type="email" {...register('email')} />
+              <Label htmlFor="new-user-email">Email</Label>
+              <InputField
+                id="new-user-email"
+                type="email"
+                {...register('email')}
+              />
               {errors.email && (
                 <p className="text-xs text-destructive">
                   {errors.email.message}
@@ -174,8 +227,9 @@ export function UserAdminForm() {
             </div>
 
             <div className="space-y-1">
-              <Label>Senha</Label>
+              <Label htmlFor="new-user-password">Senha</Label>
               <InputField
+                id="new-user-password"
                 type="password"
                 autoComplete="new-password"
                 {...register('password')}
@@ -249,29 +303,21 @@ export function UserAdminForm() {
             <div className="space-y-1">
               <Label htmlFor="new-user-avatar">Avatar</Label>
               <Input
+                ref={avatarInputRef}
                 id="new-user-avatar"
                 type="file"
-                accept="image/*"
+                accept={AVATAR_TYPES.join(',')}
                 onChange={handleAvatarChange}
-                disabled={uploadingAvatar}
               />
-              {errors.avatar && (
-                <p className="text-xs text-destructive">
-                  {errors.avatar.message}
-                </p>
-              )}
 
-              {avatarUrl && (
+              {avatarPreview && (
                 <Image
-                  src={avatarUrl}
+                  src={avatarPreview}
                   alt="Avatar Preview"
+                  width={64}
+                  height={64}
                   className="mt-2 h-16 w-16 rounded-full border object-cover"
                 />
-              )}
-              {uploadingAvatar && (
-                <p className="text-sm text-muted-foreground">
-                  Enviando avatar...
-                </p>
               )}
             </div>
 
