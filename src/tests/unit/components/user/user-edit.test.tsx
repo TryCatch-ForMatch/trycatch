@@ -13,10 +13,6 @@ jest.mock('@/lib/axios/axiosTryCatch', () => ({
   },
 }));
 
-jest.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh: jest.fn() }),
-}));
-
 jest.mock('sonner', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));

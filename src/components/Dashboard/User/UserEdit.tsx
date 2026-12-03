@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -66,7 +65,6 @@ interface UserEditProps {
 }
 
 export function UserEdit({ user }: UserEditProps) {
-  const router = useRouter();
   const queryClient = useQueryClient();
   const {
     register,
@@ -142,7 +140,6 @@ export function UserEdit({ user }: UserEditProps) {
       toast.success('Perfil atualizado com sucesso!');
       // Todas as telas que leem `useMe` passam a mostrar os dados novos.
       queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
-      router.refresh();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao atualizar usuário'));
     }

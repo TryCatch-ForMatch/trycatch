@@ -6,7 +6,6 @@ declare module 'next-auth' {
     id: string;
     name: string;
     email: string;
-    avatar?: string;
     role: Role;
   }
 
@@ -15,7 +14,6 @@ declare module 'next-auth' {
       id: string;
       name: string;
       email: string;
-      avatar?: string;
       role: Role;
     };
   }
@@ -25,7 +23,6 @@ declare module 'next-auth' {
       id: string;
       name: string;
       email: string;
-      avatar?: string;
       role: Role;
     }
   }
