@@ -45,7 +45,7 @@ describe('HomeNavBar', () => {
     const expectedLinks = [
       ['Início', '/'],
       ['Sobre', '/#aboutUs'],
-      ['Portfolios', '/portfolios'],
+      ['Portfólios', '/portfolios'],
       ['Dúvidas', '/#FAQ'],
       ['Contato', '/contact'],
       ['Login', '/login'],

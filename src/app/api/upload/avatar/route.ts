@@ -5,9 +5,10 @@ import {
 } from 'cloudinary';
 import { NextRequest } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
-import { ROLE_GROUPS } from '@/lib/roles';
-import { buildResponse } from '@/constants/messages';
+import { ROLE_GROUPS, ROLES } from '@/lib/roles';
+import { buildResponse, MESSAGES } from '@/constants/messages';
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
 import {
   AVATAR_MAX_SIZE,
   AVATAR_MESSAGES,
@@ -29,6 +30,11 @@ export async function POST(req: NextRequest) {
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
+    const requestedUserId = formData.get('userId');
+    const ownerId =
+      typeof requestedUserId === 'string' && requestedUserId
+        ? requestedUserId
+        : session.user.id;
 
     if (!file) {
       return buildResponse({
@@ -36,6 +42,30 @@ export async function POST(req: NextRequest) {
         message: 'Nenhum arquivo enviado.',
         status: 400,
       });
+    }
+
+    if (ownerId !== session.user.id) {
+      if (session.user.role !== ROLES.ADMIN) {
+        return buildResponse({
+          success: false,
+          message: MESSAGES.AUTH.UNAUTHORIZED,
+          status: 403,
+          errors: { authorization: ['Ação não permitida'] },
+        });
+      }
+
+      const owner = await prisma.user.findUnique({
+        where: { id: ownerId },
+        select: { id: true },
+      });
+
+      if (!owner) {
+        return buildResponse({
+          success: false,
+          message: MESSAGES.USER.NOT_FOUND,
+          status: 404,
+        });
+      }
     }
 
     // Primeira barreira. O `type` vem do cliente e pode ser forjado — a
@@ -64,9 +94,9 @@ export async function POST(req: NextRequest) {
           {
             folder: 'avatars',
             resource_type: 'image',
-            // Amarra o arquivo à conta: cada pessoa só sobrescreve o próprio
-            // avatar, em vez de poder gravar em qualquer caminho da pasta.
-            public_id: session.user.id,
+            // Amarra o arquivo à conta dona do avatar: só o ADMIN grava no
+            // avatar de outra pessoa, e cada conta tem um único arquivo.
+            public_id: ownerId,
             overwrite: true,
             transformation: [
               { width: 300, height: 300, crop: 'thumb', gravity: 'face' },
