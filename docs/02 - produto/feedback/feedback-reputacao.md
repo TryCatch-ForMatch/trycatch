@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão 2.1 — regras do ciclo de avaliação definidas (02/11/2026)
-**Status da implementação:** 🔴 não iniciada — schema v2 aplicado (PR #723); faltam a migration desta versão (seção 12.1), as rotas e as telas. A API antiga ainda recebe `rating`
+**Status da implementação:** 🔴 não iniciada — schema desta versão pronto (#911): `rating` removido, eixos atualizados, `Project.completedAt`, denúncias e liberações. Faltam as rotas e as telas
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > ⚠️ **Esta versão substitui a v1.** A v1 previa `rating` numérico agregado como
@@ -357,16 +357,31 @@ Restrições:
 1. Owner marca o projeto como `CONCLUIDO`;
 2. Todos os participantes recebem notificação por e-mail e pendência no dashboard,
    com o aviso obrigatório da seção 8 (prazo de 14 dias e consequência);
-3. A pessoa acessa `/dashboard/feedbacks`, aba "Pendentes";
-4. Vê a lista dos colegas daquele projeto, com a stack que cada um assumiu;
-5. Para cada colega:
+3. No detalhe do projeto (`/dashboard/team-projects/[id]`), quem participou vê:
+   - um aviso no topo, com quantas pessoas faltam avaliar, a data em que a janela
+     fecha, o aviso obrigatório da seção 8 e o botão "Avaliar a equipe";
+   - um selo **"Avaliar"** no nome de cada colega que ainda não avaliou. Se o
+     colega assumiu mais de uma stack, todas as etiquetas dele mostram o mesmo
+     estado, porque a avaliação é por pessoa.
+
+   O aviso e o selo levam à aba "Pendentes"; o formulário não é repetido nesta
+   tela;
+4. A pessoa acessa `/dashboard/feedbacks`, aba "Pendentes";
+5. Vê a lista dos colegas daquele projeto, com a stack que cada um assumiu;
+6. Para cada colega:
    - seleciona até 3 eixos (ou nenhum),
    - opcionalmente escreve o feedback de desenvolvimento,
    - se escreveu, decide se autoriza publicação,
    - se necessário, usa **"Relatar um problema com esta pessoa"** (seção 7.1);
-6. Envia. **Não há edição depois.** A interface deve avisar disso antes do envio,
+7. Envia. **Não há edição depois.** A interface deve avisar disso antes do envio,
    junto com o aviso da seção 6.5 de `governanca-dados-lgpd.md` (o que acontece
    com as avaliações dadas se a conta for excluída).
+
+> 🔒 **Pendências são de quem vê.** O aviso e o selo do passo 3 mostram só o
+> que **a própria pessoa** ainda deve. A interface nunca mostra se outra pessoa
+> já avaliou alguém, nem quem avaliou quem: isso quebraria o anonimato (seção 7)
+> e a proteção contra retaliação (seção 8).
+
 ### 10.2 Receber
  
 1. Notificação por e-mail: existe feedback novo (sem conteúdo);
@@ -468,11 +483,17 @@ enum FeedbackAttrEnum {
 }
 ```
 
-> 🛠️ **Migration pendente (decisões de 02/11/2026):** o banco ainda tem
-> `rating` e o valor `ENTREGA_NO_PRAZO` no enum. A próxima migration remove os
-> dois, acrescenta `ENCARA_STACK_NOVA` e cria a estrutura de denúncia da seção
-> 7.1, o registro de liberação por pedido da seção 8 e `Project.completedAt`, a
-> data que marca o início da janela de 14 dias (a definir na issue de schema).
+> ✅ **Migration aplicada (#911, decisões de 02/11/2026):**
+> `20261201160736_feedback_v2_ciclo` remove `rating`, troca `ENTREGA_NO_PRAZO`
+> por `ENCARA_STACK_NOVA` (registros antigos passam a `ENTREGA_O_COMBINADO`) e
+> cria:
+>
+> - `Project.completedAt`: data de conclusão, preenchida por
+>   `PATCH /api/team-project/user`. Marca o início da janela de 14 dias;
+> - `FeedbackReport`: denúncias da seção 7.1, com tipo (`RECEIVED_TEXT` ou
+>   `TEAM_MEMBER`), situação (`OPEN` ou `RESOLVED`) e quem resolveu;
+> - `FeedbackRelease`: liberação por pedido da seção 8, única por pessoa e
+>   projeto, com quem liberou e o motivo.
  
 > ✅ **Decidido em 19/08/2026** pela
 > [spike de schema](../../03%20-%20tecnico/spikes/spike-schema-atributos-feedback.md):
@@ -628,7 +649,7 @@ Documentos técnicos relacionados:
  
 1. ✅ ~~Encerramento manual de projeto~~ — disponível desde o PR #708
 2. ✅ ~~Spike de schema~~ — concluída em 19/08/2026: tabela relacional
-3. 🛠️ Migration + rotas (criação, agregação, publicação de texto)
+3. 🛠️ ~~Migration~~ (#911) + rotas (criação, agregação, publicação de texto)
 4. 🖥️ Tela `/dashboard/feedbacks` (abas Pendentes e Recebidos)
 5. 🎨 Bloco de corroborações no portfólio público
 6. ✉️ E-mail de notificação (sem conteúdo)
@@ -664,3 +685,4 @@ Documentos técnicos relacionados:
 | 02/11/2026 | `rating` **eliminado**: fora do formulário e removido do schema |
 | 02/11/2026 | Denúncia em dois momentos: ao avaliar ("Relatar um problema com esta pessoa") e em cada texto recebido ("Denunciar abuso ou desrespeito") |
 | 02/11/2026 | Eixos: sai *Entrega no prazo* (prazo incorporado a *Entrega o que assume*); entra *Encara stack que não conhecia*; *Puxa a equipe junto* vira *Ajuda a equipe a avançar*; *Recebe revisão sem travar o time* vira *Ouve a crítica e ajusta* |
+| 01/12/2026 | Detalhe do projeto passa a mostrar a quem participou as próprias pendências: aviso no topo e selo "Avaliar" no nome de cada colega ainda não avaliado (#948). Nunca mostra as avaliações de outras pessoas |

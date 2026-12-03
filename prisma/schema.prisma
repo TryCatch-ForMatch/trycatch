@@ -31,34 +31,39 @@ enum RequestStatus {
 }
 
 model User {
-  id                String             @id @default(cuid())
-  name              String
-  userName          String?            @unique
-  email             String             @unique
-  createdAt         DateTime           @default(now())
-  avatar            String?
-  github            String?
-  linkedin          String?
-  password          String
-  updatedAt         DateTime           @updatedAt
-  bio               String?
-  isActive          Boolean            @default(true)
-  role              UserRole           @default(USER)  
-  feedbacksGiven    Feedback[]         @relation("FeedbackGiver")
-  feedbacksReceived Feedback[]         @relation("FeedbackReceiver")
-  projects          Project[]          @relation("ProjectOwner")
-  stacksTaken       StackTaken[]
-  availability      UserAvailability[]
-  certificates      UserCertificate[]
-  skills            UserSkill[]
+  id                      String             @id @default(cuid())
+  name                    String
+  userName                String?            @unique
+  email                   String             @unique
+  createdAt               DateTime           @default(now())
+  avatar                  String?
+  github                  String?
+  linkedin                String?
+  password                String
+  updatedAt               DateTime           @updatedAt
+  bio                     String?
+  isActive                Boolean            @default(true)
+  role                    UserRole           @default(USER)
+  feedbacksGiven          Feedback[]         @relation("FeedbackGiver")
+  feedbacksReceived       Feedback[]         @relation("FeedbackReceiver")
+  projects                Project[]          @relation("ProjectOwner")
+  feedbackReportsMade     FeedbackReport[]   @relation("FeedbackReportReporter")
+  feedbackReportsReceived FeedbackReport[]   @relation("FeedbackReportReportedUser")
+  feedbackReportsResolved FeedbackReport[]   @relation("FeedbackReportResolver")
+  feedbackReleases        FeedbackRelease[]  @relation("FeedbackReleaseUser")
+  feedbackReleasesGranted FeedbackRelease[]  @relation("FeedbackReleaseGrantedBy")
+  stacksTaken             StackTaken[]
+  availability            UserAvailability[]
+  certificates            UserCertificate[]
+  skills                  UserSkill[]
 
-  showEmail         Boolean             @default(false)
-  showGithub        Boolean             @default(true)
-  showLinkedin      Boolean             @default(true)
-  showCertificates  Boolean             @default(true)
-  showProjects      Boolean             @default(true)
-  showFeedback      Boolean             @default(false)
-  portfolioPublic   Boolean             @default(true)
+  showEmail        Boolean @default(false)
+  showGithub       Boolean @default(true)
+  showLinkedin     Boolean @default(true)
+  showCertificates Boolean @default(true)
+  showProjects     Boolean @default(true)
+  showFeedback     Boolean @default(false)
+  portfolioPublic  Boolean @default(true)
 }
 
 model Skill {
@@ -83,21 +88,27 @@ model Stack {
 }
 
 model Project {
-  id          String         @id @default(cuid())
-  ownerId     String
-  name        String
-  description String
-  deadline    DateTime
-  totalValue  Float
-  status      ProjectStatus
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  feedbacks   Feedback[]
-  owner       User           @relation("ProjectOwner", fields: [ownerId], references: [id])
-  skills      ProjectSkill[]
-  stacks      ProjectStack[]
-  stacksTaken StackTaken[]   @relation("ProjectStacksTaken")
-  github      String?
+  id               String            @id @default(cuid())
+  ownerId          String
+  name             String
+  description      String
+  deadline         DateTime
+  totalValue       Float
+  status           ProjectStatus
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  // Data em que o projeto foi concluído. Abre a janela de 14 dias para a
+  // equipe se avaliar — `updatedAt` não serve, porque muda a cada edição.
+  // Ver seção 8 do documento de feedback.
+  completedAt      DateTime?
+  feedbacks        Feedback[]
+  feedbackReports  FeedbackReport[]
+  feedbackReleases FeedbackRelease[]
+  owner            User              @relation("ProjectOwner", fields: [ownerId], references: [id])
+  skills           ProjectSkill[]
+  stacks           ProjectStack[]
+  stacksTaken      StackTaken[]      @relation("ProjectStacksTaken")
+  github           String?
 }
 
 model ProjectStack {
@@ -148,7 +159,7 @@ model ProjectSkill {
 }
 
 model Feedback {
-  id           String      @id @default(cuid())
+  id           String  @id @default(cuid())
   projectId    String
   fromUserId   String
   toUserId     String
@@ -168,20 +179,18 @@ model Feedback {
   // Camada A — corroborações por eixo comportamental.
   attributes FeedbackAttribute[]
 
-  // Legado. `rating` deixa de ser exibido e agregado publicamente; permanece
-  // como sinal operacional interno consultável por ADMIN. `anonymous` perde
-  // função de produto — o anonimato público passou a ser regra fixa.
-  // Código novo não deve ler nenhum dos dois. Ver seção 14.
-  rating    Int?
+  // Legado. `anonymous` perde função de produto — o anonimato público passou a
+  // ser regra fixa. Código novo não deve lê-lo. Ver seção 14.
   anonymous Boolean @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  fromUser   User        @relation("FeedbackGiver", fields: [fromUserId], references: [id])
-  project    Project     @relation(fields: [projectId], references: [id])
-  stackTaken StackTaken? @relation(fields: [stackTakenId], references: [id])
-  toUser     User        @relation("FeedbackReceiver", fields: [toUserId], references: [id])
+  fromUser   User             @relation("FeedbackGiver", fields: [fromUserId], references: [id])
+  project    Project          @relation(fields: [projectId], references: [id])
+  stackTaken StackTaken?      @relation(fields: [stackTakenId], references: [id])
+  toUser     User             @relation("FeedbackReceiver", fields: [toUserId], references: [id])
+  reports    FeedbackReport[]
 
   // Uma avaliação por par de pessoas em cada projeto.
   @@unique([projectId, fromUserId, toUserId])
@@ -208,11 +217,69 @@ model FeedbackAttribute {
 enum FeedbackAttrEnum {
   COMUNICA_IMPEDIMENTOS
   ENTREGA_O_COMBINADO
-  ENTREGA_NO_PRAZO
+  ENCARA_STACK_NOVA
   APOIA_A_EQUIPE
   PERGUNTA_ANTES_DE_DECIDIR
   RECEBE_REVISAO
   ADAPTA_A_MUDANCA
+}
+
+// Denúncias do ciclo de feedback. Ver seção 7.1 do documento de feedback.
+enum FeedbackReportType {
+  // Quem recebeu denuncia um texto desrespeitoso, abusivo ou falso.
+  RECEIVED_TEXT
+  // Quem avalia relata um problema de conduta de alguém da equipe.
+  TEAM_MEMBER
+}
+
+enum FeedbackReportStatus {
+  OPEN
+  RESOLVED
+}
+
+// `feedbackId` é preenchido em RECEIVED_TEXT; `reportedUserId`, em TEAM_MEMBER.
+// A administração apura com acesso à autoria e, se for o caso, oculta o
+// feedback (`hiddenByAdmin`) — nunca edita.
+model FeedbackReport {
+  id             String               @id @default(cuid())
+  type           FeedbackReportType
+  projectId      String
+  reporterId     String
+  reportedUserId String?
+  feedbackId     String?
+  reason         String
+  status         FeedbackReportStatus @default(OPEN)
+  resolvedById   String?
+  resolvedAt     DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  project      Project   @relation(fields: [projectId], references: [id])
+  reporter     User      @relation("FeedbackReportReporter", fields: [reporterId], references: [id])
+  reportedUser User?     @relation("FeedbackReportReportedUser", fields: [reportedUserId], references: [id])
+  feedback     Feedback? @relation(fields: [feedbackId], references: [id], onDelete: Cascade)
+  resolvedBy   User?     @relation("FeedbackReportResolver", fields: [resolvedById], references: [id])
+
+  // Fila de apuração do painel administrativo.
+  @@index([status, createdAt])
+}
+
+// Liberação das avaliações recebidas feita pela administração, quando a janela
+// de 14 dias fecha sem a pessoa avaliar a equipe e ela pede por e-mail com
+// justificativa. Ver seção 8, item 7, do documento de feedback.
+model FeedbackRelease {
+  id           String   @id @default(cuid())
+  userId       String
+  projectId    String
+  releasedById String
+  reason       String
+  createdAt    DateTime @default(now())
+
+  user       User    @relation("FeedbackReleaseUser", fields: [userId], references: [id])
+  project    Project @relation(fields: [projectId], references: [id])
+  releasedBy User    @relation("FeedbackReleaseGrantedBy", fields: [releasedById], references: [id])
+
+  @@unique([userId, projectId])
 }
 
 model Invite {
