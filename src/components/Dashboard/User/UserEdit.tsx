@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User } from '@/types/interface/user';
@@ -17,6 +18,7 @@ import { toast } from 'sonner';
 import Image from 'next/image';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import { queryKeys } from '@/hooks/api/query-keys';
 import {
   AVATAR_MAX_SIZE,
   AVATAR_MESSAGES,
@@ -47,30 +49,42 @@ async function uploadAvatar(file: File): Promise<string | undefined> {
   return json?.data?.url;
 }
 
+function toFormValues(user: User): UserEditFormValues {
+  return {
+    name: user.name,
+    email: user.email,
+    password: '',
+    avatar: user.avatar || '',
+    linkedin: user.linkedin || '',
+    github: user.github || '',
+    bio: user.bio || '',
+  };
+}
+
 interface UserEditProps {
   user: User;
 }
 
 export function UserEdit({ user }: UserEditProps) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const {
     register,
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<UserEditFormValues>({
     resolver: zodResolver(userEditFormSchema),
-    defaultValues: {
-      name: user.name,
-      email: user.email,
-      password: '',
-      avatar: user.avatar || '',
-      linkedin: user.linkedin || '',
-      github: user.github || '',
-      bio: user.bio || '',
-    },
+    defaultValues: toFormValues(user),
   });
+
+  // O perfil pode abrir com dados do cache e receber os do banco logo depois.
+  // Atualiza os campos que a pessoa não mexeu e mantém o que ela está editando.
+  useEffect(() => {
+    reset(toFormValues(user), { keepDirtyValues: true });
+  }, [user, reset]);
   const savedAvatar = watch('avatar');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -126,6 +140,8 @@ export function UserEdit({ user }: UserEditProps) {
       setAvatarFile(null);
       setLocalPreview(null);
       toast.success('Perfil atualizado com sucesso!');
+      // Todas as telas que leem `useMe` passam a mostrar os dados novos.
+      queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
       router.refresh();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao atualizar usuário'));
