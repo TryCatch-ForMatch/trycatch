@@ -42,7 +42,6 @@ export const authOptions: NextAuthOptions = {
             id: user.id,
             name: user.name,
             email: user.email,
-            avatar: user.avatar ?? undefined,
             role,
           };
 
@@ -61,7 +60,6 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = user.role;
-        token.avatar = user.avatar;
         token.activeCheckedAt = Date.now();
         return token;
       }
@@ -89,7 +87,6 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role as Role;
-        session.user.avatar = token.avatar as string;
       }
       return session;
     },

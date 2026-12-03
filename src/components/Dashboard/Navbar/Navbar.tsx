@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
@@ -19,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSidebar } from '@/Context/SidebarContextOpenClose';
+import { useMe } from '@/hooks/api/useMe';
 
 type NavItem = {
   href: string;
@@ -70,8 +70,9 @@ function NavLink({
 }
 
 export function Navbar() {
-  const { data: session } = useSession();
-  const user = session?.user;
+  // Mesma origem da página de perfil: ao salvar o perfil, a barra lateral
+  // se atualiza junto, sem esperar um novo login.
+  const { user } = useMe();
   const pathname = usePathname();
 
   const { isOpen: isCollapsed, toggleSidebar } = useSidebar();
@@ -99,32 +100,32 @@ export function Navbar() {
           </div>
         </Link>
 
-        <Link href="/dashboard/profile">
+        <Link
+          href="/dashboard/profile"
+          aria-label={user ? undefined : 'Meu perfil'}
+          className="mt-8 mb-8 flex items-center gap-3"
+        >
+          {user?.avatar ? (
+            <Image
+              src={user.avatar}
+              alt={user.name || 'Avatar'}
+              width={45}
+              height={45}
+              className="rounded-full"
+            />
+          ) : (
+            <span className="flex size-[45px] shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <UserRound aria-hidden size={22} />
+            </span>
+          )}
           {user && (
-            <div className="mt-8 mb-8 flex items-center gap-3">
-              {user.avatar ? (
-                <Image
-                  src={user.avatar}
-                  alt={user.name || 'Avatar'}
-                  width={45}
-                  height={45}
-                  className="rounded-full"
-                />
-              ) : (
-                <span className="flex size-[45px] shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                  <UserRound aria-hidden size={22} />
-                </span>
-              )}
-              <div
-                className={cn('flex flex-col', isCollapsed ? 'sr-only' : '')}
-              >
-                <span className="text-sm font-medium text-foreground">
-                  {user.name}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {user.email}
-                </span>
-              </div>
+            <div className={cn('flex flex-col', isCollapsed ? 'sr-only' : '')}>
+              <span className="text-sm font-medium text-foreground">
+                {user.name}
+              </span>
+              <span className="text-sm text-muted-foreground">
+                {user.email}
+              </span>
             </div>
           )}
         </Link>

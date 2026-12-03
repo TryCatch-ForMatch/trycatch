@@ -108,6 +108,18 @@ describe('authOptions', () => {
       expect(prisma.user.findUnique).not.toHaveBeenCalled();
     });
 
+    it('não guarda a foto na sessão, que vem do banco pelo useMe', async () => {
+      const token = await jwt({
+        token: { ...baseToken },
+        user: {
+          ...activeUser,
+          avatar: 'https://res.cloudinary.com/demo/avatars/user-1.png',
+        } as unknown as User,
+      });
+
+      expect(token).not.toHaveProperty('avatar');
+    });
+
     it('não consulta o banco antes de passar o intervalo', async () => {
       await jwt({ token: { ...baseToken, activeCheckedAt: Date.now() } });
 
