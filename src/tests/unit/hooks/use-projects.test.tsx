@@ -1,8 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { queryKeys } from '@/hooks/api/query-keys';
 import {
-  projectKeys,
   useInvalidateProjects,
   useProjectDetails,
   useProjectsCount,
@@ -137,9 +137,9 @@ describe('useProjectDetails', () => {
 describe('useInvalidateProjects', () => {
   it('invalida todas as queries de projetos', async () => {
     const { queryClient, Wrapper } = createQueryWrapper();
-    queryClient.setQueryData(projectKeys.summary(), []);
-    queryClient.setQueryData(projectKeys.count(), { counts: {} });
-    queryClient.setQueryData(projectKeys.detail('p1'), { id: 'p1' });
+    queryClient.setQueryData(queryKeys.projects.summary(), []);
+    queryClient.setQueryData(queryKeys.projects.count(), { counts: {} });
+    queryClient.setQueryData(queryKeys.projects.detail('p1'), { id: 'p1' });
     queryClient.setQueryData(['outra-chave'], 'valor');
 
     const { result } = renderHook(() => useInvalidateProjects(), {
@@ -151,9 +151,9 @@ describe('useInvalidateProjects', () => {
     const isInvalidated = (key: readonly unknown[]) =>
       queryClient.getQueryState(key)?.isInvalidated;
 
-    expect(isInvalidated(projectKeys.summary())).toBe(true);
-    expect(isInvalidated(projectKeys.count())).toBe(true);
-    expect(isInvalidated(projectKeys.detail('p1'))).toBe(true);
+    expect(isInvalidated(queryKeys.projects.summary())).toBe(true);
+    expect(isInvalidated(queryKeys.projects.count())).toBe(true);
+    expect(isInvalidated(queryKeys.projects.detail('p1'))).toBe(true);
     expect(isInvalidated(['outra-chave'])).toBe(false);
   });
 });

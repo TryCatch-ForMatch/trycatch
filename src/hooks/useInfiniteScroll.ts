@@ -56,7 +56,7 @@ export interface UseInfiniteScrollResult<T> {
 //
 // Uso:
 //   const result = useInfiniteScroll({
-//     queryKey: ['portfolios', filters],
+//     queryKey: queryKeys.portfolios.list(filters),
 //     fetcher: (cursor) => fetch(`/api/portfolios?cursor=${cursor ?? ''}`).then(r => r.json()),
 //   })
 export function useInfiniteScroll<T>({
