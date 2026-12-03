@@ -9,17 +9,11 @@ import type {
   ProjectDetailsType,
   ProjectSummaryType,
 } from '@/types/interface/team-project';
-
-export const projectKeys = {
-  all: ['team-projects'] as const,
-  summary: () => [...projectKeys.all, 'summary'] as const,
-  count: () => [...projectKeys.all, 'count'] as const,
-  detail: (id: string) => [...projectKeys.all, 'detail', id] as const,
-};
+import { queryKeys } from './query-keys';
 
 export function useProjectsSummary() {
   const { data, isPending, isError } = useQuery({
-    queryKey: projectKeys.summary(),
+    queryKey: queryKeys.projects.summary(),
     queryFn: async () => {
       const response = await apiTryCatch.get<ProjectSummaryType[]>(
         '/team-project/summary'
@@ -33,7 +27,7 @@ export function useProjectsSummary() {
 
 export function useProjectsCount() {
   const { data, isPending } = useQuery({
-    queryKey: projectKeys.count(),
+    queryKey: queryKeys.projects.count(),
     queryFn: async () => {
       const response = await apiTryCatch.get<ProjectCountType>(
         '/team-project/count'
@@ -47,7 +41,7 @@ export function useProjectsCount() {
 
 export function useProjectDetails(id: string) {
   const { data, isPending, isError, refetch, isRefetching } = useQuery({
-    queryKey: projectKeys.detail(id),
+    queryKey: queryKeys.projects.detail(id),
     queryFn: async () => {
       try {
         const response = await apiTryCatch.get<ProjectDetailsType>(
@@ -76,7 +70,7 @@ export function useInvalidateProjects() {
   const queryClient = useQueryClient();
 
   return useCallback(
-    () => queryClient.invalidateQueries({ queryKey: projectKeys.all }),
+    () => queryClient.invalidateQueries({ queryKey: queryKeys.projects.all }),
     [queryClient]
   );
 }

@@ -2,6 +2,7 @@ import { useInfiniteScroll } from '@/hooks/useInfiniteScroll';
 import { PortfolioSummaryItem } from '@/types/portfolio.types';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import type { PortfolioFilters } from '@/types/portfolio-filters';
+import { queryKeys } from './query-keys';
 
 export function usePortfoliosInfiniteScroll(filters: PortfolioFilters) {
   const {
@@ -12,7 +13,7 @@ export function usePortfoliosInfiniteScroll(filters: PortfolioFilters) {
     fetchMoreOnBottomReached,
     error,
   } = useInfiniteScroll<PortfolioSummaryItem>({
-    queryKey: ['portfolios', filters],
+    queryKey: queryKeys.portfolios.list(filters),
     fetcher: async (cursor) => {
       const { data } = await apiTryCatch.get('/portfolios', {
         params: {
