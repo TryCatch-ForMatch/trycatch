@@ -17,7 +17,8 @@ jest.mock('@/lib/prisma', () => ({
     project: {
       findMany: jest.fn(),
       findUnique: jest.fn(),
-      update: jest.fn(),
+      findUniqueOrThrow: jest.fn(),
+      updateMany: jest.fn(),
     },
     projectStack: {
       count: jest.fn(),
@@ -123,7 +124,8 @@ describe('PATCH /api/team-project/user', () => {
     (prisma.projectStack as jest.Mock).count.mockResolvedValue(2);
     (prisma.stackTaken.count as jest.Mock).mockResolvedValue(2);
 
-    (prisma.project.update as jest.Mock).mockResolvedValue(
+    (prisma.project.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
+    (prisma.project.findUniqueOrThrow as jest.Mock).mockResolvedValue(
       mockProject({ status: ProjectStatus.CONCLUIDO })
     );
 
@@ -149,12 +151,30 @@ describe('PATCH /api/team-project/user', () => {
 
     expect(prisma.$transaction).toHaveBeenCalledWith(expect.any(Function));
 
-    expect(prisma.project.update).toHaveBeenCalledWith({
-      where: { id: projectId },
-      data: { status: ProjectStatus.CONCLUIDO },
+    expect(prisma.project.updateMany).toHaveBeenCalledWith({
+      where: { id: projectId, status: ProjectStatus.EM_ANDAMENTO },
+      data: { status: ProjectStatus.CONCLUIDO, completedAt: expect.any(Date) },
     });
 
     expect(checkProjectStatus).toHaveBeenCalledWith(projectId);
+  });
+
+  it('registra a data de conclusão no momento em que o projeto é concluído', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-01T12:00:00.000Z') });
+
+    try {
+      await PATCH(
+        createRequest({
+          id: projectId,
+          status: ProjectStatus.CONCLUIDO,
+        })
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+
+    const { data } = (prisma.project.updateMany as jest.Mock).mock.calls[0][0];
+    expect(data.completedAt).toEqual(new Date('2026-12-01T12:00:00.000Z'));
   });
 
   it('bloqueia conclusão quando usuário não é owner', async () => {
@@ -176,7 +196,7 @@ describe('PATCH /api/team-project/user', () => {
       message: MESSAGES.AUTH.UNAUTHORIZED,
     });
 
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
   });
 
   it('bloqueia status diferente de CONCLUIDO', async () => {
@@ -196,7 +216,7 @@ describe('PATCH /api/team-project/user', () => {
       message: MESSAGES.GENERAL.INVALID_DATA,
     });
 
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
   });
 
   it('bloqueia conclusão quando projeto não está EM_ANDAMENTO', async () => {
@@ -221,7 +241,7 @@ describe('PATCH /api/team-project/user', () => {
       'Projeto só pode ser concluído em status EM_ANDAMENTO.'
     );
 
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
   });
 
   it('bloqueia conclusão quando existem stacks não assumidas', async () => {
@@ -243,11 +263,31 @@ describe('PATCH /api/team-project/user', () => {
       'Todas as stacks devem estar assumidas para concluir.'
     );
 
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('não regrava a data quando outra conclusão já entrou', async () => {
+    (prisma.project.updateMany as jest.Mock).mockResolvedValue({ count: 0 });
+
+    const response = (await PATCH(
+      createRequest({
+        id: projectId,
+        status: ProjectStatus.CONCLUIDO,
+      })
+    )) as Response;
+
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.errors).toContain(
+      'Projeto só pode ser concluído em status EM_ANDAMENTO.'
+    );
+    expect(prisma.project.findUniqueOrThrow).not.toHaveBeenCalled();
+    expect(checkProjectStatus).not.toHaveBeenCalled();
   });
 
   it('deve registrar erro estruturado quando atualização falhar', async () => {
-    (prisma.project.update as jest.Mock).mockRejectedValue(
+    (prisma.project.updateMany as jest.Mock).mockRejectedValue(
       new Error('Update failed')
     );
 

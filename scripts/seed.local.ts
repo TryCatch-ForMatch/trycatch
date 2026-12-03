@@ -186,6 +186,7 @@ export async function seedLocalPortfolio() {
       deadline: new Date('2025-12-31'),
       totalValue: 0,
       status: ProjectStatus.CONCLUIDO,
+      completedAt: new Date('2025-12-31'),
     },
   });
 
@@ -281,7 +282,6 @@ export async function seedLocalPortfolio() {
       fromUserId: userParcial.id,
       toUserId: userPublic.id,
       stackTakenId: 'seed-st-1',
-      rating: 5,
       comment: 'Excelente colaborador, entregou tudo no prazo.',
       anonymous: false,
     },

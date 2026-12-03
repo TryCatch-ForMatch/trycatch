@@ -40,6 +40,10 @@ export const MESSAGES = {
     NOT_FOUND: 'Feedback não encontrado.',
     UPDATED: 'Feedback atualizado com sucesso.',
     NO_PARTICIPATION: 'Usuário não participou deste projeto.',
+    PROJECT_NOT_COMPLETED:
+      'Só é possível avaliar a equipe de um projeto concluído.',
+    WINDOW_CLOSED:
+      'O prazo de 14 dias para avaliar a equipe deste projeto terminou.',
     INTERNAL_ERROR: 'Erro interno ao processar feedback.',
     FETCH_SUCCESS: 'Feedbacks carregados com sucesso.',
   },
