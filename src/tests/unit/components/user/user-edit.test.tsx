@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { UserEdit } from '@/components/Dashboard/User/UserEdit';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { queryKeys } from '@/hooks/api/query-keys';
+import { createQueryWrapper } from '../../hooks/query-wrapper';
 
 jest.mock('@/lib/axios/axiosTryCatch', () => ({
   apiTryCatch: {
@@ -37,6 +39,13 @@ const imageFile = () =>
 
 const avatarInput = () => screen.getByLabelText('Avatar') as HTMLInputElement;
 
+function renderEdit() {
+  const { queryClient, Wrapper } = createQueryWrapper();
+  const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+  render(<UserEdit user={user} />, { wrapper: Wrapper });
+  return { invalidate };
+}
+
 const save = () =>
   userEvent.click(screen.getByRole('button', { name: /salvar alterações/i }));
 
@@ -50,7 +59,7 @@ describe('UserEdit — avatar', () => {
   });
 
   it('mostra o preview local sem enviar a imagem ao selecionar', async () => {
-    render(<UserEdit user={user} />);
+    renderEdit();
 
     await userEvent.upload(avatarInput(), imageFile());
 
@@ -65,7 +74,7 @@ describe('UserEdit — avatar', () => {
   });
 
   it('envia a imagem ao salvar e grava o perfil com a nova URL', async () => {
-    render(<UserEdit user={user} />);
+    renderEdit();
 
     await userEvent.upload(avatarInput(), imageFile());
     await save();
@@ -86,7 +95,7 @@ describe('UserEdit — avatar', () => {
 
   it('não salva o perfil quando o envio da imagem falha', async () => {
     mockedPost.mockRejectedValue(new Error('Cloudinary fora do ar'));
-    render(<UserEdit user={user} />);
+    renderEdit();
 
     await userEvent.upload(avatarInput(), imageFile());
     await save();
@@ -96,7 +105,7 @@ describe('UserEdit — avatar', () => {
   });
 
   it('salva sem enviar imagem quando nenhuma foi escolhida', async () => {
-    render(<UserEdit user={user} />);
+    renderEdit();
 
     await save();
 
@@ -109,7 +118,7 @@ describe('UserEdit — avatar', () => {
   });
 
   it('recusa formato não suportado sem trocar o preview', () => {
-    render(<UserEdit user={user} />);
+    renderEdit();
 
     fireEvent.change(avatarInput(), {
       target: {
@@ -124,7 +133,7 @@ describe('UserEdit — avatar', () => {
   });
 
   it('recusa imagem acima de 2 MB', () => {
-    render(<UserEdit user={user} />);
+    renderEdit();
 
     const bigFile = new File(['x'], 'grande.png', { type: 'image/png' });
     Object.defineProperty(bigFile, 'size', { value: 2 * 1024 * 1024 + 1 });
@@ -134,5 +143,34 @@ describe('UserEdit — avatar', () => {
       'A imagem deve ter no máximo 2 MB.'
     );
     expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+});
+
+describe('UserEdit — dados de quem está logado', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedPut.mockResolvedValue({ data: {} });
+  });
+
+  it('atualiza as telas que usam useMe depois de salvar', async () => {
+    const { invalidate } = renderEdit();
+
+    await save();
+
+    await waitFor(() =>
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: queryKeys.currentUser,
+      })
+    );
+  });
+
+  it('não atualiza quando o salvamento falha', async () => {
+    mockedPut.mockRejectedValue(new Error('falhou'));
+    const { invalidate } = renderEdit();
+
+    await save();
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    expect(invalidate).not.toHaveBeenCalled();
   });
 });

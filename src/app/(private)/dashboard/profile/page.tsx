@@ -1,29 +1,23 @@
 'use client';
 
-import { UserEdit, DeleteAccountButton } from '@/components/Dashboard/User';
-import { useEffect, useState } from 'react';
-import { User } from '@/types/interface/user';
+import { useEffect } from 'react';
 import { toast } from 'sonner';
-import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { UserEdit, DeleteAccountButton } from '@/components/Dashboard/User';
+import { useMe } from '@/hooks/api/useMe';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 
 export default function ProfilePage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { user, isLoading, error } = useMe();
+  const errorMessage = error
+    ? getApiErrorMessage(error, 'Erro ao buscar usuário')
+    : null;
 
   useEffect(() => {
-    apiTryCatch
-      .get<User>('/user/me')
-      .then(({ data }) => setUser(data))
-      .catch((err) => {
-        const message = getApiErrorMessage(err, 'Erro ao buscar usuário');
-        setError(message);
-        toast.error(message);
-      });
-  }, []);
+    if (errorMessage) toast.error(errorMessage);
+  }, [errorMessage]);
 
-  if (error) return <p className="text-destructive">{error}</p>;
-  if (!user) return <p>Carregando perfil...</p>;
+  if (errorMessage) return <p className="text-destructive">{errorMessage}</p>;
+  if (isLoading || !user) return <p>Carregando perfil...</p>;
 
   return (
     <div className="relative mx-auto mt-6 max-w-md md:max-w-2xl lg:max-w-4xl">

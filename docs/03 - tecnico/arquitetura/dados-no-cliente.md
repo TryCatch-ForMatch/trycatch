@@ -67,6 +67,11 @@ dados no cliente e como manter as telas atualizadas depois de uma alteração.
 | Hook genérico, sem domínio | `src/hooks/use<Nome>.ts` | `useInfiniteScroll`, `useCurrentUser` |
 | Chaves das queries | `src/hooks/api/query-keys.ts` | `queryKeys.skills` |
 
+> **Dados de quem está logado:** use `useMe` (`src/hooks/api/useMe.ts`), que
+> lê do banco por `GET /api/user/me` com a chave `queryKeys.currentUser`. O
+> `useCurrentUser` lê só id e papel da sessão de login, que não acompanha as
+> alterações do perfil: não use para mostrar foto, nome ou e-mail.
+
 Hooks **não** ficam em `src/lib/` (que é para funções comuns, não de React)
 nem em pastas `hooks/` dentro das páginas.
 
@@ -205,6 +210,7 @@ dados no navegador.
 | Data | Decisão |
 |---|---|
 | 23/10/2026 | Adotado o TanStack Query como padrão para dados no cliente, com hooks centralizados em `src/hooks/api/` |
+| 03/12/2026 | Dados de quem está logado vêm do `useMe` (banco), não da sessão de login, para as telas acompanharem as alterações do perfil (#871) |
 
 ---
 
