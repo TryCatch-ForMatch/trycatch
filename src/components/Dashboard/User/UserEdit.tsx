@@ -49,6 +49,18 @@ async function uploadAvatar(file: File): Promise<string | undefined> {
   return json?.data?.url;
 }
 
+function toFormValues(user: User): UserEditFormValues {
+  return {
+    name: user.name,
+    email: user.email,
+    password: '',
+    avatar: user.avatar || '',
+    linkedin: user.linkedin || '',
+    github: user.github || '',
+    bio: user.bio || '',
+  };
+}
+
 interface UserEditProps {
   user: User;
 }
@@ -61,19 +73,18 @@ export function UserEdit({ user }: UserEditProps) {
     handleSubmit,
     watch,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<UserEditFormValues>({
     resolver: zodResolver(userEditFormSchema),
-    defaultValues: {
-      name: user.name,
-      email: user.email,
-      password: '',
-      avatar: user.avatar || '',
-      linkedin: user.linkedin || '',
-      github: user.github || '',
-      bio: user.bio || '',
-    },
+    defaultValues: toFormValues(user),
   });
+
+  // O perfil pode abrir com dados do cache e receber os do banco logo depois.
+  // Atualiza os campos que a pessoa não mexeu e mantém o que ela está editando.
+  useEffect(() => {
+    reset(toFormValues(user), { keepDirtyValues: true });
+  }, [user, reset]);
   const savedAvatar = watch('avatar');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);

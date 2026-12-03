@@ -61,4 +61,24 @@ describe('ProfilePage', () => {
       expect(toast.error).toHaveBeenCalledWith('Erro ao buscar usuário')
     );
   });
+
+  it('mantém o formulário quando uma nova busca falha com dados em mãos', async () => {
+    mockedUseMe.mockReturnValue({
+      user: me,
+      isLoading: false,
+      error: new Error('Falhou'),
+    });
+
+    render(<ProfilePage />);
+
+    expect(screen.getByText('Formulário de Ada Lovelace')).toBeInTheDocument();
+    expect(
+      screen.queryByText('Erro ao buscar usuário', {
+        selector: 'p.text-destructive',
+      })
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Erro ao buscar usuário')
+    );
+  });
 });

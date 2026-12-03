@@ -7,7 +7,7 @@ import { useMe } from '@/hooks/api/useMe';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 
 export default function ProfilePage() {
-  const { user, isLoading, error } = useMe();
+  const { user, error } = useMe();
   const errorMessage = error
     ? getApiErrorMessage(error, 'Erro ao buscar usuário')
     : null;
@@ -16,8 +16,15 @@ export default function ProfilePage() {
     if (errorMessage) toast.error(errorMessage);
   }, [errorMessage]);
 
-  if (errorMessage) return <p className="text-destructive">{errorMessage}</p>;
-  if (isLoading || !user) return <p>Carregando perfil...</p>;
+  // Com dados em mãos, uma nova busca que falhou não tira o formulário da
+  // tela: o erro aparece só no aviso, e o que a pessoa digitou é mantido.
+  if (!user) {
+    return errorMessage ? (
+      <p className="text-destructive">{errorMessage}</p>
+    ) : (
+      <p>Carregando perfil...</p>
+    );
+  }
 
   return (
     <div className="relative mx-auto mt-6 max-w-md md:max-w-2xl lg:max-w-4xl">

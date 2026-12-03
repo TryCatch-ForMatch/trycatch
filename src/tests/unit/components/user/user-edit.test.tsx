@@ -174,3 +174,30 @@ describe('UserEdit — dados de quem está logado', () => {
     expect(invalidate).not.toHaveBeenCalled();
   });
 });
+
+describe('UserEdit — dados atualizados do banco', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockedPut.mockResolvedValue({ data: {} });
+  });
+
+  function renderWithRerender() {
+    const { Wrapper } = createQueryWrapper();
+    return render(<UserEdit user={user} />, { wrapper: Wrapper });
+  }
+
+  it('atualiza os campos não editados e mantém o que a pessoa digitou', async () => {
+    const { rerender } = renderWithRerender();
+    const textboxes = screen.getAllByRole('textbox');
+    const nameInput = textboxes[0];
+    const bioInput = textboxes[textboxes.length - 1];
+
+    await userEvent.type(bioInput, 'Nova bio');
+    rerender(
+      <UserEdit user={{ ...user, name: 'Ada King', bio: 'Bio do banco' }} />
+    );
+
+    await waitFor(() => expect(nameInput).toHaveValue('Ada King'));
+    expect(bioInput).toHaveValue('Nova bio');
+  });
+});
