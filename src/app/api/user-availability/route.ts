@@ -1,23 +1,12 @@
-import { z } from 'zod';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { checkAuth } from '@/lib/check-auth';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
+import { userAvailabilitySchema } from '@/lib/validations/availability.schema';
 
-const userAvailabilitySchema = z.object({
-  availabilities: z.array(
-    z.object({
-      weekday: z.number().int().min(0).max(6),
-      startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
-      endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
-    })
-  ),
-  skills: z.array(z.string()).optional(),
-});
-
-export type UserAvailabilityInput = z.infer<typeof userAvailabilitySchema>;
+export type { UserAvailabilityInput } from '@/lib/validations/availability.schema';
 
 export async function GET() {
   const { authorized, response } = await checkAuth({
