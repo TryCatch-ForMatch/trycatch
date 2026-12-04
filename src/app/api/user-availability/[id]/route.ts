@@ -5,21 +5,9 @@ import { NextResponse, NextRequest } from 'next/server';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
+import { userAvailabilityUpdateSchema } from '@/lib/validations/availability.schema';
 
 const idSchema = z.string().min(25, 'ID inválido').max(36, 'ID inválido');
-
-const userAvailabilityUpdateSchema = z.object({
-  skills: z.array(z.string()).optional(),
-  weekday: z.number().int().min(0).max(6).optional(),
-  startTime: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Formato inválido (HH:MM)')
-    .optional(),
-  endTime: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Formato inválido (HH:MM)')
-    .optional(),
-});
 
 export async function GET(
   request: NextRequest,

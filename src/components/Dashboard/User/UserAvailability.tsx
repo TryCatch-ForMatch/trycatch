@@ -11,12 +11,15 @@ import { Switch } from '@/components/ui/switch';
 import { Moon } from 'lucide-react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { toast } from 'sonner';
 
 import { IAvailability } from '@/types/interface/IAvailability';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import {
+  userAvailabilityFormSchema,
+  type UserAvailabilityFormData,
+} from '@/lib/validations/availability.schema';
 
 const weekdays = [
   'Domingo',
@@ -27,26 +30,6 @@ const weekdays = [
   'Sexta',
   'Sábado',
 ];
-
-const schema = z.object({
-  skills: z.array(z.string(), {
-    error: 'Selecione ao menos uma skill',
-  }),
-  availabilities: z
-    .array(
-      z.object({
-        weekday: z.number().int().min(0).max(6),
-        startTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
-        endTime: z.string().regex(/^([01]\d|2[0-3]):([0-5]\d)$/),
-      })
-    )
-    .min(1, 'Selecione pelo menos um dia com horário'),
-});
-
-type FormData = {
-  skills: string[];
-  availabilities: IAvailability[];
-};
 
 type UserAvailabilityResponse = {
   skills: { id: string }[];
@@ -65,8 +48,8 @@ export function UserAvailability() {
     handleSubmit,
     setValue,
     formState: { errors, isSubmitting },
-  } = useForm<FormData>({
-    resolver: zodResolver(schema),
+  } = useForm<UserAvailabilityFormData>({
+    resolver: zodResolver(userAvailabilityFormSchema),
     defaultValues: {
       availabilities: [],
     },
@@ -116,7 +99,7 @@ export function UserAvailability() {
     }
   };
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = async (data: UserAvailabilityFormData) => {
     try {
       await apiTryCatch.post('/user-availability', data);
 
