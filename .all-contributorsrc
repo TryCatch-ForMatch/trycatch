@@ -182,6 +182,15 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "FelipeBritoSP10",
+      "name": "Felipe Brito",
+      "avatar_url": "https://avatars.githubusercontent.com/u/139879477?v=4",
+      "profile": "https://dev-portfolio-felipe-brito.vercel.app/",
+      "contributions": [
+        "code"
+      ]
     }
   ]
 }
