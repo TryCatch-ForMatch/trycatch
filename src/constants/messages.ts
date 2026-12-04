@@ -44,6 +44,8 @@ export const MESSAGES = {
       'Só é possível avaliar a equipe de um projeto concluído.',
     WINDOW_CLOSED:
       'O prazo de 14 dias para avaliar a equipe deste projeto terminou.',
+    REPORT_CREATED: 'Denúncia registrada. A administração vai analisar.',
+    REPORT_SELF: 'Você não pode relatar um problema sobre si mesmo.',
     INTERNAL_ERROR: 'Erro interno ao processar feedback.',
     FETCH_SUCCESS: 'Feedbacks carregados com sucesso.',
   },
