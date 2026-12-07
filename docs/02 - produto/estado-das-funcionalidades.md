@@ -72,7 +72,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 2 | Spike de schema do feedback | ✅ Concluído (PR #722) |
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913) e registro de denúncia (#916) prontos; faltam recebidas (#914), agregação (#915), liberação (#917) e apuração das denúncias (#952) |
-| 5 | Tela `/dashboard/feedbacks` | ⛔ O meio que falta entre API e portfólio |
+| 5 | Tela `/dashboard/feedbacks` | 🟡 Seção Pendentes pronta (#918); faltam a aba Recebidos (#919) e o item no menu (#922) |
 | 6 | Bloco de corroborações no portfólio | ⛔ Onde o sinal se torna público |
 | 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos pronto (#315); perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
@@ -101,7 +101,7 @@ O que falta:
  
 ```
 ⛔ Rotas de feedback v2                recebidas (#914), agregação (#915), liberação (#917), apuração (#952)
-⛔ /dashboard/feedbacks                <UnderDevelopment />
+🟡 /dashboard/feedbacks                Pendentes pronta (#918); Recebidos (#919) e menu (#922)
 ⛔ Bloco de corroborações              no portfólio público
 ```
  
@@ -263,3 +263,4 @@ documento de produto novo; ao descobrir divergência.
 | 01/12/2026 | Feedback: schema do ciclo v2 pronto (#911) — `rating` removido, eixos atualizados, `completedAt`, denúncias e liberações |
 | 03/12/2026 | Feedback: envio da avaliação no formato v2 (#912) e rota de pendências (#913) |
 | 04/12/2026 | Feedback: rota de registro de denúncia (#916) |
+| 07/12/2026 | Feedback: seção Pendentes de `/dashboard/feedbacks`, com o formulário de avaliação (#918) |

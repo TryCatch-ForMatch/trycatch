@@ -1,0 +1,122 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { queryKeys } from '@/hooks/api/query-keys';
+import {
+  usePendingFeedback,
+  useReportFeedback,
+  useSendFeedback,
+} from '@/hooks/api/useFeedback';
+import { createQueryWrapper } from './query-wrapper';
+
+jest.mock('@/lib/axios/axiosTryCatch', () => ({
+  apiTryCatch: { get: jest.fn(), post: jest.fn() },
+}));
+
+const mockedGet = apiTryCatch.get as jest.Mock;
+const mockedPost = apiTryCatch.post as jest.Mock;
+
+const pendingProject = {
+  projectId: 'p1',
+  projectName: 'Projeto',
+  windowClosesAt: '2026-12-15T12:00:00.000Z',
+  teammatesCount: 1,
+  givenCount: 0,
+  requiredToRelease: 1,
+  remainingToRelease: 1,
+  pending: [{ id: 'ana', name: 'Ana Souza', avatar: null, stacks: ['UX'] }],
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+describe('usePendingFeedback', () => {
+  it('busca as pendências e devolve a lista de projetos', async () => {
+    mockedGet.mockResolvedValue({ data: { data: [pendingProject] } });
+    const { queryClient, Wrapper } = createQueryWrapper();
+
+    const { result } = renderHook(() => usePendingFeedback(), {
+      wrapper: Wrapper,
+    });
+
+    expect(result.current.isLoading).toBe(true);
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(mockedGet).toHaveBeenCalledWith('/feedback/pending');
+    expect(result.current.projects).toEqual([pendingProject]);
+    expect(queryClient.getQueryData(queryKeys.feedback.pending())).toEqual([
+      pendingProject,
+    ]);
+  });
+
+  it('devolve lista vazia quando a API não traz dados', async () => {
+    mockedGet.mockResolvedValue({ data: { data: null } });
+    const { Wrapper } = createQueryWrapper();
+
+    const { result } = renderHook(() => usePendingFeedback(), {
+      wrapper: Wrapper,
+    });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.projects).toEqual([]);
+  });
+
+  it('devolve o erro quando a busca falha', async () => {
+    const failure = new Error('Falhou');
+    mockedGet.mockRejectedValue(failure);
+    const { Wrapper } = createQueryWrapper();
+
+    const { result } = renderHook(() => usePendingFeedback(), {
+      wrapper: Wrapper,
+    });
+
+    await waitFor(() => expect(result.current.error).toBe(failure));
+    expect(result.current.projects).toEqual([]);
+  });
+});
+
+describe('useSendFeedback', () => {
+  it('envia a avaliação e atualiza as pendências', async () => {
+    mockedPost.mockResolvedValue({ data: {} });
+    const { queryClient, Wrapper } = createQueryWrapper();
+    const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+    const feedback = {
+      projectId: 'p1',
+      toUserId: 'ana',
+      attributes: [],
+      comment: undefined,
+      publicationAllowed: false,
+    };
+
+    const { result } = renderHook(() => useSendFeedback(), {
+      wrapper: Wrapper,
+    });
+    await act(() => result.current.mutateAsync(feedback));
+
+    expect(mockedPost).toHaveBeenCalledWith('/feedback', feedback);
+    expect(invalidate).toHaveBeenCalledWith({
+      queryKey: queryKeys.feedback.all,
+    });
+  });
+});
+
+describe('useReportFeedback', () => {
+  it('envia a denúncia sem mexer no cache', async () => {
+    mockedPost.mockResolvedValue({ data: {} });
+    const { queryClient, Wrapper } = createQueryWrapper();
+    const invalidate = jest.spyOn(queryClient, 'invalidateQueries');
+    const report = {
+      type: 'TEAM_MEMBER' as const,
+      projectId: 'p1',
+      reportedUserId: 'ana',
+      reason: 'Motivo.',
+    };
+
+    const { result } = renderHook(() => useReportFeedback(), {
+      wrapper: Wrapper,
+    });
+    await act(() => result.current.mutateAsync(report));
+
+    expect(mockedPost).toHaveBeenCalledWith('/feedback/report', report);
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+});
