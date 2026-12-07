@@ -2,11 +2,15 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PendingFeedback } from '@/components/Dashboard/Feedback/PendingFeedback';
 import { FEEDBACK_NOTICES } from '@/constants/feedback';
-import { usePendingFeedback } from '@/hooks/api/useFeedback';
+import {
+  useIsSendingFeedback,
+  usePendingFeedback,
+} from '@/hooks/api/useFeedback';
 import type { PendingFeedbackProject } from '@/types/feedback.types';
 
 jest.mock('@/hooks/api/useFeedback', () => ({
   usePendingFeedback: jest.fn(),
+  useIsSendingFeedback: jest.fn(),
 }));
 
 jest.mock('@/components/Dashboard/Feedback/FeedbackForm', () => ({
@@ -27,6 +31,7 @@ jest.mock('@/components/Dashboard/Feedback/FeedbackForm', () => ({
 }));
 
 const mockedUsePending = usePendingFeedback as jest.Mock;
+const mockedIsSending = useIsSendingFeedback as jest.Mock;
 
 const project = (
   overrides: Partial<PendingFeedbackProject> = {}
@@ -62,6 +67,7 @@ function mockState(state: Partial<ReturnType<typeof usePendingFeedback>>) {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockedIsSending.mockReturnValue(false);
 });
 
 describe('PendingFeedback', () => {
@@ -169,5 +175,44 @@ describe('PendingFeedback', () => {
     expect(
       screen.queryByText('Formulário de Ana Souza')
     ).not.toBeInTheDocument();
+  });
+
+  it('mantém um formulário aberto por vez mesmo entre projetos diferentes', async () => {
+    mockState({
+      projects: [
+        project(),
+        project({
+          projectId: 'p2',
+          projectName: 'Site da ONG',
+          pending: [
+            { id: 'caio', name: 'Caio Melo', avatar: null, stacks: ['QA'] },
+          ],
+        }),
+      ],
+    });
+
+    render(<PendingFeedback />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Avaliar Ana' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Avaliar Caio' }));
+
+    expect(
+      screen.queryByText('Formulário de Ana Souza')
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Formulário de Caio Melo')).toBeInTheDocument();
+  });
+
+  it('não deixa fechar nem trocar de formulário durante um envio', async () => {
+    mockState({ projects: [project()] });
+    const { rerender } = render(<PendingFeedback />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Avaliar Ana' }));
+
+    mockedIsSending.mockReturnValue(true);
+    rerender(<PendingFeedback />);
+
+    expect(screen.getByRole('button', { name: 'Fechar' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Avaliar Bia' })).toBeDisabled();
+    expect(screen.getByText('Formulário de Ana Souza')).toBeInTheDocument();
   });
 });

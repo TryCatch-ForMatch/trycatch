@@ -44,6 +44,8 @@ export const queryKeys = {
   feedback: {
     all: ['feedback'] as const,
     pending: () => [...queryKeys.feedback.all, 'pending'] as const,
+    /** Chave da mutação de envio, para saber se há um envio em andamento. */
+    send: () => [...queryKeys.feedback.all, 'send'] as const,
   },
 
   /** Dados de quem está logado, vindos de `GET /api/user/me`. */

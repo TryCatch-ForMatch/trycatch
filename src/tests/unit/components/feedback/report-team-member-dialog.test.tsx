@@ -107,4 +107,27 @@ describe('ReportTeamMemberDialog', () => {
 
     expect(await screen.findByLabelText('O que aconteceu?')).toHaveValue('');
   });
+
+  it('não fecha durante o envio, para a resposta não apagar um novo relato', async () => {
+    let finishRequest: (value: unknown) => void = () => {};
+    mockedPost.mockReturnValue(
+      new Promise((resolve) => {
+        finishRequest = resolve;
+      })
+    );
+    await openDialog();
+
+    await userEvent.type(reasonBox(), 'Faltou com respeito.');
+    await userEvent.click(sendButton());
+
+    const cancel = screen.getByRole('button', { name: 'Cancelar' });
+    await waitFor(() => expect(cancel).toBeDisabled());
+    await userEvent.keyboard('{Escape}');
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    finishRequest({ data: {} });
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
 });

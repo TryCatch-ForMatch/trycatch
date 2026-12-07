@@ -1,6 +1,11 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import type {
   CreateFeedbackData,
@@ -29,11 +34,20 @@ export function useSendFeedback() {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: queryKeys.feedback.send(),
     mutationFn: (feedback: CreateFeedbackData) =>
       apiTryCatch.post('/feedback', feedback),
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.feedback.all }),
   });
+}
+
+/**
+ * Se há uma avaliação sendo enviada. A lista usa isso para não fechar o
+ * formulário no meio do envio: fechado, ele não mostraria um erro.
+ */
+export function useIsSendingFeedback() {
+  return useIsMutating({ mutationKey: queryKeys.feedback.send() }) > 0;
 }
 
 /** Registra uma denúncia. Não muda nada que a pessoa vê, então não invalida. */

@@ -38,7 +38,7 @@ export function FeedbackForm({
   projectId,
   teammate,
   onSent,
-}: FeedbackFormProps) {
+}: Readonly<FeedbackFormProps>) {
   const fieldId = useId();
   const [attributes, setAttributes] = useState<FeedbackAttribute[]>([]);
   const [comment, setComment] = useState('');
@@ -111,17 +111,16 @@ export function FeedbackForm({
             const selected = attributes.includes(attribute);
 
             return (
-              <button
+              <Button
                 key={attribute}
                 type="button"
+                variant="outline"
                 aria-pressed={selected}
                 disabled={!selected && limitReached}
                 onClick={() => toggleAttribute(attribute)}
                 className={cn(
-                  'flex items-start gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50',
-                  selected
-                    ? 'border-primary bg-primary/5'
-                    : 'border-border hover:bg-muted/50'
+                  'h-auto items-start justify-start gap-3 rounded-lg p-3 text-left font-normal whitespace-normal disabled:cursor-not-allowed',
+                  selected && 'border-primary bg-primary/5 hover:bg-primary/10'
                 )}
               >
                 <span aria-hidden className="text-lg leading-none">
@@ -135,7 +134,7 @@ export function FeedbackForm({
                     {description}
                   </span>
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>

@@ -24,7 +24,7 @@ interface ReportTeamMemberDialogProps {
 export function ReportTeamMemberDialog({
   projectId,
   teammate,
-}: ReportTeamMemberDialogProps) {
+}: Readonly<ReportTeamMemberDialogProps>) {
   const fieldId = useId();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -33,6 +33,9 @@ export function ReportTeamMemberDialog({
   const firstName = teammate.name.split(' ')[0];
 
   function handleOpenChange(isOpen: boolean) {
+    // Fechar no meio do envio deixaria a resposta fechar uma janela reaberta
+    // e apagar o novo texto. Vale para Cancelar, Esc, clique fora e o X.
+    if (!isOpen && report.isPending) return;
     setOpen(isOpen);
     if (!isOpen) {
       setReason('');
@@ -79,6 +82,7 @@ export function ReportTeamMemberDialog({
           <Button
             type="button"
             variant="outline"
+            disabled={report.isPending}
             onClick={() => handleOpenChange(false)}
           >
             Cancelar

@@ -6,7 +6,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { FEEDBACK_NOTICES } from '@/constants/feedback';
-import { usePendingFeedback } from '@/hooks/api/useFeedback';
+import {
+  useIsSendingFeedback,
+  usePendingFeedback,
+} from '@/hooks/api/useFeedback';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 import type { PendingFeedbackProject } from '@/types/feedback.types';
 import { FeedbackForm } from './FeedbackForm';
@@ -29,9 +32,21 @@ function releaseMessage(project: PendingFeedbackProject) {
     : `Faltam ${project.remainingToRelease} avaliações para você ver as que recebeu neste projeto.`;
 }
 
-function PendingProjectCard({ project }: { project: PendingFeedbackProject }) {
-  const [openTeammateId, setOpenTeammateId] = useState<string | null>(null);
+interface PendingProjectCardProps {
+  project: PendingFeedbackProject;
+  /** Formulário aberto na lista inteira, no formato `projectId:teammateId`. */
+  openFormKey: string | null;
+  onOpenFormChange: (key: string | null) => void;
+  /** Durante um envio, nenhum formulário abre nem fecha. */
+  locked: boolean;
+}
 
+function PendingProjectCard({
+  project,
+  openFormKey,
+  onOpenFormChange,
+  locked,
+}: Readonly<PendingProjectCardProps>) {
   return (
     <Card>
       <CardHeader className="space-y-1">
@@ -49,7 +64,8 @@ function PendingProjectCard({ project }: { project: PendingFeedbackProject }) {
       <CardContent>
         <ul className="divide-y divide-border">
           {project.pending.map((teammate) => {
-            const isOpen = openTeammateId === teammate.id;
+            const formKey = `${project.projectId}:${teammate.id}`;
+            const isOpen = openFormKey === formKey;
             const formId = `feedback-form-${project.projectId}-${teammate.id}`;
 
             return (
@@ -75,9 +91,8 @@ function PendingProjectCard({ project }: { project: PendingFeedbackProject }) {
                     variant={isOpen ? 'outline' : 'default'}
                     aria-expanded={isOpen}
                     aria-controls={formId}
-                    onClick={() =>
-                      setOpenTeammateId(isOpen ? null : teammate.id)
-                    }
+                    disabled={locked}
+                    onClick={() => onOpenFormChange(isOpen ? null : formKey)}
                   >
                     {isOpen
                       ? 'Fechar'
@@ -90,7 +105,7 @@ function PendingProjectCard({ project }: { project: PendingFeedbackProject }) {
                     <FeedbackForm
                       projectId={project.projectId}
                       teammate={teammate}
-                      onSent={() => setOpenTeammateId(null)}
+                      onSent={() => onOpenFormChange(null)}
                     />
                   </div>
                 )}
@@ -106,6 +121,9 @@ function PendingProjectCard({ project }: { project: PendingFeedbackProject }) {
 /** Aba "Pendentes" de `/dashboard/feedbacks` (seção 10.1). */
 export function PendingFeedback() {
   const { projects, isLoading, error, refetch } = usePendingFeedback();
+  const sending = useIsSendingFeedback();
+  // Um formulário aberto por vez na lista inteira, não por projeto.
+  const [openFormKey, setOpenFormKey] = useState<string | null>(null);
 
   if (isLoading) {
     return <p className="text-muted-foreground">Carregando avaliações...</p>;
@@ -145,7 +163,13 @@ export function PendingFeedback() {
         {FEEDBACK_NOTICES.window}
       </p>
       {projects.map((project) => (
-        <PendingProjectCard key={project.projectId} project={project} />
+        <PendingProjectCard
+          key={project.projectId}
+          project={project}
+          openFormKey={openFormKey}
+          onOpenFormChange={setOpenFormKey}
+          locked={sending}
+        />
       ))}
     </div>
   );

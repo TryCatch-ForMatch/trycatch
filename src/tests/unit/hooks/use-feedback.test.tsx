@@ -2,6 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { queryKeys } from '@/hooks/api/query-keys';
 import {
+  useIsSendingFeedback,
   usePendingFeedback,
   useReportFeedback,
   useSendFeedback,
@@ -118,5 +119,37 @@ describe('useReportFeedback', () => {
 
     expect(mockedPost).toHaveBeenCalledWith('/feedback/report', report);
     expect(invalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe('useIsSendingFeedback', () => {
+  it('fica verdadeiro enquanto uma avaliação está sendo enviada', async () => {
+    let finishRequest: (value: unknown) => void = () => {};
+    mockedPost.mockReturnValue(
+      new Promise((resolve) => {
+        finishRequest = resolve;
+      })
+    );
+    const { Wrapper } = createQueryWrapper();
+
+    const { result } = renderHook(
+      () => ({ send: useSendFeedback(), sending: useIsSendingFeedback() }),
+      { wrapper: Wrapper }
+    );
+    expect(result.current.sending).toBe(false);
+
+    act(() => {
+      result.current.send.mutate({
+        projectId: 'p1',
+        toUserId: 'ana',
+        attributes: [],
+        comment: undefined,
+        publicationAllowed: false,
+      });
+    });
+    await waitFor(() => expect(result.current.sending).toBe(true));
+
+    await act(async () => finishRequest({ data: {} }));
+    await waitFor(() => expect(result.current.sending).toBe(false));
   });
 });
