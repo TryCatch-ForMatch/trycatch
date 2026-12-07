@@ -29,3 +29,19 @@ Permite criar, listar, atualizar e excluir registros de stacks que foram assumid
 - `stackId`: ID da stack assumida
 - `userId`: ID do usuário que assumiu a stack
 - `createdAt`: Data de criação do registro
+
+---
+
+## 🔒 Projeto concluído
+
+Com o projeto em `CONCLUIDO`, a equipe fica congelada. `POST /api/stack-taken`,
+`PUT /api/stack-taken/:id` e `DELETE /api/stack-taken/:id` respondem **400** com
+`MESSAGES.STACK_TAKEN.PROJECT_COMPLETED`, inclusive para o `ADMIN`.
+
+**Por quê:** a equipe do projeto concluído é quem avalia e é avaliada no ciclo
+de feedback (`docs/02 - produto/feedback/feedback-reputacao.md`, seções 8 e
+10.1). Quem entrasse depois da conclusão viraria colega na janela de avaliação
+sem ter trabalhado no projeto; quem saísse sumiria das pendências da equipe.
+
+No `PUT` e no `DELETE`, a verificação de permissão vem antes: quem não é dono
+do registro nem `ADMIN` recebe **403**, sem saber o status do projeto.

@@ -99,6 +99,9 @@ Representa qual usuário assumiu qual parte da stack.
 -   Todas as stacks devem estar assumidas para permitir encerramento.
 -   Após concluído, o projeto não pode retornar para EM_ANDAMENTO (salvo
     regra futura específica).
+-   Após concluído, a equipe fica congelada: ninguém assume, troca ou deixa
+    stack, nem o ADMIN. A equipe do projeto concluído é quem avalia e é
+    avaliada no ciclo de feedback (`feedback-reputacao.md`, seções 8 e 10.1).
 
 ------------------------------------------------------------------------
 
@@ -236,3 +239,5 @@ que ainda não são membros da plataforma.
 Versão consolidada após revisão completa do schema.\
 Atualização incluída: Regra de edição controlada e encerramento manual
 do projeto.
+
+07/12/2026: seção 6.2 — equipe congelada após a conclusão (#977).

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ProjectStatus } from '@prisma/client';
 import { checkAuth } from '@/lib/check-auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
@@ -13,6 +14,16 @@ const updateStackTakenSchema = z.object({
 });
 
 const idSchema = z.string().min(1, 'ID inválido.');
+
+// Com o projeto concluído, a equipe fica congelada: ela é quem avalia e é
+// avaliada no ciclo de feedback (seções 8 e 10.1 do documento de feedback).
+function completedProjectResponse() {
+  return buildResponse({
+    success: false,
+    message: MESSAGES.STACK_TAKEN.PROJECT_COMPLETED,
+    status: 400,
+  });
+}
 
 export async function GET(
   request: NextRequest,
@@ -93,6 +104,7 @@ export async function PUT(
   try {
     const existing = await prisma.stackTaken.findUnique({
       where: { id: params.id },
+      include: { project: { select: { status: true } } },
     });
 
     if (!existing) {
@@ -110,6 +122,10 @@ export async function PUT(
         status: 403,
         errors: { authorization: ['Ação não permitida'] },
       });
+    }
+
+    if (existing.project.status === ProjectStatus.CONCLUIDO) {
+      return completedProjectResponse();
     }
 
     const updated = await prisma.stackTaken.update({
@@ -146,6 +162,7 @@ export async function DELETE(
   try {
     const existing = await prisma.stackTaken.findUnique({
       where: { id: params.id },
+      include: { project: { select: { status: true } } },
     });
 
     if (!existing) {
@@ -163,6 +180,10 @@ export async function DELETE(
         status: 403,
         errors: { authorization: ['Ação não permitida'] },
       });
+    }
+
+    if (existing.project.status === ProjectStatus.CONCLUIDO) {
+      return completedProjectResponse();
     }
 
     await prisma.stackTaken.delete({
