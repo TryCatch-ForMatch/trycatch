@@ -74,7 +74,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913) e registro de denúncia (#916) prontos; faltam recebidas (#914), agregação (#915), liberação (#917) e apuração das denúncias (#952) |
 | 5 | Tela `/dashboard/feedbacks` | 🟡 Seção Pendentes pronta (#918); faltam a aba Recebidos (#919) e o item no menu (#922) |
 | 6 | Bloco de corroborações no portfólio | ⛔ Onde o sinal se torna público |
-| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos pronto (#315); perfil e primeiros passos não dependem do feedback |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315) e aviso de avaliações pendentes (#973) prontos; aviso de recebidas (#974) depende de #914 e #919; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  
@@ -130,9 +130,11 @@ agrupados por status (#315), via `src/lib/dashboard.service.ts`. Quem é `ADMIN`
 continua indo para `/dashboard/admin-page`.
 
 No bloco de projetos, faltam o destaque da stack assumida e o link para o
-feedback dos projetos concluídos. Faltam também os blocos de pendências e de
-reputação, que dependem do feedback v2, e o de primeiros passos, que depende da
-definição de "perfil completo". Detalhes em `dashboard-membro.md`, seção 10.
+feedback dos projetos concluídos. O bloco de pendências mostra as avaliações a
+fazer (#973), mas ainda não as outras pendências previstas. Faltam também o
+aviso de avaliações recebidas (#974) e o bloco de reputação, que dependem do
+feedback v2, e o de primeiros passos, que depende da definição de "perfil
+completo". Detalhes em `dashboard-membro.md`, seção 10.
  
 ### 🟡 Exclusão de conta
  
@@ -264,3 +266,4 @@ documento de produto novo; ao descobrir divergência.
 | 03/12/2026 | Feedback: envio da avaliação no formato v2 (#912) e rota de pendências (#913) |
 | 04/12/2026 | Feedback: rota de registro de denúncia (#916) |
 | 07/12/2026 | Feedback: seção Pendentes de `/dashboard/feedbacks`, com o formulário de avaliação (#918) |
+| 07/12/2026 | Dashboard do membro: aviso de avaliações pendentes (#973) |

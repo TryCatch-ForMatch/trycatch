@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão inicial proposta — requer validação
-**Status da implementação:** 🟡 parcial — bloco de projetos no ar (#315); demais blocos pendentes
+**Status da implementação:** 🟡 parcial — bloco de projetos (#315) e pendência de avaliação (#973) no ar; demais blocos pendentes
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > 📌 **Este documento preenche uma lacuna.** Existe o épico
@@ -175,7 +175,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Bloco | Situação | Onde |
 |---|---|---|
 | Projetos (4.2) | 🟡 | `src/components/Dashboard/UserProjects/` — faltam o destaque da stack assumida e o link para o feedback dos concluídos |
-| Pendências (4.1) | 🔴 | — |
+| Pendências (4.1) | 🟡 | `src/components/Dashboard/Feedback/PendingFeedbackNotice.tsx` — só a pendência de avaliação; faltam perfil incompleto, projeto pronto para encerrar e convite não utilizado |
 | Reputação e portfólio (4.3) | 🔴 | — |
 | Primeiros passos (4.4) | 🔴 | — |
 
@@ -191,6 +191,12 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   indica, em texto, se a pessoa criou ou assumiu o projeto e leva a
   `/dashboard/team-projects/[id]`, onde está a ação de concluir. Sem projetos,
   a pessoa vê os caminhos para a listagem e para o cadastro.
+- **Pendência de avaliação:** a página chama `getPendingFeedback(userId)` de
+  `src/lib/feedback-pending.service.ts` junto com `getUserProjects`. O aviso
+  soma os colegas a avaliar de todos os projetos, mostra o prazo mais próximo
+  (no horário de Brasília), o aviso obrigatório da seção 8 de
+  `feedback-reputacao.md` e o botão "Avaliar a equipe". Se essa busca falhar, o
+  dashboard abre sem o aviso e o erro vai para o log.
 - **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
   projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
   projeto (depende do feedback v2).
@@ -204,6 +210,10 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 - **`ADMIN` (seção 5):** o documento prevê a mesma estrutura para `ADMIN`, mas
   `/dashboard` redireciona quem é `ADMIN` para `/dashboard/admin-page`.
   Comportamento mantido até decisão da mantenedoria.
+- **"Tudo em dia" (seção 4.1):** sem pendência de avaliação, o bloco não
+  aparece. A mensagem de "tudo em dia" fica para quando o bloco conferir todas
+  as pendências previstas; com só uma delas, a mensagem afirmaria algo que o
+  sistema não verificou.
 ---
  
 ## 11. Dependências
@@ -244,4 +254,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 |---|---|
 | Inicial | Criação do documento para cobrir a lacuna do épico #630 |
 | 30/11/2026 | Bloco de projetos implementado (#315); seção 10 com o que está no ar e as divergências conhecidas |
+| 07/12/2026 | Bloco de pendências com a pendência de avaliação (#973); divergência do "tudo em dia" registrada |
  
