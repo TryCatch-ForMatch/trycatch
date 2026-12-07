@@ -134,6 +134,8 @@ export const MESSAGES = {
     DELETED: 'Stack taken removida com sucesso.',
     FETCH_SUCCESS: 'Stacks taken carregadas com sucesso.',
     INTERNAL_ERROR: 'Erro interno ao processar stack taken.',
+    PROJECT_COMPLETED:
+      'Este projeto foi concluído: a equipe não pode mais ser alterada.',
   },
   TECH_STACK: {
     NOT_FOUND: 'Stack não encontrada.',
