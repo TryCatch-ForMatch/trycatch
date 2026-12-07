@@ -12,6 +12,8 @@ export const FEEDBACK_ATTRIBUTES = [
   'ADAPTA_A_MUDANCA',
 ] as const;
 
+export type FeedbackAttribute = (typeof FEEDBACK_ATTRIBUTES)[number];
+
 export const FEEDBACK_MAX_ATTRIBUTES = 3;
 
 export const createFeedbackSchema = z
