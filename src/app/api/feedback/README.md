@@ -93,7 +93,7 @@ Para cada projeto `CONCLUIDO` em que a pessoa logada assumiu stack e que está d
 | `projectId`, `projectName` | Projeto |
 | `windowClosesAt` | Data em que a janela de avaliação fecha |
 | `teammatesCount` | Colegas no projeto, sem contar a própria pessoa |
-| `givenCount` | Avaliações que a pessoa já enviou no projeto |
+| `givenCount` | Pessoas que ela já avaliou no projeto, contando também quem saiu da equipe depois |
 | `requiredToRelease` | Avaliações exigidas para liberar as recebidas: todos os colegas até 5; 5 acima disso (`src/lib/feedback-release.ts`) |
 | `remainingToRelease` | Quantas ainda faltam para liberar. `0` quando o mínimo já foi cumprido |
 | `pending` | Colegas não avaliados: `id`, `name`, `avatar` e `stacks` (nomes das stacks que o colega assumiu) |
@@ -106,7 +106,7 @@ Regras em `docs/02 - produto/feedback/feedback-reputacao.md` (seções 7, 8 e 10
 
 Para cada projeto `CONCLUIDO` em que a pessoa logada assumiu stack e recebeu pelo menos uma avaliação:
 
-- **liberado** quando ela avaliou o mínimo de colegas (`src/lib/feedback-release.ts`) ou existe `FeedbackRelease` para ela no projeto;
+- **liberado** quando ela avaliou o mínimo de colegas (`src/lib/feedback-release.ts`) ou existe `FeedbackRelease` para ela no projeto. Contam todas as avaliações que ela deu no projeto, inclusive para quem saiu da equipe depois: a liberação não é desfeita porque outra pessoa saiu;
 - antes da liberação, devolve **só a contagem e o que falta**: `feedbacks` vem vazio;
 - avaliações com `hiddenByAdmin` não entram nem na contagem;
 - **nunca devolve a autoria**, nem a data de envio. Os textos vêm primeiro e em ordem alfabética, não na ordem em que foram enviados, para a ordem não ajudar a adivinhar quem escreveu (seção 7);

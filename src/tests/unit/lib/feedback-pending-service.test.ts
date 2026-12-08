@@ -173,6 +173,28 @@ describe('getPendingFeedback', () => {
     await expect(getPendingFeedback(ME, { now: NOW })).resolves.toEqual([]);
   });
 
+  it('conta para a liberação as avaliações dadas a quem saiu da equipe', async () => {
+    mockMyProjects([project('p1', new Date('2026-12-01T12:00:00.000Z'))]);
+    mockTeammates([
+      teammate('p1', 'ana', 'Front-end'),
+      teammate('p1', 'bia', 'Back-end'),
+    ]);
+    findFeedbacks.mockResolvedValue([
+      { projectId: 'p1', toUserId: 'ana' },
+      { projectId: 'p1', toUserId: 'saiu' },
+    ]);
+
+    const [result] = await getPendingFeedback(ME, { now: NOW });
+
+    expect(result.pending.map(({ id }) => id)).toEqual(['bia']);
+    expect(result).toMatchObject({
+      teammatesCount: 2,
+      givenCount: 2,
+      requiredToRelease: 2,
+      remainingToRelease: 0,
+    });
+  });
+
   it('considera cada projeto separadamente', async () => {
     mockMyProjects([
       project('p1', new Date('2026-12-01T12:00:00.000Z')),

@@ -22,7 +22,7 @@ export type ReceivedStatus = 'RELEASED' | 'WAITING' | 'CLOSED';
 export type ReleaseInfo = {
   /** Colegas no projeto, sem contar a própria pessoa. */
   teammatesCount: number;
-  /** Colegas atuais que a pessoa já avaliou. */
+  /** Pessoas que ela já avaliou no projeto, mesmo as que saíram da equipe. */
   givenCount: number;
   /** Existe `FeedbackRelease` para a pessoa no projeto. */
   releasedByRequest: boolean;
@@ -109,13 +109,13 @@ export async function getReleaseInfo(
     if (!members.has(userId)) continue;
     members.delete(userId);
 
-    // Conta só quem ainda é colega, como nas pendências.
+    // Conta todas as avaliações que a pessoa deu no projeto, inclusive para
+    // quem saiu da equipe depois. Assim, quem cumpriu o mínimo não perde a
+    // liberação porque outra pessoa saiu: ela não fica escondida na aba
+    // Recebidos enquanto um texto já publicado continua no portfólio.
     const evaluated = new Set(
       given
-        .filter(
-          (feedback) =>
-            feedback.projectId === projectId && members.has(feedback.toUserId)
-        )
+        .filter((feedback) => feedback.projectId === projectId)
         .map(({ toUserId }) => toUserId)
     );
 
