@@ -2,6 +2,7 @@ import { FeedbackAttrEnum } from '@prisma/client';
 import {
   FEEDBACK_ATTRIBUTES,
   createFeedbackSchema,
+  updateFeedbackPublicationSchema,
 } from '@/lib/validations/feedback.schema';
 
 describe('createFeedbackSchema', () => {
@@ -57,4 +58,21 @@ describe('createFeedbackSchema', () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0].path).toEqual(['publicationAllowed']);
   });
+});
+
+describe('updateFeedbackPublicationSchema', () => {
+  it.each([true, false])('aceita published = %s', (published) => {
+    expect(updateFeedbackPublicationSchema.parse({ published })).toEqual({
+      published,
+    });
+  });
+
+  it.each([{}, { published: 'true' }, { published: 1 }])(
+    'recusa %p',
+    (payload) => {
+      expect(updateFeedbackPublicationSchema.safeParse(payload).success).toBe(
+        false
+      );
+    }
+  );
 });
