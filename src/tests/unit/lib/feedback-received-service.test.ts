@@ -138,7 +138,7 @@ describe('getReleaseInfo', () => {
     expect(findStacks).not.toHaveBeenCalled();
   });
 
-  it('conta colegas distintos e só as avaliações dadas a colegas atuais', async () => {
+  it('conta colegas distintos e as avaliações dadas, mesmo a quem saiu da equipe', async () => {
     findStacks.mockResolvedValue([
       member('p1', ME),
       member('p1', 'ana'),
@@ -152,9 +152,30 @@ describe('getReleaseInfo', () => {
 
     expect(info.get('p1')).toEqual({
       teammatesCount: 2,
-      givenCount: 1,
+      givenCount: 2,
       releasedByRequest: false,
     });
+  });
+
+  it('não desfaz a liberação quando um colega avaliado sai da equipe', async () => {
+    // 6 colegas, 5 avaliados: liberado. Um dos avaliados sai: ficam 5 colegas,
+    // mas as 5 avaliações dadas continuam contando.
+    findStacks.mockResolvedValue(
+      [ME, 'c1', 'c2', 'c3', 'c4', 'c5'].map((id) => member('p1', id))
+    );
+    findFeedbacks.mockResolvedValue(
+      ['c1', 'c2', 'c3', 'c4', 'saiu'].map((id) => given('p1', id))
+    );
+    findReleases.mockResolvedValue([]);
+
+    const info = (await getReleaseInfo(ME, ['p1'])).get('p1');
+
+    expect(info).toEqual({
+      teammatesCount: 5,
+      givenCount: 5,
+      releasedByRequest: false,
+    });
+    expect(isReleased(info!)).toBe(true);
   });
 
   it('marca a liberação por pedido e ignora projeto de que a pessoa não participa', async () => {

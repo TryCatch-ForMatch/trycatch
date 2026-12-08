@@ -118,15 +118,23 @@ export async function getPendingFeedback(
     );
     if (pending.length === 0) continue;
 
+    // Para a liberação conta toda avaliação dada no projeto, inclusive para
+    // quem saiu da equipe, como em `getReleaseInfo` (feedback-received.service).
+    const givenCount = new Set(
+      given
+        .filter((feedback) => feedback.projectId === project.id)
+        .map(({ toUserId }) => toUserId)
+    ).size;
+
     result.push({
       projectId: project.id,
       projectName: project.name,
       // `completedAt` existe: projetos sem a data não passam no filtro acima.
       windowClosesAt: getFeedbackWindowEnd(project.completedAt as Date),
       teammatesCount: teammates.size,
-      givenCount: evaluated.size,
+      givenCount,
       requiredToRelease: getRequiredToRelease(teammates.size),
-      remainingToRelease: getRemainingToRelease(teammates.size, evaluated.size),
+      remainingToRelease: getRemainingToRelease(teammates.size, givenCount),
       pending,
     });
   }
