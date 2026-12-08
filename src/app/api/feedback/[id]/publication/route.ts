@@ -11,8 +11,8 @@ const CONTEXT = 'PATCH /api/feedback/[id]/publication';
 
 /**
  * A pessoa avaliada escolhe se um texto recebido aparece no portfólio (seção
- * 6.3 do documento de feedback). Só textos que o autor autorizou, destinados a
- * ela e já liberados. Tirar do portfólio é sempre permitido.
+ * 6.3 do documento de feedback). Só textos destinados a ela e já liberados.
+ * Tirar do portfólio é sempre permitido.
  */
 export async function PATCH(
   request: NextRequest,
@@ -47,7 +47,6 @@ export async function PATCH(
         projectId: true,
         toUserId: true,
         comment: true,
-        publicationAllowed: true,
         hiddenByAdmin: true,
       },
     });
@@ -63,10 +62,10 @@ export async function PATCH(
     }
 
     if (published) {
-      if (!feedback.publicationAllowed || !feedback.comment) {
+      if (!feedback.comment) {
         return buildResponse({
           success: false,
-          message: MESSAGES.FEEDBACK.PUBLICATION_NOT_ALLOWED,
+          message: MESSAGES.FEEDBACK.NOTHING_TO_PUBLISH,
           status: 400,
         });
       }

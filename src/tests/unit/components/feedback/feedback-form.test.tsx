@@ -16,15 +16,6 @@ jest.mock('sonner', () => ({
 
 const mockedPost = apiTryCatch.post as jest.Mock;
 
-// O Switch do Radix mede o próprio tamanho, e o jsdom não tem ResizeObserver.
-beforeAll(() => {
-  globalThis.ResizeObserver ??= class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  } as unknown as typeof ResizeObserver;
-});
-
 const teammate = {
   id: 'ana',
   name: 'Ana Souza',
@@ -41,7 +32,6 @@ function renderForm(onSent = jest.fn()) {
 }
 
 const behavior = (name: RegExp) => screen.getByRole('button', { name });
-const publicationSwitch = () => screen.getByRole('switch');
 const commentBox = () => screen.getByLabelText('Feedback para Ana (opcional)');
 
 async function submitAndConfirm() {
@@ -88,19 +78,13 @@ describe('FeedbackForm', () => {
     expect(behavior(/Pergunta antes de decidir/)).toBeEnabled();
   });
 
-  it('só libera a autorização de publicação quando há texto', async () => {
+  it('avisa que quem recebe pode publicar o texto, sem o nome de quem escreveu', () => {
     renderForm();
 
-    expect(publicationSwitch()).toBeDisabled();
-    expect(publicationSwitch()).toHaveAttribute('aria-checked', 'false');
-
-    await userEvent.type(commentBox(), 'Bom trabalho.');
-    await userEvent.click(publicationSwitch());
-    expect(publicationSwitch()).toHaveAttribute('aria-checked', 'true');
-
-    await userEvent.clear(commentBox());
-    expect(publicationSwitch()).toBeDisabled();
-    expect(publicationSwitch()).toHaveAttribute('aria-checked', 'false');
+    expect(
+      screen.getByText(/Ana pode escolher mostrar este texto no portfólio/)
+    ).toHaveTextContent('sem o seu nome');
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
   it('mostra os avisos de identidade, edição e exclusão de conta', () => {
@@ -118,7 +102,6 @@ describe('FeedbackForm', () => {
 
     await userEvent.click(behavior(/Entrega o que assume/));
     await userEvent.type(commentBox(), '  Ótima colaboração.  ');
-    await userEvent.click(publicationSwitch());
     await submitAndConfirm();
 
     await waitFor(() =>
@@ -127,7 +110,6 @@ describe('FeedbackForm', () => {
         toUserId: 'ana',
         attributes: ['ENTREGA_O_COMBINADO'],
         comment: 'Ótima colaboração.',
-        publicationAllowed: true,
       })
     );
     await waitFor(() => expect(onSent).toHaveBeenCalled());
@@ -145,7 +127,6 @@ describe('FeedbackForm', () => {
         toUserId: 'ana',
         attributes: [],
         comment: undefined,
-        publicationAllowed: false,
       })
     );
   });

@@ -211,11 +211,12 @@ desligar o bloco inteiro.
  
 ### 6.8 Publicação de texto
  
-Texto de feedback só se torna público quando **as duas condições** se cumprem:
- 
-1. o autor autorizou a publicação no momento da escrita;
-2. o avaliado optou por exibi-lo.
-Nenhuma das duas partes publica sozinha.
+Texto de feedback só se torna público quando **o avaliado** opta por exibi-lo,
+sempre sem identificar o autor (seção 6.6).
+
+Quem escreve é **informado antes de enviar**, junto ao campo de texto, de que o
+avaliado pode publicá-lo sem o seu nome. Assim o texto nunca é escrito sob uma
+expectativa de privacidade que depois seja quebrada.
  
 ---
  
@@ -269,7 +270,7 @@ Nenhuma das duas partes publica sozinha.
   sem esperar a sessão expirar. O login usa a mesma mensagem de erro para
   e-mail inexistente, senha errada e conta desativada;
 - A identidade de quem avaliou nunca sai em resposta de API (seção 6.6), e o
-  texto de feedback só é público com a dupla autorização da seção 6.8 e se não
+  texto de feedback só é público pela regra da seção 6.8 e se não
   tiver sido ocultado pela administração (seção 6.7).
 > ✅ **SEC-03 resolvida (PR #719):** o hash da senha é omitido de `User` por
 > padrão em todo o projeto (`omit` global em `src/lib/prisma.ts`). Os demais
@@ -319,7 +320,7 @@ Alinhado a:
 | v2 | Reputação reconhecida como categoria de sensibilidade alta |
 | v2 | Adotada anonimização assimétrica na exclusão de conta |
 | v2 | Definido dever de informação prévia sobre permanência do feedback dado |
-| v2 | Publicação de texto exige consentimento das duas partes |
+| v2 | Publicação de texto exige consentimento das duas partes (substituído na v2.4) |
 | v2 | Corrigida afirmação sobre exclusão de conta — direito ainda não implementado |
 | v2 | Registrada contradição entre compromisso de proteção e a dívida SEC-03 |
 | v2.1 | SEC-03 resolvida pelo `omit` global do PR #719 (17/10/2026) |
@@ -331,3 +332,4 @@ Alinhado a:
 | v2.3 | Denúncia de feedback pelo avaliado confirmada, com botão no fluxo de feedback (02/11/2026) |
 | v2.3 | Textos públicos derivados: `politica-de-privacidade.md` e `termos-de-uso.md` (02/11/2026) |
 | v2.2 | Seção 9: conta desativada não autentica e a sessão é revalidada (PR #889); regras 6.6 a 6.8 aplicadas nas respostas de API (PR #891) (25/10/2026) |
+| v2.4 | Seção 6.8: publicação de texto passa a ser decisão só do avaliado, com aviso prévio a quem escreve (#988, 08/12/2026) |
