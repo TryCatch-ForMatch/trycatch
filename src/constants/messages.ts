@@ -46,6 +46,11 @@ export const MESSAGES = {
       'O prazo de 14 dias para avaliar a equipe deste projeto terminou.',
     REPORT_CREATED: 'Denúncia registrada. A administração vai analisar.',
     REPORT_SELF: 'Você não pode relatar um problema sobre si mesmo.',
+    PUBLICATION_NOT_ALLOWED:
+      'Quem escreveu este texto não autorizou a publicação no portfólio.',
+    NOT_RELEASED:
+      'As avaliações deste projeto ainda não foram liberadas para você.',
+    PUBLICATION_UPDATED: 'Publicação do texto atualizada.',
     INTERNAL_ERROR: 'Erro interno ao processar feedback.',
     FETCH_SUCCESS: 'Feedbacks carregados com sucesso.',
   },

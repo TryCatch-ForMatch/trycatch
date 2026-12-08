@@ -81,3 +81,12 @@ export type CreateFeedbackReportInput = z.input<
 export type CreateFeedbackReportData = z.output<
   typeof createFeedbackReportSchema
 >;
+
+/** Publicar ou tirar do portfólio um texto recebido (seção 6.3). */
+export const updateFeedbackPublicationSchema = z.object({
+  published: z.boolean({ error: 'Informe se o texto deve ser publicado.' }),
+});
+
+export type UpdateFeedbackPublicationData = z.output<
+  typeof updateFeedbackPublicationSchema
+>;
