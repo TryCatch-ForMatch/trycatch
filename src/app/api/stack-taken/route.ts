@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ProjectStatus } from '@prisma/client';
 import { checkAuth } from '@/lib/check-auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
@@ -50,6 +51,16 @@ export async function POST(request: NextRequest) {
         message: MESSAGES.PROJECT.NOT_FOUND,
         status: 400,
         errors: ['Projeto não encontrado'],
+      });
+    }
+
+    // Com o projeto concluído, a equipe fica congelada: ela é quem avalia e é
+    // avaliada no ciclo de feedback (seções 8 e 10.1 do documento de feedback).
+    if (projectExists.status === ProjectStatus.CONCLUIDO) {
+      return buildResponse({
+        success: false,
+        message: MESSAGES.STACK_TAKEN.PROJECT_COMPLETED,
+        status: 400,
       });
     }
 

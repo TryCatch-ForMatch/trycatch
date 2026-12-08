@@ -1,8 +1,11 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { checkAuth } from '@/lib/check-auth';
 import { getUserProjects } from '@/lib/dashboard.service';
+import { getPendingFeedback } from '@/lib/feedback-pending.service';
+import { logger } from '@/lib/logger';
 
 export const metadata: Metadata = {
   title: 'Dashboard - TryCatch',
@@ -20,7 +23,16 @@ export default async function Page() {
     redirect('/dashboard/admin-page');
   }
 
-  const projects = await getUserProjects(session.user.id);
+  const [projects, pendingFeedback] = await Promise.all([
+    getUserProjects(session.user.id),
+    // O aviso é complementar: se a busca falhar, o dashboard abre sem ele.
+    getPendingFeedback(session.user.id).catch((error: unknown) => {
+      logger.error('Erro ao buscar avaliações pendentes', 'DashboardPage', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return [];
+    }),
+  ]);
   const firstName = session.user.name?.split(' ')[0];
 
   return (
@@ -28,6 +40,7 @@ export default async function Page() {
       <h1 className="text-2xl font-medium text-foreground">
         {firstName ? `Olá, ${firstName}` : 'Olá'}
       </h1>
+      <PendingFeedbackNotice projects={pendingFeedback} />
       <UserProjects projects={projects} />
     </div>
   );

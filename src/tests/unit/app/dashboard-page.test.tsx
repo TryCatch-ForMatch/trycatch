@@ -2,9 +2,13 @@
  * @jest-environment node
  */
 
+import type { ReactElement } from 'react';
 import DashboardPage from '@/app/(private)/dashboard/page';
+import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { checkAuth } from '@/lib/check-auth';
 import { getUserProjects } from '@/lib/dashboard.service';
+import { getPendingFeedback } from '@/lib/feedback-pending.service';
+import { logger } from '@/lib/logger';
 import { redirect } from 'next/navigation';
 
 jest.mock('@/lib/check-auth', () => ({
@@ -13,6 +17,14 @@ jest.mock('@/lib/check-auth', () => ({
 
 jest.mock('@/lib/dashboard.service', () => ({
   getUserProjects: jest.fn(),
+}));
+
+jest.mock('@/lib/feedback-pending.service', () => ({
+  getPendingFeedback: jest.fn(),
+}));
+
+jest.mock('@/lib/logger', () => ({
+  logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() },
 }));
 
 jest.mock('next/navigation', () => ({
@@ -27,9 +39,20 @@ const authorize = (role: string) =>
     session: { user: { id: 'user-1', name: 'Ada Lovelace', role } },
   });
 
+const noProjects = { createdProjects: [], joinedProjects: [] };
+
+// Props do aviso de pendências dentro do que a página devolve.
+function noticeProps(page: ReactElement<{ children: ReactElement[] }>) {
+  const notice = page.props.children.find(
+    (child) => child?.type === PendingFeedbackNotice
+  );
+  return notice?.props as { projects: unknown[] } | undefined;
+}
+
 describe('DashboardPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (getPendingFeedback as jest.Mock).mockResolvedValue([]);
   });
 
   it('redireciona para o login quem não tem sessão', async () => {
@@ -37,6 +60,7 @@ describe('DashboardPage', () => {
 
     await expect(DashboardPage()).rejects.toThrow('NEXT_REDIRECT /login');
     expect(getUserProjects).not.toHaveBeenCalled();
+    expect(getPendingFeedback).not.toHaveBeenCalled();
   });
 
   it('redireciona administradores para o painel administrativo', async () => {
@@ -46,6 +70,7 @@ describe('DashboardPage', () => {
       'NEXT_REDIRECT /dashboard/admin-page'
     );
     expect(getUserProjects).not.toHaveBeenCalled();
+    expect(getPendingFeedback).not.toHaveBeenCalled();
   });
 
   it.each(['USER', 'MENTOR'])(
@@ -63,4 +88,39 @@ describe('DashboardPage', () => {
       expect(getUserProjects).toHaveBeenCalledWith('user-1');
     }
   );
+
+  it('passa ao aviso as pendências da própria pessoa', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    const pending = [
+      {
+        projectId: 'p1',
+        windowClosesAt: new Date('2026-12-15T15:00:00.000Z'),
+        pending: [{ id: 'ana' }],
+      },
+    ];
+    (getPendingFeedback as jest.Mock).mockResolvedValue(pending);
+
+    const page = await DashboardPage();
+
+    expect(getPendingFeedback).toHaveBeenCalledWith('user-1');
+    expect(noticeProps(page)?.projects).toEqual(pending);
+  });
+
+  it('abre o dashboard sem o aviso quando a busca das pendências falha', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    (getPendingFeedback as jest.Mock).mockRejectedValue(
+      new Error('Banco fora')
+    );
+
+    const page = await DashboardPage();
+
+    expect(noticeProps(page)?.projects).toEqual([]);
+    expect(logger.error).toHaveBeenCalledWith(
+      'Erro ao buscar avaliações pendentes',
+      'DashboardPage',
+      { error: 'Banco fora' }
+    );
+  });
 });

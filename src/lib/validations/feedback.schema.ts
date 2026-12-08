@@ -12,6 +12,8 @@ export const FEEDBACK_ATTRIBUTES = [
   'ADAPTA_A_MUDANCA',
 ] as const;
 
+export type FeedbackAttribute = (typeof FEEDBACK_ATTRIBUTES)[number];
+
 export const FEEDBACK_MAX_ATTRIBUTES = 3;
 
 export const createFeedbackSchema = z
@@ -44,3 +46,38 @@ export const createFeedbackSchema = z
 
 export type CreateFeedbackInput = z.input<typeof createFeedbackSchema>;
 export type CreateFeedbackData = z.output<typeof createFeedbackSchema>;
+
+// Denúncia de feedback (seção 7.1 do documento de feedback). Os tipos precisam
+// bater com o enum `FeedbackReportType` do Prisma; um teste confere isso.
+
+const reportReasonSchema = z
+  .string('Descreva o motivo.')
+  .trim()
+  .min(1, 'Descreva o motivo.');
+
+export const createFeedbackReportSchema = z.discriminatedUnion(
+  'type',
+  [
+    // "Relatar um problema com esta pessoa": quem avalia, sobre alguém da equipe.
+    z.object({
+      type: z.literal('TEAM_MEMBER'),
+      projectId: z.string().min(1, 'Projeto obrigatório.'),
+      reportedUserId: z.string().min(1, 'Pessoa relatada obrigatória.'),
+      reason: reportReasonSchema,
+    }),
+    // "Denunciar abuso ou desrespeito": quem recebeu, sobre um texto recebido.
+    z.object({
+      type: z.literal('RECEIVED_TEXT'),
+      feedbackId: z.string().min(1, 'Feedback obrigatório.'),
+      reason: reportReasonSchema,
+    }),
+  ],
+  'Tipo de denúncia inválido.'
+);
+
+export type CreateFeedbackReportInput = z.input<
+  typeof createFeedbackReportSchema
+>;
+export type CreateFeedbackReportData = z.output<
+  typeof createFeedbackReportSchema
+>;
