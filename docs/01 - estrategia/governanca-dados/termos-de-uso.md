@@ -102,8 +102,8 @@ Ao fim de um projeto, as pessoas da equipe podem se avaliar.
 - **A sua identidade como avaliador não aparece publicamente nem para a pessoa
   avaliada**, mas **fica registrada na plataforma** e pode ser consultada pela
   administração em caso de denúncia.
-- Um texto de retorno só fica público se você autorizar ao escrever **e** se a
-  pessoa avaliada decidir exibi-lo.
+- A pessoa avaliada pode decidir exibir o seu texto de retorno no portfólio
+  dela, **sempre sem o seu nome**.
 - **As avaliações que você deixa para outras pessoas permanecem na plataforma
   mesmo que você encerre a sua conta, sem a sua identificação. As avaliações que
   você recebeu são apagadas junto com a conta.**

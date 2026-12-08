@@ -45,7 +45,6 @@ const validPayload = {
   toUserId: 'user-2',
   attributes: ['COMUNICA_IMPEDIMENTOS', 'APOIA_A_EQUIPE'],
   comment: 'Ótima colaboração.',
-  publicationAllowed: true,
 };
 
 function createRequest(payload: unknown) {
@@ -93,7 +92,6 @@ describe('POST /api/feedback', () => {
       projectId: 'project-1',
       toUserId: 'user-2',
       comment: 'Ótima colaboração.',
-      publicationAllowed: true,
       createdAt: NOW,
       attributes: [
         { attribute: 'COMUNICA_IMPEDIMENTOS' },
@@ -134,7 +132,6 @@ describe('POST /api/feedback', () => {
           fromUserId: 'user-1',
           toUserId: 'user-2',
           comment: 'Ótima colaboração.',
-          publicationAllowed: true,
           attributes: {
             create: [
               { attribute: 'COMUNICA_IMPEDIMENTOS' },
@@ -167,11 +164,17 @@ describe('POST /api/feedback', () => {
       expect.objectContaining({
         data: expect.objectContaining({
           comment: undefined,
-          publicationAllowed: false,
           attributes: { create: [] },
         }),
       })
     );
+  });
+
+  it('ignora a antiga autorização de publicação enviada no corpo', async () => {
+    await send({ ...validPayload, publicationAllowed: true });
+
+    const { data } = (prisma.feedback.create as jest.Mock).mock.calls[0][0];
+    expect(data).not.toHaveProperty('publicationAllowed');
   });
 
   describe('validação do corpo', () => {
@@ -192,10 +195,6 @@ describe('POST /api/feedback', () => {
         { attributes: ['APOIA_A_EQUIPE', 'APOIA_A_EQUIPE'] },
       ],
       ['comportamento fora da lista', { attributes: ['ENTREGA_NO_PRAZO'] }],
-      [
-        'autorização de publicação sem texto',
-        { comment: '   ', publicationAllowed: true },
-      ],
     ])('recusa %s', async (_, override) => {
       const { response, body } = await send({ ...validPayload, ...override });
 

@@ -147,10 +147,8 @@ nunca por preenchimento.
  
 ### 7.4 Texto de feedback publicado
  
-Exibido apenas quando **ambas** as condições se cumprem:
- 
-- `publicationAllowed = true` (autor autorizou na escrita);
-- `publishedByReceiver = true` (avaliado escolheu exibir).
+Exibido apenas quando o avaliado escolheu exibir (`publishedByReceiver = true`);
+a decisão é só dele (seção 6.3 de `feedback-reputacao.md`).
 Exibido sem identificação do autor, com contexto de projeto.
  
 ### 7.5 Estado vazio
@@ -179,7 +177,7 @@ evidência não é sinal negativo.
 9. Projetos só se `showProjects = true` **e** status `CONCLUIDO`;
 10. O resumo (`/portfolios`) nunca exibe email, certificados, projetos ou
     corroborações;
-11. Texto de feedback exige dupla autorização (seção 7.4);
+11. Texto de feedback só é público se o avaliado escolheu exibi-lo (seção 7.4);
 12. Identidade do avaliador nunca é exposta publicamente;
 13. Logging estruturado em todas as rotas de portfólio;
 14. Múltiplas stacks no mesmo projeto agrupadas em um card, no backend;
@@ -198,7 +196,7 @@ Todas aplicadas no backend e testáveis.
 | Email | `showEmail`; nunca no resumo |
 | GitHub / LinkedIn | `showGithub` / `showLinkedin` |
 | Corroborações | `showFeedback` + N mínimo; avaliador sempre anônimo |
-| Texto de feedback | Dupla autorização; autor sempre anônimo |
+| Texto de feedback | Escolha do avaliado, texto a texto; autor sempre anônimo |
 | Senha | Nunca selecionada em query de portfólio |
 | `id` interno | Nunca exposto na URL |
  
@@ -273,7 +271,7 @@ Pontos relevantes:
 - Separação server/client na rota privada;
 - **Substituída a exibição de feedback por nota pelo bloco de corroborações;**
 - **Proibida qualquer representação com teto na seção de reputação;**
-- **Texto de feedback só publicado com dupla autorização.**
+- **Texto de feedback só publicado por escolha do avaliado, sempre sem o nome do autor.**
 ---
  
 ## 15. Status e Próximos Passos
@@ -290,7 +288,7 @@ Pontos relevantes:
 ### Pendente
  
 - 🔴 Bloco de corroborações (depende do modelo de feedback v2)
-- 🔴 Exibição de texto de feedback com dupla autorização
+- 🔴 Exibição de texto de feedback escolhido pelo avaliado
 - 🟡 Tela para cadastro de certificados pelo próprio membro
 - 🟡 Geração automática de `username` no cadastro
 - 🟡 Edição de `username` pelo titular

@@ -2,18 +2,16 @@ import { render, screen } from '@testing-library/react';
 import FeedbackPage from '@/app/(private)/dashboard/feedbacks/page';
 
 jest.mock('@/components/Dashboard/Feedback', () => ({
-  PendingFeedback: () => <p>Lista de pendências</p>,
+  FeedbackTabs: () => <p>Abas de feedback</p>,
 }));
 
 describe('FeedbackPage', () => {
-  it('mostra a seção Pendentes no lugar do aviso de "em desenvolvimento"', () => {
+  it('mostra o título e as abas Pendentes e Recebidos', () => {
     render(<FeedbackPage />);
 
     expect(
       screen.getByRole('heading', { level: 1, name: 'Feedback' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Pendentes' })).toHaveTextContent(
-      'Lista de pendências'
-    );
+    expect(screen.getByText('Abas de feedback')).toBeInTheDocument();
   });
 });

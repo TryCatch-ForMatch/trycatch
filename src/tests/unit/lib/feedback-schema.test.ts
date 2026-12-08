@@ -2,6 +2,7 @@ import { FeedbackAttrEnum } from '@prisma/client';
 import {
   FEEDBACK_ATTRIBUTES,
   createFeedbackSchema,
+  updateFeedbackPublicationSchema,
 } from '@/lib/validations/feedback.schema';
 
 describe('createFeedbackSchema', () => {
@@ -22,7 +23,6 @@ describe('createFeedbackSchema', () => {
       toUserId: 'user-2',
       attributes: [],
       comment: undefined,
-      publicationAllowed: false,
     });
   });
 
@@ -36,25 +36,31 @@ describe('createFeedbackSchema', () => {
     expect(result.comment).toBeUndefined();
   });
 
-  it('aceita autorização de publicação quando há texto', () => {
-    const result = createFeedbackSchema.safeParse({
+  it('ignora a antiga autorização de publicação', () => {
+    const result = createFeedbackSchema.parse({
       projectId: 'project-1',
       toUserId: 'user-2',
       comment: 'Ajudou muito na revisão.',
       publicationAllowed: true,
     });
 
-    expect(result.success).toBe(true);
+    expect(result).not.toHaveProperty('publicationAllowed');
   });
+});
 
-  it('recusa autorização de publicação sem texto', () => {
-    const result = createFeedbackSchema.safeParse({
-      projectId: 'project-1',
-      toUserId: 'user-2',
-      publicationAllowed: true,
+describe('updateFeedbackPublicationSchema', () => {
+  it.each([true, false])('aceita published = %s', (published) => {
+    expect(updateFeedbackPublicationSchema.parse({ published })).toEqual({
+      published,
     });
-
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0].path).toEqual(['publicationAllowed']);
   });
+
+  it.each([{}, { published: 'true' }, { published: 1 }])(
+    'recusa %p',
+    (payload) => {
+      expect(updateFeedbackPublicationSchema.safeParse(payload).success).toBe(
+        false
+      );
+    }
+  );
 });

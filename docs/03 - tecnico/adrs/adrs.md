@@ -240,6 +240,10 @@ com duplo denominador (pessoas × projetos), sem teto e com N mínimo de 3.
 Feedback escrito vive em área privada; publicação exige consentimento do autor na
 origem e do avaliado no destino. `rating` é despublicado e mantido como sinal
 interno.
+
+> **Atualização (08/12/2026):** a publicação do texto passou a ser decisão só do
+> avaliado; quem escreve é avisado no formulário (#988, seção 6.3 de
+> `feedback-reputacao.md`).
  
 **Alternativas.** Manter média (contradiz princípios); nota por competência
 (continua sendo nota, com mais superfície de comparação); só texto livre (não

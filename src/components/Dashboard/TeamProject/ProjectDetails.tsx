@@ -84,7 +84,7 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
     user?.id === project.owner.id && project.status === 'EM_ANDAMENTO';
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 md:p-6 lg:p-8">
+    <div className="flex flex-col gap-6 p-6">
       <Card className="gap-0 rounded-2xl p-5 sm:p-6">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-3">

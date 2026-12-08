@@ -166,8 +166,8 @@ model Feedback {
   stackTakenId String?
 
   // Camada B — texto de desenvolvimento. Vive na área privada do avaliado.
-  // Só é publicado se o avaliador permitir na origem (publicationAllowed) E o
-  // avaliado decidir publicar (publishedByReceiver). As duas condições valem.
+  // Só é publicado se o avaliado decidir publicar (publishedByReceiver).
+  // publicationAllowed não tem mais função (#988): o código não grava nem lê.
   comment             String?
   publicationAllowed  Boolean @default(false)
   publishedByReceiver Boolean @default(false)

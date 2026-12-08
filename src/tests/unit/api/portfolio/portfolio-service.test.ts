@@ -147,7 +147,6 @@ describe('getPublicPortfolio', () => {
 
       const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
       expect(select.feedbacksReceived.where).toEqual({
-        publicationAllowed: true,
         publishedByReceiver: true,
         hiddenByAdmin: false,
       });

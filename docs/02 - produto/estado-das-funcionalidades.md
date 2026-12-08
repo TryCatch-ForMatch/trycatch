@@ -71,10 +71,10 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 1 | Encerramento manual de projeto (#553) | ✅ Endpoint e botão prontos; restam #555, #557, #559 e #560 |
 | 2 | Spike de schema do feedback | ✅ Concluído (PR #722) |
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
-| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913) e registro de denúncia (#916) prontos; faltam recebidas (#914), agregação (#915), liberação (#917) e apuração das denúncias (#952) |
-| 5 | Tela `/dashboard/feedbacks` | 🟡 Seção Pendentes pronta (#918); faltam a aba Recebidos (#919) e o item no menu (#922) |
+| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) prontos; faltam agregação (#915), liberação (#917) e apuração das denúncias (#952) |
+| 5 | Tela `/dashboard/feedbacks` | 🟡 Abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922) |
 | 6 | Bloco de corroborações no portfólio | ⛔ Onde o sinal se torna público |
-| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315) e aviso de avaliações pendentes (#973) prontos; aviso de recebidas (#974) depende de #914 e #919; perfil e primeiros passos não dependem do feedback |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315) e aviso de avaliações pendentes (#973) prontos; cartão "Seu feedback" (#974) liberado pela aba Recebidos (#919); perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  
@@ -90,8 +90,11 @@ O que já existe:
 ✅ POST     /api/feedback              enviar avaliação, formato v2 (#912)
 ✅ GET      /api/feedback/pending      colegas que faltam avaliar (#913)
 ✅ POST     /api/feedback/report       registrar denúncia (#916)
+✅ GET      /api/feedback/received     avaliações recebidas, com a regra de liberação (#914)
+✅ PATCH    /api/feedback/[id]/publication  publicar texto no portfólio (#914)
 ✅ GET      /api/feedback e /[id]      só ADMIN: devolvem a autoria
 ✅ GET      /api/dashboard/feedbacks   agregação para o painel
+✅ /dashboard/feedbacks               abas Pendentes (#918) e Recebidos (#919), com publicação e denúncia
 ✅ PortfolioFeedbackSection            exibe só o texto; `rating` removido do schema (#911)
 ✅ Modelo v2 no schema.prisma          corroborações por eixo (PR #723)
 ✅ Project.status = CONCLUIDO          alcançável pelo encerramento manual (PR #708)
@@ -100,8 +103,8 @@ O que já existe:
 O que falta:
  
 ```
-⛔ Rotas de feedback v2                recebidas (#914), agregação (#915), liberação (#917), apuração (#952)
-🟡 /dashboard/feedbacks                Pendentes pronta (#918); Recebidos (#919) e menu (#922)
+⛔ Rotas de feedback v2                agregação (#915), liberação (#917), apuração (#952)
+🟡 /dashboard/feedbacks                item no menu do dashboard (#922)
 ⛔ Bloco de corroborações              no portfólio público
 ```
  
@@ -111,7 +114,7 @@ O que falta:
 | Pergunta | Decisão |
 |---|---|
 | Granular por competência ou nota única? | Granular, por eixos fixos — sem nota |
-| O que fica público? | Corroborações agregadas + texto com dupla autorização |
+| O que fica público? | Corroborações agregadas + textos que o avaliado escolheu exibir |
 | Como não desmotivar? | Não existe sinal negativo público; ausência ≠ nota baixa |
 | Anônimo é opcional ou padrão? | Público sempre anônimo; identidade registrada internamente |
  
@@ -211,8 +214,8 @@ Encontradas na revisão de outubro e corrigidas antes de serem documentadas.
 | `governanca-dados-lgpd.md`, seções 6.7 e 6.8 | Portfólio público publicava texto de feedback sem a dupla autorização e mesmo quando ocultado pela administração | Só publica com `publicationAllowed`, `publishedByReceiver` e sem `hiddenByAdmin` (PR #891) |
  
 > ℹ️ Consequência esperada da última correção: a seção "Feedback recebido" do
-> portfólio público fica vazia até existirem as telas em que quem avalia
-> autoriza a publicação e quem recebe decide publicar.
+> portfólio público fica vazia até existir a tela em que quem recebe decide
+> publicar (aba Recebidos, #919). Desde 08/12/2026, só quem recebe decide (#988).
  
 ---
  
@@ -267,3 +270,4 @@ documento de produto novo; ao descobrir divergência.
 | 04/12/2026 | Feedback: rota de registro de denúncia (#916) |
 | 07/12/2026 | Feedback: seção Pendentes de `/dashboard/feedbacks`, com o formulário de avaliação (#918) |
 | 07/12/2026 | Dashboard do membro: aviso de avaliações pendentes (#973) |
+| 08/12/2026 | Feedback: rotas de avaliações recebidas e de publicação de texto (#914) |

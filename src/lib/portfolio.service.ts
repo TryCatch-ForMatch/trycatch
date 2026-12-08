@@ -87,11 +87,10 @@ export async function getPublicPortfolio(
         },
       },
       // Só o texto que pode ser público (governanca-dados-lgpd.md, 6.6 a 6.8):
-      // autorizado por quem escreveu e por quem recebeu, e não ocultado pela
-      // administração. A autoria fica registrada no banco, mas nunca sai daqui.
+      // publicado por quem recebeu e não ocultado pela administração. A
+      // autoria fica registrada no banco, mas nunca sai daqui.
       feedbacksReceived: {
         where: {
-          publicationAllowed: true,
           publishedByReceiver: true,
           hiddenByAdmin: false,
         },

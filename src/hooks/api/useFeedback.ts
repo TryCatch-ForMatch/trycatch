@@ -11,7 +11,10 @@ import type {
   CreateFeedbackData,
   CreateFeedbackReportData,
 } from '@/lib/validations/feedback.schema';
-import type { PendingFeedbackProject } from '@/types/feedback.types';
+import type {
+  PendingFeedbackProject,
+  ReceivedFeedbackProject,
+} from '@/types/feedback.types';
 import { queryKeys } from './query-keys';
 
 /** Colegas que a pessoa logada ainda não avaliou, por projeto. */
@@ -27,6 +30,35 @@ export function usePendingFeedback() {
   });
 
   return { projects: data ?? [], isLoading: isPending, error, refetch };
+}
+
+/** Avaliações recebidas pela pessoa logada, por projeto, com a liberação. */
+export function useReceivedFeedback() {
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: queryKeys.feedback.received(),
+    queryFn: async () => {
+      const response = await apiTryCatch.get<{
+        data: ReceivedFeedbackProject[];
+      }>('/feedback/received');
+      return response.data.data ?? [];
+    },
+  });
+
+  return { projects: data ?? [], isLoading: isPending, error, refetch };
+}
+
+/** Publica ou tira do portfólio um texto recebido. */
+export function useUpdateFeedbackPublication() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, published }: { id: string; published: boolean }) =>
+      apiTryCatch.patch(`/feedback/${id}/publication`, { published }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.feedback.received(),
+      }),
+  });
 }
 
 /** Envia a avaliação de um colega. Ao dar certo, atualiza as pendências. */

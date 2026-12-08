@@ -211,25 +211,28 @@ Motivos para não entregar por e-mail:
   impossível de excluir a pedido (ver LGPD);
 - o Documento Estratégico de Comunicação Transacional determina que e-mail
   comunica ação e contexto, sem excesso de narrativa.
-### 6.3 Publicação do texto: consentimento na origem
- 
-O avaliado **pode** exibir feedback escrito no portfólio, mas apenas textos que o
-autor autorizou previamente.
- 
+### 6.3 Publicação do texto: decisão de quem recebe
+
+O avaliado **decide sozinho** quais textos recebidos exibe no portfólio. Quem
+escreve não escolhe: é avisado, antes de enviar, de que o texto pode ser
+publicado.
+
 Fluxo:
- 
-1. Ao escrever, o avaliador marca (opcional, desmarcado por padrão):
-   ☐ *Este texto pode ser exibido no portfólio dele/dela*
-2. Textos **não** marcados: permanecem privados para sempre. Nem o avaliado nem
-   um ADMIN podem publicá-los.
-3. Textos marcados: entram no conjunto publicável. O avaliado escolhe quais
-   exibir no portfólio.
-4. O texto público é exibido **sem identificar o autor**, com contexto de projeto.
-**Por que consentimento na origem e não no destino:** o texto foi escrito sob
-expectativa de privacidade. Publicá-lo depois muda o acordo após o fato. Além
-disso, a identidade do autor fica registrada internamente — publicar sem seu
-conhecimento é exposição indireta.
- 
+
+1. Ao escrever, o avaliador vê junto ao campo de texto: *"{Nome} pode escolher
+   mostrar este texto no portfólio, sem o seu nome."*
+2. O avaliado escolhe, em cada texto recebido, **Privado** ou **Público**. O
+   padrão é Privado.
+3. O texto público é exibido **sem identificar o autor**, com contexto de projeto
+   (seção 7). O anonimato não é escolha de quem escreve.
+4. Os eixos marcados não são escolhidos um a um: entram nas corroborações quando
+   o bloco de feedback está ligado (`showFeedback`).
+
+**Por que a decisão é de quem recebe:** o portfólio é dela, e o texto aparece sem
+o nome de quem escreveu. O acordo com quem escreve é preservado pelo aviso no
+formulário: o texto nunca é escrito sob uma promessa de privacidade que depois
+seja quebrada.
+
 **Limitação assumida e registrada:** como o avaliado escolhe o que publicar, o
 texto público é uma vitrine selecionada e tem menos valor probatório que as
 corroborações. Ele é complemento narrativo, não evidência. **As corroborações não
@@ -336,7 +339,7 @@ dashboard) e o topo do formulário devem dizer, de forma explícita:
 | Papel | Pode |
 |---|---|
 | Participante confirmado de projeto `CONCLUIDO` | Avaliar os demais participantes do mesmo projeto |
-| Pessoa avaliada | Ver os próprios feedbacks (respeitada a regra de liberação da seção 8); escolher publicar textos autorizados; ligar/desligar `showFeedback`; denunciar texto (seção 7.1) |
+| Pessoa avaliada | Ver os próprios feedbacks (respeitada a regra de liberação da seção 8); escolher publicar textos recebidos (seção 6.3); ligar/desligar `showFeedback`; denunciar texto (seção 7.1) |
 | ADMIN | Receber e apurar denúncias (seção 7.1); analisar pedidos de liberação e registrar a liberação (seção 8); consultar autoria em caso de denúncia; ocultar feedback que viole as regras da plataforma |
 | Visitante | Ver corroborações agregadas e textos publicados, se `showFeedback = true` |
  
@@ -371,7 +374,7 @@ Restrições:
 6. Para cada colega:
    - seleciona até 3 eixos (ou nenhum),
    - opcionalmente escreve o feedback de desenvolvimento,
-   - se escreveu, decide se autoriza publicação,
+   - se escreveu, vê o aviso de que quem recebe pode publicar o texto, sem o nome de quem escreveu,
    - se necessário, usa **"Relatar um problema com esta pessoa"** (seção 7.1);
 7. Envia. **Não há edição depois.** A interface deve avisar disso antes do envio,
    junto com o aviso da seção 6.5 de `governanca-dados-lgpd.md` (o que acontece
@@ -391,7 +394,7 @@ Restrições:
    e-mail de contato;
 4. Liberado: lê os textos e vê os eixos que recebeu; cada texto tem o botão
    **"Denunciar abuso ou desrespeito"** (seção 7.1);
-5. Escolhe quais textos autorizados exibir no portfólio;
+5. Escolhe, em cada texto, **Privado** ou **Público** (seção 6.3);
 6. Controla a exibição do bloco inteiro via `showFeedback`.
 ### 10.3 Estados relevantes
  
@@ -416,8 +419,8 @@ Restrições:
 8. Um eixo só é exibido publicamente com ≥ 3 atestados de pessoas distintas.
 9. `anonymous` deixa de ser opcional do avaliador: **a exibição pública é sempre
    anônima**. O campo passa a ser irrelevante para o público (ver seção 14).
-10. `publicationAllowed = false` por padrão no texto escrito.
-11. Texto só pode ser publicado pelo avaliado se `publicationAllowed = true`.
+10. Quem escreve é avisado, antes de enviar, de que o texto pode ser publicado sem o seu nome.
+11. Só o avaliado publica um texto, e só os próprios textos já liberados (seção 6.3).
 12. Feedback não é editável nem excluível pelo autor.
 13. Exclusão de conta segue a regra de anonimização da seção 13.
 14. `stackTakenId` é opcional; se informado, deve pertencer ao mesmo projeto.
@@ -563,6 +566,13 @@ o `rating`, passa a vir da denúncia no formulário de avaliação (seção 7.1)
 O anonimato deixa de ser escolha do avaliador e passa a ser regra fixa da camada
 pública. O campo perde função de produto. Mantido apenas por compatibilidade com
 registros existentes; **código novo não deve lê-lo para decidir exibição.**
+
+### `publicationAllowed`
+
+Era a autorização de quem escreveu para publicar o texto (consentimento na
+origem). Desde 08/12/2026 a publicação é decisão só de quem recebe (seção 6.3), e
+o campo perdeu a função de produto. Ficou no schema para não exigir migration;
+**o código não grava nem lê o campo.** Pode ser removido numa migration futura.
  
 ---
  
@@ -606,7 +616,6 @@ os sustenta.
   removido);
 - Número médio de eixos marcados por avaliação (se convergir para 3, o limite
   está sendo tratado como formulário a preencher e precisa de revisão);
-- Percentual de textos com `publicationAllowed = true`;
 - Percentual de avaliados que publicam texto;
 - Tempo entre conclusão do projeto e envio da avaliação.
 Nenhuma dessas métricas deve ser exibida publicamente por usuário.
@@ -636,7 +645,7 @@ Documentos técnicos relacionados:
   hierarquia e não são testemunháveis;
 - Eixo de texto livre — vira elogio genérico, destrói comparabilidade;
 - Entrega de feedback só por e-mail — perde-se, não se audita, não se exclui;
-- Publicação de texto sem consentimento do autor;
+- Publicação de texto sem que o autor tenha sido avisado, ao escrever, de que isso pode acontecer;
 - Corte de N mínimo aplicado no frontend;
 - Avaliação obrigatória com atestado obrigatório — produz cortesia, não sinal.
 ---
@@ -650,7 +659,7 @@ Documentos técnicos relacionados:
 1. ✅ ~~Encerramento manual de projeto~~ — disponível desde o PR #708
 2. ✅ ~~Spike de schema~~ — concluída em 19/08/2026: tabela relacional
 3. 🛠️ ~~Migration~~ (#911) + rotas (criação, agregação, publicação de texto)
-4. 🖥️ Tela `/dashboard/feedbacks` (abas Pendentes e Recebidos)
+4. 🖥️ Tela `/dashboard/feedbacks`: abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922)
 5. 🎨 Bloco de corroborações no portfólio público
 6. ✉️ E-mail de notificação (sem conteúdo)
 7. 📄 FAQ e termos: o que acontece com o feedback ao excluir a conta
@@ -676,7 +685,7 @@ Documentos técnicos relacionados:
 | v2 | N mínimo de 3 atestados para exibição pública |
 | v2 | Duplo denominador (pessoas × projetos) |
 | v2 | Feedback escrito entregue na área privada; e-mail apenas notifica |
-| v2 | Publicação de texto por consentimento na origem |
+| v2 | Publicação de texto por consentimento na origem (substituída em 08/12/2026) |
 | v2 | Anonimização assimétrica na exclusão de conta |
 | v2 | `rating` despublicado; `anonymous` sem função de produto |
 | 02/11/2026 | Janela de avaliação de 14 dias que fecha; só vê as avaliações recebidas quem avaliou a equipe (todos os colegas até 5; pelo menos 5 acima disso); aviso explícito no convite. Substitui o blind duplo |
@@ -686,3 +695,4 @@ Documentos técnicos relacionados:
 | 02/11/2026 | Denúncia em dois momentos: ao avaliar ("Relatar um problema com esta pessoa") e em cada texto recebido ("Denunciar abuso ou desrespeito") |
 | 02/11/2026 | Eixos: sai *Entrega no prazo* (prazo incorporado a *Entrega o que assume*); entra *Encara stack que não conhecia*; *Puxa a equipe junto* vira *Ajuda a equipe a avançar*; *Recebe revisão sem travar o time* vira *Ouve a crítica e ajusta* |
 | 01/12/2026 | Detalhe do projeto passa a mostrar a quem participou as próprias pendências: aviso no topo e selo "Avaliar" no nome de cada colega ainda não avaliado (#948). Nunca mostra as avaliações de outras pessoas |
+| 08/12/2026 | Publicação do texto passa a ser decisão só de quem recebe (Privado ou Público em cada texto); quem escreve é avisado no formulário. Substitui o consentimento na origem; `publicationAllowed` perde a função (seção 14) (#988) |
