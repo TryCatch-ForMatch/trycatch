@@ -122,11 +122,8 @@ function TextVisibility({
   }
 
   return (
-    <div
-      role="group"
-      aria-label="Quem vê este texto"
-      className="inline-flex w-fit rounded-lg border bg-muted p-0.5"
-    >
+    <fieldset className="inline-flex w-fit rounded-lg border bg-muted p-0.5">
+      <legend className="sr-only">Quem vê este texto</legend>
       {VISIBILITY_OPTIONS.map(({ published, label, Icon }) => {
         const active = feedback.publishedByReceiver === published;
         return (
@@ -150,7 +147,7 @@ function TextVisibility({
           </button>
         );
       })}
-    </div>
+    </fieldset>
   );
 }
 

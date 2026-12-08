@@ -52,6 +52,14 @@ describe('FeedbackTabs', () => {
     );
   });
 
+  it('mantém Pendentes montada, só escondida, quando Recebidos está aberta', () => {
+    mockSearch = 'aba=recebidos';
+    render(<FeedbackTabs />);
+
+    // Um envio de avaliação em andamento não perde o formulário ao trocar de aba.
+    expect(screen.getByText('Lista de pendências')).not.toBeVisible();
+  });
+
   it('ignora uma aba desconhecida no endereço', () => {
     mockSearch = 'aba=outra';
     render(<FeedbackTabs />);

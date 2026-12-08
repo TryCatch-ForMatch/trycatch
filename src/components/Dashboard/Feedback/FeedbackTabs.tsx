@@ -63,7 +63,9 @@ export function FeedbackTabs() {
           )}
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="pendentes">
+      {/* Fica montada ao trocar de aba: um envio em andamento não perde o
+          formulário nem a mensagem de erro. */}
+      <TabsContent value="pendentes" forceMount hidden={tab !== 'pendentes'}>
         <PendingFeedback />
       </TabsContent>
       <TabsContent value="recebidos">
