@@ -46,6 +46,9 @@ export const FEEDBACK_ATTRIBUTE_LABELS: Record<
   },
 };
 
+/** Para onde vai o pedido de liberação depois do prazo (seção 8). */
+export const FEEDBACK_CONTACT_EMAIL = 'contato@trycatch.app.br';
+
 export const FEEDBACK_NOTICES = {
   /** Aviso obrigatório da seção 8, no topo da tela. */
   window:

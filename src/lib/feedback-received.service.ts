@@ -32,7 +32,6 @@ export type ReceivedFeedbackItem = {
   id: string;
   attributes: FeedbackAttrEnum[];
   comment: string | null;
-  publicationAllowed: boolean;
   publishedByReceiver: boolean;
 };
 
@@ -173,7 +172,6 @@ export async function getReceivedFeedback(
         projectId: true,
         attributes: { select: { attribute: true } },
         comment: true,
-        publicationAllowed: true,
         publishedByReceiver: true,
       },
     }),
@@ -216,7 +214,6 @@ export async function getReceivedFeedback(
                   ({ attribute }) => attribute
                 ),
                 comment: feedback.comment,
-                publicationAllowed: feedback.publicationAllowed,
                 publishedByReceiver: feedback.publishedByReceiver,
               }))
               .sort(compareFeedback)

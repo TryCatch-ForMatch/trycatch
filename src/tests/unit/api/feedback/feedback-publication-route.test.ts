@@ -30,7 +30,6 @@ const feedback = (overrides = {}) => ({
   projectId: 'p1',
   toUserId: 'me',
   comment: 'Avisou cedo quando travou.',
-  publicationAllowed: true,
   hiddenByAdmin: false,
   ...overrides,
 });
@@ -121,19 +120,13 @@ describe('PATCH /api/feedback/[id]/publication', () => {
     expect(updateFeedback).not.toHaveBeenCalled();
   });
 
-  it.each([
-    [
-      'sem autorização de quem escreveu',
-      feedback({ publicationAllowed: false }),
-    ],
-    ['sem texto', feedback({ comment: null })],
-  ])('recusa publicar texto %s', async (_case, row) => {
-    findFeedback.mockResolvedValue(row);
+  it('recusa publicar avaliação sem texto', async () => {
+    findFeedback.mockResolvedValue(feedback({ comment: null }));
 
     const { response, body } = await send({ published: true });
 
     expect(response.status).toBe(400);
-    expect(body.message).toBe(MESSAGES.FEEDBACK.PUBLICATION_NOT_ALLOWED);
+    expect(body.message).toBe(MESSAGES.FEEDBACK.NOTHING_TO_PUBLISH);
     expect(updateFeedback).not.toHaveBeenCalled();
   });
 
@@ -156,7 +149,7 @@ describe('PATCH /api/feedback/[id]/publication', () => {
   });
 
   it('tirar do portfólio é sempre permitido, sem checar a liberação', async () => {
-    findFeedback.mockResolvedValue(feedback({ publicationAllowed: false }));
+    findFeedback.mockResolvedValue(feedback({ comment: null }));
 
     const { response, body } = await send({ published: false });
 

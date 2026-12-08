@@ -47,7 +47,6 @@ const received = (
   overrides: Partial<{
     attributes: { attribute: string }[];
     comment: string | null;
-    publicationAllowed: boolean;
     publishedByReceiver: boolean;
   }> = {}
 ) => ({
@@ -55,7 +54,6 @@ const received = (
   projectId,
   attributes: [{ attribute: 'ENTREGA_O_COMBINADO' }],
   comment: null,
-  publicationAllowed: false,
   publishedByReceiver: false,
   ...overrides,
 });
@@ -241,7 +239,6 @@ describe('getReceivedFeedback', () => {
       receivedRows: [
         received('f1', 'p1', {
           comment: 'Avisou cedo quando travou.',
-          publicationAllowed: true,
         }),
       ],
     });
@@ -264,7 +261,6 @@ describe('getReceivedFeedback', () => {
           id: 'f1',
           attributes: ['ENTREGA_O_COMBINADO'],
           comment: 'Avisou cedo quando travou.',
-          publicationAllowed: true,
           publishedByReceiver: false,
         },
       ],

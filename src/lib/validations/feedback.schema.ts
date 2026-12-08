@@ -16,33 +16,27 @@ export type FeedbackAttribute = (typeof FEEDBACK_ATTRIBUTES)[number];
 
 export const FEEDBACK_MAX_ATTRIBUTES = 3;
 
-export const createFeedbackSchema = z
-  .object({
-    projectId: z.string().min(1, 'Projeto obrigatório.'),
-    toUserId: z.string().min(1, 'Pessoa avaliada obrigatória.'),
-    // Nenhum comportamento também vale (seção 5.6).
-    attributes: z
-      .array(z.enum(FEEDBACK_ATTRIBUTES, 'Comportamento inválido.'))
-      .max(
-        FEEDBACK_MAX_ATTRIBUTES,
-        `Escolha no máximo ${FEEDBACK_MAX_ATTRIBUTES} comportamentos.`
-      )
-      .refine(
-        (attributes) => new Set(attributes).size === attributes.length,
-        'O mesmo comportamento foi escolhido mais de uma vez.'
-      )
-      .default([]),
-    comment: z
-      .string()
-      .trim()
-      .optional()
-      .transform((comment) => comment || undefined),
-    publicationAllowed: z.boolean().default(false),
-  })
-  .refine((data) => !data.publicationAllowed || data.comment !== undefined, {
-    message: 'A autorização de publicação só vale quando há texto.',
-    path: ['publicationAllowed'],
-  });
+export const createFeedbackSchema = z.object({
+  projectId: z.string().min(1, 'Projeto obrigatório.'),
+  toUserId: z.string().min(1, 'Pessoa avaliada obrigatória.'),
+  // Nenhum comportamento também vale (seção 5.6).
+  attributes: z
+    .array(z.enum(FEEDBACK_ATTRIBUTES, 'Comportamento inválido.'))
+    .max(
+      FEEDBACK_MAX_ATTRIBUTES,
+      `Escolha no máximo ${FEEDBACK_MAX_ATTRIBUTES} comportamentos.`
+    )
+    .refine(
+      (attributes) => new Set(attributes).size === attributes.length,
+      'O mesmo comportamento foi escolhido mais de uma vez.'
+    )
+    .default([]),
+  comment: z
+    .string()
+    .trim()
+    .optional()
+    .transform((comment) => comment || undefined),
+});
 
 export type CreateFeedbackInput = z.input<typeof createFeedbackSchema>;
 export type CreateFeedbackData = z.output<typeof createFeedbackSchema>;

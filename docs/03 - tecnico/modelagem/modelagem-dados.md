@@ -170,8 +170,8 @@ Aplicadas no serviço `getPublicPortfolio()`:
 8. Certificados e projetos não aparecem na listagem resumida;
 9. Corroborações exibidas apenas com `showFeedback = true` **e** com N mínimo
    atingido;
-10. Feedback escrito exibido apenas com `publicationAllowed = true` **e**
-    `publishedByReceiver = true`;
+10. Feedback escrito exibido apenas com `publishedByReceiver = true`: só quem
+    recebe decide. `publicationAllowed` ficou sem função desde 08/12/2026 (#988);
 11. As respostas 404 para usuário inexistente e portfólio privado são idênticas.
 Todas aplicadas no backend, sem depender do frontend.
  

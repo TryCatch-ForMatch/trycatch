@@ -23,7 +23,6 @@ describe('createFeedbackSchema', () => {
       toUserId: 'user-2',
       attributes: [],
       comment: undefined,
-      publicationAllowed: false,
     });
   });
 
@@ -37,26 +36,15 @@ describe('createFeedbackSchema', () => {
     expect(result.comment).toBeUndefined();
   });
 
-  it('aceita autorização de publicação quando há texto', () => {
-    const result = createFeedbackSchema.safeParse({
+  it('ignora a antiga autorização de publicação', () => {
+    const result = createFeedbackSchema.parse({
       projectId: 'project-1',
       toUserId: 'user-2',
       comment: 'Ajudou muito na revisão.',
       publicationAllowed: true,
     });
 
-    expect(result.success).toBe(true);
-  });
-
-  it('recusa autorização de publicação sem texto', () => {
-    const result = createFeedbackSchema.safeParse({
-      projectId: 'project-1',
-      toUserId: 'user-2',
-      publicationAllowed: true,
-    });
-
-    expect(result.success).toBe(false);
-    expect(result.error?.issues[0].path).toEqual(['publicationAllowed']);
+    expect(result).not.toHaveProperty('publicationAllowed');
   });
 });
 

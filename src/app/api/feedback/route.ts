@@ -38,8 +38,7 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const { projectId, toUserId, attributes, comment, publicationAllowed } =
-    parsed.data;
+  const { projectId, toUserId, attributes, comment } = parsed.data;
   const fromUserId = session.user.id;
 
   if (fromUserId === toUserId) {
@@ -118,7 +117,6 @@ export async function POST(request: NextRequest) {
         fromUserId,
         toUserId,
         comment,
-        publicationAllowed,
         attributes: {
           create: attributes.map((attribute) => ({ attribute })),
         },
@@ -128,7 +126,6 @@ export async function POST(request: NextRequest) {
         projectId: true,
         toUserId: true,
         comment: true,
-        publicationAllowed: true,
         createdAt: true,
         attributes: { select: { attribute: true } },
       },

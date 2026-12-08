@@ -103,8 +103,9 @@ outra:
   em até 14 dias da conclusão do projeto. Depois desse prazo, a liberação é feita
   por pedido a [contato@trycatch.app.br](mailto:contato@trycatch.app.br). Isso não
   limita o seu direito de acesso aos próprios dados (seção 10).
-- **Um texto de retorno só fica público** se quem escreveu autorizou no momento
-  da escrita **e** se quem recebeu decidiu exibi-lo.
+- **Um texto de retorno só fica público** se quem recebeu decidir exibi-lo, e
+  sempre sem o nome de quem escreveu. Quem escreve é avisado disso antes de
+  enviar.
 - **Você pode ocultar** todo o bloco de retorno do seu portfólio e **denunciar**
   uma avaliação desrespeitosa, abusiva ou falsa, escrevendo para
   [contato@trycatch.app.br](mailto:contato@trycatch.app.br). Avaliações que

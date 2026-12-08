@@ -56,7 +56,6 @@ Regras em `docs/02 - produto/feedback/feedback-reputacao.md` (seções 5, 8, 9 e
 | `toUserId` | string | sim | Não pode ser a própria pessoa |
 | `attributes` | string[] | não | Até 3 comportamentos, sem repetir, da lista fechada. Vazio é permitido |
 | `comment` | string | não | Texto em branco conta como sem texto |
-| `publicationAllowed` | boolean | não | `false` por padrão. Só pode ser `true` quando há texto |
 
 **Regras aplicadas:**
 - o projeto precisa estar `CONCLUIDO` e dentro dos 14 dias desde `completedAt` (`src/lib/feedback-window.ts`);
@@ -64,7 +63,7 @@ Regras em `docs/02 - produto/feedback/feedback-reputacao.md` (seções 5, 8, 9 e
 - uma avaliação por par de pessoas em cada projeto;
 - a avaliação e os comportamentos são gravados juntos.
 
-**Resposta `201`:** `data` com `id`, `projectId`, `toUserId`, `attributes`, `comment`, `publicationAllowed` e `createdAt`. **Nunca inclui `fromUserId`**: a autoria não é exibida (seção 7).
+**Resposta `201`:** `data` com `id`, `projectId`, `toUserId`, `attributes`, `comment` e `createdAt`. **Nunca inclui `fromUserId`**: a autoria não é exibida (seção 7).
 
 **Erros:**
 
@@ -122,7 +121,7 @@ Para cada projeto `CONCLUIDO` em que a pessoa logada assumiu stack e recebeu pel
 | `releasedByRequest` | A liberação veio de pedido aceito pela administração |
 | `receivedCount` | Avaliações recebidas no projeto |
 | `teammatesCount`, `givenCount`, `requiredToRelease`, `remainingToRelease` | Mesmo significado de `GET /api/feedback/pending` |
-| `feedbacks` | Só quando `RELEASED`: `id`, `attributes`, `comment`, `publicationAllowed` e `publishedByReceiver` |
+| `feedbacks` | Só quando `RELEASED`: `id`, `attributes`, `comment` e `publishedByReceiver` |
 
 ---
 
@@ -134,7 +133,8 @@ Regras em `docs/02 - produto/feedback/feedback-reputacao.md` (seção 6.3).
 
 **Regras aplicadas:**
 - só quem recebeu a avaliação altera. Para qualquer outra pessoa, ou se a avaliação foi ocultada pela administração, a resposta é a mesma de uma avaliação inexistente;
-- publicar exige texto, autorização de quem escreveu (`publicationAllowed`) e as avaliações do projeto liberadas para a pessoa;
+- a decisão é só de quem recebeu: quem escreve é avisado no formulário de que o texto pode ser publicado, sem o seu nome;
+- publicar exige texto e as avaliações do projeto liberadas para a pessoa;
 - **tirar do portfólio é sempre permitido**.
 
 O texto publicado aparece no portfólio público sem a autoria, se `showFeedback` estiver ligado (`src/lib/portfolio.service.ts`).
