@@ -207,7 +207,9 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   - "Avalie a sua equipe para ver o que recebeu.", se algum projeto ainda
     espera a pessoa avaliar;
   - como pedir a liberação por e-mail, se o prazo terminou em algum projeto;
-  - "Você avaliou N colegas em N projetos.", se a pessoa já avaliou alguém;
+  - "Você enviou N avaliações em N projetos.", se a pessoa já avaliou alguém
+    (sem as ocultadas pela administração; conta avaliações, não pessoas, porque
+    a mesma pessoa pode ser avaliada em mais de um projeto);
   - o estado do portfólio ("aparece no seu portfólio público", "não aparece no
     seu portfólio" ou "Seu portfólio está privado"), com link para
     `/dashboard/portfolio`;

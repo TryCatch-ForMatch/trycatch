@@ -83,7 +83,7 @@ export function FeedbackSummaryCard({
         )}
         {givenCount > 0 && (
           <p className="text-muted-foreground">
-            Você avaliou {plural(givenCount, 'colega', 'colegas')} em{' '}
+            Você enviou {plural(givenCount, 'avaliação', 'avaliações')} em{' '}
             {plural(givenProjects, 'projeto', 'projetos')}.
           </p>
         )}

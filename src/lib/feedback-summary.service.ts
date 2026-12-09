@@ -12,7 +12,7 @@ export type FeedbackSummary = {
   receivedCount: number;
   /** Projetos em que a pessoa recebeu ao menos uma avaliação. */
   receivedProjects: number;
-  /** Avaliações que a pessoa enviou. */
+  /** Avaliações que a pessoa enviou, sem as ocultadas pela administração. */
   givenCount: number;
   /** Projetos em que a pessoa enviou ao menos uma avaliação. */
   givenProjects: number;
@@ -43,7 +43,7 @@ export async function getFeedbackSummary(
   const [received, given, user] = await Promise.all([
     getReceivedFeedback(userId, { now }),
     prisma.feedback.findMany({
-      where: { fromUserId: userId },
+      where: { fromUserId: userId, hiddenByAdmin: false },
       select: { projectId: true },
     }),
     prisma.user.findUnique({
