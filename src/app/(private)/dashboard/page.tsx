@@ -1,10 +1,12 @@
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { checkAuth } from '@/lib/check-auth';
 import { getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
+import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
 
 export const metadata: Metadata = {
@@ -23,7 +25,7 @@ export default async function Page() {
     redirect('/dashboard/admin-page');
   }
 
-  const [projects, pendingFeedback] = await Promise.all([
+  const [projects, pendingFeedback, feedbackSummary] = await Promise.all([
     getUserProjects(session.user.id),
     // O aviso é complementar: se a busca falhar, o dashboard abre sem ele.
     getPendingFeedback(session.user.id).catch((error: unknown) => {
@@ -31,6 +33,13 @@ export default async function Page() {
         error: error instanceof Error ? error.message : String(error),
       });
       return [];
+    }),
+    // O cartão também: sem ele, o dashboard abre normalmente.
+    getFeedbackSummary(session.user.id).catch((error: unknown) => {
+      logger.error('Erro ao buscar o resumo de feedback', 'DashboardPage', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
     }),
   ]);
   const firstName = session.user.name?.split(' ')[0];
@@ -41,6 +50,7 @@ export default async function Page() {
         {firstName ? `Olá, ${firstName}` : 'Olá'}
       </h1>
       <PendingFeedbackNotice projects={pendingFeedback} />
+      <FeedbackSummaryCard summary={feedbackSummary} />
       <UserProjects projects={projects} />
     </div>
   );

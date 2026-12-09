@@ -1,0 +1,111 @@
+import Link from 'next/link';
+import { ArrowUpRight, MessageSquareText } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { FEEDBACK_CONTACT_EMAIL } from '@/constants/feedback';
+import type { FeedbackSummary } from '@/lib/feedback-summary.service';
+
+interface FeedbackSummaryCardProps {
+  summary: FeedbackSummary | null;
+}
+
+function plural(count: number, singular: string, pluralForm: string) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+function portfolioLabel({
+  showFeedback,
+  portfolioPublic,
+}: Pick<FeedbackSummary, 'showFeedback' | 'portfolioPublic'>) {
+  if (!portfolioPublic) return 'Seu portfólio está privado.';
+  return showFeedback
+    ? 'Seu feedback aparece no seu portfólio público.'
+    : 'Seu feedback não aparece no seu portfólio.';
+}
+
+/**
+ * Cartão "Seu feedback" do dashboard do membro (seção 4.3 de
+ * `dashboard-membro.md`). É para acompanhar, não para cobrar: as pendências
+ * ficam no aviso do topo. Só contagens, em texto, sem barra, nota ou "x de y"
+ * (seção 5.4 do documento de feedback). Sem resumo, não mostra nada.
+ */
+export function FeedbackSummaryCard({
+  summary,
+}: Readonly<FeedbackSummaryCardProps>) {
+  if (!summary) return null;
+
+  const {
+    receivedCount,
+    receivedProjects,
+    givenCount,
+    givenProjects,
+    hasWaiting,
+    closedProjects,
+  } = summary;
+
+  return (
+    <section
+      aria-labelledby="feedback-summary-title"
+      className="space-y-4 rounded-xl border bg-card p-4 md:p-5"
+    >
+      <h2
+        id="feedback-summary-title"
+        className="flex items-center gap-2 font-medium text-foreground"
+      >
+        <MessageSquareText aria-hidden className="size-4 text-primary" />
+        Seu feedback
+      </h2>
+
+      <div className="space-y-1.5 text-sm">
+        <p className="text-foreground">
+          {receivedCount === 0
+            ? 'Você ainda não recebeu avaliações.'
+            : `Você recebeu ${plural(receivedCount, 'avaliação', 'avaliações')} em ${plural(receivedProjects, 'projeto', 'projetos')}.`}
+        </p>
+        {hasWaiting && (
+          <p className="text-foreground">
+            Avalie a sua equipe para ver o que recebeu.
+          </p>
+        )}
+        {closedProjects > 0 && (
+          <p className="text-foreground">
+            {closedProjects === 1
+              ? 'Em um projeto, o prazo para avaliar a equipe terminou.'
+              : `Em ${closedProjects} projetos, o prazo para avaliar a equipe terminou.`}{' '}
+            Para ver o que recebeu, peça a liberação pelo e-mail{' '}
+            <a
+              href={`mailto:${FEEDBACK_CONTACT_EMAIL}`}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {FEEDBACK_CONTACT_EMAIL}
+            </a>
+            , explicando o motivo.
+          </p>
+        )}
+        {givenCount > 0 && (
+          <p className="text-muted-foreground">
+            Você avaliou {plural(givenCount, 'colega', 'colegas')} em{' '}
+            {plural(givenProjects, 'projeto', 'projetos')}.
+          </p>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <Button asChild className="w-fit">
+          <Link href="/dashboard/feedbacks?aba=recebidos">
+            Ver meus feedbacks
+          </Link>
+        </Button>
+        <p className="text-sm text-muted-foreground">
+          {portfolioLabel(summary)}{' '}
+          <Link
+            href="/dashboard/portfolio"
+            className="inline-flex items-center gap-0.5 font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Configurar portfólio
+            <ArrowUpRight aria-hidden className="size-3.5" />
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+}

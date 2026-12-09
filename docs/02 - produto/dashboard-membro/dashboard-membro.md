@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão inicial proposta — requer validação
-**Status da implementação:** 🟡 parcial — bloco de projetos (#315) e pendência de avaliação (#973) no ar; demais blocos pendentes
+**Status da implementação:** 🟡 parcial — bloco de projetos (#315), pendência de avaliação (#973) e cartão "Seu feedback" (#974) no ar; demais blocos pendentes
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > 📌 **Este documento preenche uma lacuna.** Existe o épico
@@ -176,7 +176,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 |---|---|---|
 | Projetos (4.2) | 🟡 | `src/components/Dashboard/UserProjects/` — faltam o destaque da stack assumida e o link para o feedback dos concluídos |
 | Pendências (4.1) | 🟡 | `src/components/Dashboard/Feedback/PendingFeedbackNotice.tsx` — só a pendência de avaliação; faltam perfil incompleto, projeto pronto para encerrar e convite não utilizado |
-| Reputação e portfólio (4.3) | 🔴 | — |
+| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Seu feedback" com contagens e estado do portfólio; falta o trecho "O que as suas equipes mais reconhecem" (#983) |
 | Primeiros passos (4.4) | 🔴 | — |
 
 - **Serviço:** `src/lib/dashboard.service.ts`, função `getUserProjects(userId)`.
@@ -197,6 +197,26 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   (no horário de Brasília), o aviso obrigatório da seção 8 de
   `feedback-reputacao.md` e o botão "Avaliar a equipe". Se essa busca falhar, o
   dashboard abre sem o aviso e o erro vai para o log.
+- **Cartão "Seu feedback" (#974):** a página chama `getFeedbackSummary(userId)`
+  de `src/lib/feedback-summary.service.ts`, que devolve só contagens. As
+  recebidas seguem a regra de liberação da aba Recebidos
+  (`getReceivedFeedback`) e não contam as ocultadas pela administração. O
+  cartão mostra:
+  - "Você recebeu N avaliações em N projetos." ou "Você ainda não recebeu
+    avaliações.";
+  - "Avalie a sua equipe para ver o que recebeu.", se algum projeto ainda
+    espera a pessoa avaliar;
+  - como pedir a liberação por e-mail, se o prazo terminou em algum projeto;
+  - "Você avaliou N colegas em N projetos.", se a pessoa já avaliou alguém;
+  - o estado do portfólio ("aparece no seu portfólio público", "não aparece no
+    seu portfólio" ou "Seu portfólio está privado"), com link para
+    `/dashboard/portfolio`;
+  - o botão "Ver meus feedbacks", que leva a `/dashboard/feedbacks?aba=recebidos`.
+
+  Não aparece para quem nunca participou de projeto concluído. Se a busca
+  falhar, o dashboard abre sem o cartão e o erro vai para o log. A "contagem de
+  feedbacks novos" da seção 4.3 virou a contagem total: o sistema não registra
+  quais avaliações a pessoa já viu.
 - **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
   projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
   projeto (depende do feedback v2).
@@ -221,7 +241,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Depende de | Situação |
 |---|---|
 | Encerramento manual de projeto (#553) | 🔴 bloqueia a pendência de avaliação |
-| Modelo de feedback v2 | 🔴 bloqueia o bloco de reputação |
+| Modelo de feedback v2 | 🟡 cartão "Seu feedback" pronto (#974); corroborações dependem da agregação (#915) |
 | Perfil e portfólio | 🟢 prontos |
 | Projetos | 🟡 bloco de projetos implementado (#315), sem o destaque da stack nem o link para o feedback |
  
@@ -255,4 +275,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | Inicial | Criação do documento para cobrir a lacuna do épico #630 |
 | 30/11/2026 | Bloco de projetos implementado (#315); seção 10 com o que está no ar e as divergências conhecidas |
 | 07/12/2026 | Bloco de pendências com a pendência de avaliação (#973); divergência do "tudo em dia" registrada |
+| 09/12/2026 | Cartão "Seu feedback" no bloco de reputação e portfólio (#974) |
  
