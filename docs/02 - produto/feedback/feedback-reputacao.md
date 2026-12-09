@@ -660,7 +660,7 @@ Documentos técnicos relacionados:
 2. ✅ ~~Spike de schema~~ — concluída em 19/08/2026: tabela relacional
 3. 🛠️ ~~Migration~~ (#911) + rotas (criação, agregação, publicação de texto)
 4. 🖥️ Tela `/dashboard/feedbacks`: abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922)
-5. 🎨 Bloco de corroborações no portfólio público
+5. ✅ ~~Bloco de corroborações no portfólio público~~ — com os textos publicados (#915, #920, #994)
 6. ✉️ E-mail de notificação (sem conteúdo)
 7. 📄 FAQ e termos: o que acontece com o feedback ao excluir a conta
 **Decisões ainda em aberto:**

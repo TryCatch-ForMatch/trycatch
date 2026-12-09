@@ -1,50 +1,114 @@
 import { MessageSquareQuote } from 'lucide-react';
-import type { PortfolioPublicResponse } from '@/types/portfolio.types';
+import type {
+  PortfolioCorroboration,
+  PortfolioPublicResponse,
+} from '@/types/portfolio.types';
 import { Section } from '@/components/ui/section';
+import { FEEDBACK_ATTRIBUTE_LABELS } from '@/constants/feedback';
 
 interface PortfolioFeedbackSectionProps {
-  data: PortfolioPublicResponse;
+  readonly data: PortfolioPublicResponse;
+}
+
+function plural(count: number, singular: string, pluralForm: string) {
+  return `${count} ${count === 1 ? singular : pluralForm}`;
+}
+
+function CorroborationItem({
+  corroboration: { attribute, people, projects },
+}: Readonly<{ corroboration: PortfolioCorroboration }>) {
+  const { emoji, label, description } = FEEDBACK_ATTRIBUTE_LABELS[attribute];
+  const peopleLabel = plural(people, 'pessoa', 'pessoas');
+  const projectsLabel = plural(projects, 'projeto', 'projetos');
+
+  return (
+    <li className="flex gap-3 rounded-lg border border-border bg-card p-4">
+      <span aria-hidden className="text-xl leading-none">
+        {emoji}
+      </span>
+      <div className="min-w-0 space-y-1">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="text-xs text-muted-foreground">{description}</p>
+        <p className="text-xs font-medium text-primary">
+          <span aria-hidden>
+            {peopleLabel} · {projectsLabel}
+          </span>
+          <span className="sr-only">
+            Confirmado por {peopleLabel} em {projectsLabel}.
+          </span>
+        </p>
+      </div>
+    </li>
+  );
 }
 
 /**
- * Camada B do sistema de feedback: texto de desenvolvimento publicado pelo
- * próprio avaliado.
+ * Feedback no portfólio público (seções 5.3, 6.3 e 7 do documento de feedback;
+ * seção 7 de `portfolio.md`):
  *
- * As estrelas foram removidas por decisão de produto (seção 5.4 — antipadrões
- * visuais proibidos): nota e escala transformam a página em ranking, e o
- * documento é explícito em que a camada pública não comunica quantidade nem
- * teto. Aqui o texto vale por si.
+ * - **Comportamentos** confirmados por colegas, com pessoas e projetos
+ *   (duplo denominador). O corte de 3 pessoas e a ordem vêm do servidor;
+ * - **Textos** que a própria pessoa escolheu publicar, com o projeto.
  *
- * A autoria não é exibida: o anonimato público deixou de ser escolha do
- * avaliador e passou a ser regra fixa (seção 7).
+ * Nunca mostra quem avaliou. Sem nota, estrela, barra, teto ou "x de y" (seção
+ * 5.4). Sem nada a mostrar, a seção não aparece: ausência de evidência não é
+ * sinal negativo (seção 7.5 de `portfolio.md`).
  */
 export function PortfolioFeedbackSection({
   data,
 }: PortfolioFeedbackSectionProps) {
-  const comentarios = (data.feedback ?? []).filter((fb) => fb.comment);
+  const corroborations = data.corroborations ?? [];
+  const texts = (data.feedback ?? []).filter((fb) => fb.comment);
 
-  if (comentarios.length === 0) return null;
+  if (corroborations.length === 0 && texts.length === 0) return null;
 
   return (
     <Section
-      icon={<MessageSquareQuote className="h-4 w-4" />}
+      icon={<MessageSquareQuote aria-hidden className="h-4 w-4" />}
       title="Feedback recebido"
     >
-      <div className="space-y-3">
-        {comentarios.map((fb) => (
-          <figure
-            key={fb.id}
-            className="space-y-2 rounded-lg border border-border bg-card p-4"
-          >
-            <blockquote className="text-sm leading-relaxed text-muted-foreground">
-              &quot;{fb.comment}&quot;
-            </blockquote>
-            <figcaption className="text-xs text-muted-foreground">
-              {fb.projectName}
-            </figcaption>
-          </figure>
-        ))}
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Avaliações de colegas de projeto. Quem avaliou não é identificado.
+      </p>
+
+      {corroborations.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-medium text-foreground">
+            O que as equipes reconhecem
+          </h3>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {corroborations.map((corroboration) => (
+              <CorroborationItem
+                key={corroboration.attribute}
+                corroboration={corroboration}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {texts.length > 0 && (
+        <div className="space-y-3">
+          <h3 className="text-sm font-medium text-foreground">
+            O que as equipes escreveram
+          </h3>
+          <ul className="space-y-3">
+            {texts.map((fb) => (
+              <li key={fb.id}>
+                <figure className="space-y-2 rounded-lg border border-border bg-card p-4">
+                  <blockquote className="text-sm leading-relaxed whitespace-pre-line text-foreground">
+                    “{fb.comment}”
+                  </blockquote>
+                  <figcaption className="text-xs text-muted-foreground">
+                    <span className="sr-only">Projeto: </span>
+                    {fb.projectName}
+                  </figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </Section>
   );
 }

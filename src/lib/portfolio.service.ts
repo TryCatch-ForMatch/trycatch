@@ -2,6 +2,8 @@
 // O route handler só chama o service e retorna a resposta — sem lógica misturada.
 
 import { prisma } from '@/lib/prisma';
+import { compareFeedback } from '@/lib/feedback-received.service';
+import { getCorroborations } from '@/lib/feedback-corroborations.service';
 import { ProjectStatus, Prisma } from '@prisma/client';
 import type {
   PortfolioPublicResponse,
@@ -41,6 +43,7 @@ export async function getPublicPortfolio(
   const user = await prisma.user.findUnique({
     where: { userName: username },
     select: {
+      id: true,
       userName: true,
       name: true,
       bio: true,
@@ -141,12 +144,18 @@ export async function getPublicPortfolio(
   if (user.showFeedback) {
     // A camada pública é a das corroborações por eixo; o texto é complemento,
     // nunca evidência quantificada. Ver seção 14 do documento de produto.
-    response.feedback = user.feedbacksReceived.map((fb) => ({
-      id: fb.id,
-      comment: fb.comment,
-      projectName: fb.project.name,
-      givenBy: null,
-    }));
+    // A ordem não segue a data de envio, que ajudaria a adivinhar quem
+    // escreveu (seção 7): é a mesma da aba Recebidos.
+    response.feedback = user.feedbacksReceived
+      .filter((fb) => fb.comment)
+      .sort(compareFeedback)
+      .map((fb) => ({
+        id: fb.id,
+        comment: fb.comment,
+        projectName: fb.project.name,
+        givenBy: null,
+      }));
+    response.corroborations = await getCorroborations(user.id);
   }
 
   return response;

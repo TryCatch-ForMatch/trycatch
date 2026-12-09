@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Consolidado — seção de Feedback atualizada para o modelo v2
-**Status da implementação:** 🟡 parcial — portfólio, listagem e visibilidade prontos; bloco de corroborações pendente
+**Status da implementação:** 🟡 parcial — portfólio, listagem, visibilidade e seção de feedback prontos; faltam geração e edição de `username`
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > 🔄 **Mudança de status.** A versão anterior marcava 🟢 completa. Com a revisão do
@@ -150,6 +150,28 @@ nunca por preenchimento.
 Exibido apenas quando o avaliado escolheu exibir (`publishedByReceiver = true`);
 a decisão é só dele (seção 6.3 de `feedback-reputacao.md`).
 Exibido sem identificação do autor, com contexto de projeto.
+
+### 7.4.1 O que está no ar
+
+Implementado em `PortfolioFeedbackSection` (#915, #920, #994). A seção
+"Feedback recebido" do portfólio público tem uma frase curta ("Avaliações de
+colegas de projeto. Quem avaliou não é identificado.") e dois blocos:
+
+- **"O que as equipes reconhecem":** um cartão por comportamento, com emoji,
+  nome, o que ele significa e "5 pessoas · 3 projetos" (para leitores de tela,
+  "Confirmado por 5 pessoas em 3 projetos."). A agregação é de
+  `getCorroborations` (`src/lib/feedback-corroborations.service.ts`): só
+  projetos liberados para a pessoa (mesma regra da aba Recebidos), sem
+  avaliações ocultadas, com o corte de 3 pessoas e a ordem (pessoas, depois
+  projetos) feitos no backend. O significado do comportamento vem junto porque
+  quem visita, inclusive recrutadores, não conhece os eixos;
+- **"O que as equipes escreveram":** os textos publicados, cada um com o nome
+  do projeto, sem autoria. A ordem é a mesma da aba Recebidos: alfabética pelo
+  texto, nunca pela data de envio, que ajudaria a adivinhar quem escreveu
+  (seção 7 de `feedback-reputacao.md`).
+
+Cada bloco só aparece se tiver conteúdo; sem nenhum dos dois, a seção some
+(seção 7.5). Tudo só com `showFeedback = true`.
  
 ### 7.5 Estado vazio
  
@@ -272,6 +294,8 @@ Pontos relevantes:
 - **Substituída a exibição de feedback por nota pelo bloco de corroborações;**
 - **Proibida qualquer representação com teto na seção de reputação;**
 - **Texto de feedback só publicado por escolha do avaliado, sempre sem o nome do autor.**
+- **Textos publicados exibidos fora da ordem de envio (09/12/2026, #994).**
+- **Corroborações e textos na mesma seção, "Feedback recebido", com o significado de cada comportamento (09/12/2026, #915, #920).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -287,8 +311,8 @@ Pontos relevantes:
 - ✅ Suporte a GitHub e LinkedIn
 ### Pendente
  
-- 🔴 Bloco de corroborações (depende do modelo de feedback v2)
-- 🔴 Exibição de texto de feedback escolhido pelo avaliado
+- 🟢 Bloco de corroborações (#915, #920)
+- 🟢 Exibição de texto de feedback escolhido pelo avaliado (#994)
 - 🟡 Tela para cadastro de certificados pelo próprio membro
 - 🟡 Geração automática de `username` no cadastro
 - 🟡 Edição de `username` pelo titular
