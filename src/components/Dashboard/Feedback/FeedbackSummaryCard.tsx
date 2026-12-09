@@ -23,7 +23,7 @@ function portfolioLabel({
 }
 
 /**
- * Cartão "Seu feedback" do dashboard do membro (seção 4.3 de
+ * Cartão "Feedbacks" do dashboard do membro (seção 4.3 de
  * `dashboard-membro.md`). É para acompanhar, não para cobrar: as pendências
  * ficam no aviso do topo. Só contagens, em texto, sem barra, nota ou "x de y"
  * (seção 5.4 do documento de feedback). Sem resumo, não mostra nada.
@@ -49,25 +49,25 @@ export function FeedbackSummaryCard({
     >
       <h2
         id="feedback-summary-title"
-        className="flex items-center gap-2 font-medium text-foreground"
+        className="flex items-center gap-2 text-lg leading-snug font-medium text-foreground"
       >
         <MessageSquareText aria-hidden className="size-4 text-primary" />
-        Seu feedback
+        Feedbacks
       </h2>
 
-      <div className="space-y-1.5 text-sm">
-        <p className="text-foreground">
+      <div className="space-y-1">
+        <p className="text-sm leading-normal text-foreground">
           {receivedCount === 0
             ? 'Você ainda não recebeu avaliações.'
             : `Você recebeu ${plural(receivedCount, 'avaliação', 'avaliações')} em ${plural(receivedProjects, 'projeto', 'projetos')}.`}
         </p>
         {hasWaiting && (
-          <p className="text-foreground">
+          <p className="text-sm leading-normal text-foreground">
             Avalie a sua equipe para ver o que recebeu.
           </p>
         )}
         {closedProjects > 0 && (
-          <p className="text-foreground">
+          <p className="text-sm leading-normal text-foreground">
             {closedProjects === 1
               ? 'Em um projeto, o prazo para avaliar a equipe terminou.'
               : `Em ${closedProjects} projetos, o prazo para avaliar a equipe terminou.`}{' '}
@@ -82,7 +82,7 @@ export function FeedbackSummaryCard({
           </p>
         )}
         {givenCount > 0 && (
-          <p className="text-muted-foreground">
+          <p className="text-sm leading-normal text-muted-foreground">
             Você enviou {plural(givenCount, 'avaliação', 'avaliações')} em{' '}
             {plural(givenProjects, 'projeto', 'projetos')}.
           </p>
@@ -95,7 +95,7 @@ export function FeedbackSummaryCard({
             Ver meus feedbacks
           </Link>
         </Button>
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm leading-normal text-muted-foreground">
           {portfolioLabel(summary)}{' '}
           <Link
             href="/dashboard/portfolio"

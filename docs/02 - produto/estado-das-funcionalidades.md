@@ -74,7 +74,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam liberação (#917) e apuração das denúncias (#952) |
 | 5 | Tela `/dashboard/feedbacks` | 🟡 Abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922) |
 | 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994) |
-| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Seu feedback" (#974) prontos; falta o trecho das corroborações no cartão (#983); perfil e primeiros passos não dependem do feedback |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974) prontos; falta o trecho das corroborações no cartão (#983); perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  

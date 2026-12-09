@@ -26,7 +26,7 @@ describe('FeedbackSummaryCard', () => {
   it('mostra as contagens em texto completo, numa região com nome', () => {
     render(<FeedbackSummaryCard summary={summary()} />);
 
-    const card = screen.getByRole('region', { name: 'Seu feedback' });
+    const card = screen.getByRole('region', { name: 'Feedbacks' });
     expect(card).toHaveTextContent('Você recebeu 6 avaliações em 2 projetos.');
     expect(card).toHaveTextContent('Você enviou 7 avaliações em 3 projetos.');
   });
