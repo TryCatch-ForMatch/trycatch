@@ -25,6 +25,11 @@ jest.mock('@/lib/prisma', () => ({
   },
 }));
 
+const mockGetCorroborations = jest.fn();
+jest.mock('@/lib/feedback-corroborations.service', () => ({
+  getCorroborations: (...args: unknown[]) => mockGetCorroborations(...args),
+}));
+
 let ProjectStatus: typeof import('@prisma/client').ProjectStatus;
 let prisma: { user: { findUnique: jest.Mock } };
 let getPublicPortfolio: (username: string) => Promise<{
@@ -39,6 +44,11 @@ let getPublicPortfolio: (username: string) => Promise<{
     projectName: string;
     givenBy: string | null;
   }>;
+  corroborations?: Array<{
+    attribute: string;
+    people: number;
+    projects: number;
+  }>;
 }>;
 
 beforeAll(async () => {
@@ -50,6 +60,7 @@ beforeAll(async () => {
 describe('getPublicPortfolio', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockGetCorroborations.mockResolvedValue([]);
   });
 
   it('should include projects in progress when the user assumed stacks there', async () => {
@@ -138,7 +149,7 @@ describe('getPublicPortfolio', () => {
       ],
     });
 
-    it('busca só os feedbacks autorizados pelas duas partes e não ocultados', async () => {
+    it('busca só os textos publicados por quem recebeu e não ocultados', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
         userWithFeedback(true)
       );
@@ -189,6 +200,69 @@ describe('getPublicPortfolio', () => {
       const response = await getPublicPortfolio('user-1');
 
       expect(response.feedback).toBeUndefined();
+      expect(response.corroborations).toBeUndefined();
+      expect(mockGetCorroborations).not.toHaveBeenCalled();
+    });
+
+    it('devolve as corroborações da pessoa junto com os textos', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        ...userWithFeedback(true),
+        id: 'id-1',
+      });
+      const corroborations = [
+        { attribute: 'ENTREGA_O_COMBINADO', people: 5, projects: 3 },
+      ];
+      mockGetCorroborations.mockResolvedValue(corroborations);
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(mockGetCorroborations).toHaveBeenCalledWith('id-1');
+      expect(response.corroborations).toEqual(corroborations);
+    });
+
+    it('ordena os textos pelo conteúdo, nunca pela data de envio', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        ...userWithFeedback(true),
+        // Na ordem em que o banco devolveria, a de envio.
+        feedbacksReceived: [
+          {
+            id: 'fb-1',
+            comment: 'Revisou o código de todo mundo.',
+            project: { name: 'Projeto X' },
+          },
+          {
+            id: 'fb-2',
+            comment: 'Avisou do atraso com antecedência.',
+            project: { name: 'Projeto Y' },
+          },
+          {
+            id: 'fb-3',
+            comment: 'Entregou o combinado.',
+            project: { name: 'Projeto X' },
+          },
+        ],
+      });
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.feedback?.map(({ id }) => id)).toEqual([
+        'fb-2',
+        'fb-3',
+        'fb-1',
+      ]);
+    });
+
+    it('não devolve avaliação publicada sem texto', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        ...userWithFeedback(true),
+        feedbacksReceived: [
+          { id: 'fb-1', comment: null, project: { name: 'Projeto X' } },
+        ],
+      });
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.feedback).toEqual([]);
     });
   });
 });
