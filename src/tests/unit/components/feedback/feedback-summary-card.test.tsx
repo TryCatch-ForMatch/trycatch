@@ -28,10 +28,10 @@ describe('FeedbackSummaryCard', () => {
 
     const card = screen.getByRole('region', { name: 'Seu feedback' });
     expect(card).toHaveTextContent('Você recebeu 6 avaliações em 2 projetos.');
-    expect(card).toHaveTextContent('Você avaliou 7 colegas em 3 projetos.');
+    expect(card).toHaveTextContent('Você enviou 7 avaliações em 3 projetos.');
   });
 
-  it('usa o singular com uma avaliação, um colega e um projeto', () => {
+  it('usa o singular com uma avaliação e um projeto', () => {
     render(
       <FeedbackSummaryCard
         summary={summary({
@@ -47,7 +47,7 @@ describe('FeedbackSummaryCard', () => {
       screen.getByText('Você recebeu 1 avaliação em 1 projeto.')
     ).toBeInTheDocument();
     expect(
-      screen.getByText('Você avaliou 1 colega em 1 projeto.')
+      screen.getByText('Você enviou 1 avaliação em 1 projeto.')
     ).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe('FeedbackSummaryCard', () => {
     expect(
       screen.getByText('Você ainda não recebeu avaliações.')
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Você avaliou/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Você enviou/)).not.toBeInTheDocument();
   });
 
   it('antes da liberação, pede para avaliar a equipe', () => {
