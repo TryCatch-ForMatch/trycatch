@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { getReceivedFeedback } from '@/lib/feedback-received.service';
 
 /**
- * Resumo do cartão "Seu feedback" no dashboard do membro (seção 4.3 de
+ * Resumo do cartão "Feedbacks" no dashboard do membro (seção 4.3 de
  * `dashboard-membro.md`). Só contagens: nunca texto, comportamentos ou quem
  * avaliou.
  */

@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão inicial proposta — requer validação
-**Status da implementação:** 🟡 parcial — bloco de projetos (#315), pendência de avaliação (#973) e cartão "Seu feedback" (#974) no ar; demais blocos pendentes
+**Status da implementação:** 🟡 parcial — bloco de projetos (#315), pendência de avaliação (#973) e cartão "Feedbacks" (#974) no ar; demais blocos pendentes
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > 📌 **Este documento preenche uma lacuna.** Existe o épico
@@ -197,7 +197,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   (no horário de Brasília), o aviso obrigatório da seção 8 de
   `feedback-reputacao.md` e o botão "Avaliar a equipe". Se essa busca falhar, o
   dashboard abre sem o aviso e o erro vai para o log.
-- **Cartão "Seu feedback" (#974):** a página chama `getFeedbackSummary(userId)`
+- **Cartão "Feedbacks" (#974):** a página chama `getFeedbackSummary(userId)`
   de `src/lib/feedback-summary.service.ts`, que devolve só contagens. As
   recebidas seguem a regra de liberação da aba Recebidos
   (`getReceivedFeedback`) e não contam as ocultadas pela administração. O
@@ -243,7 +243,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Depende de | Situação |
 |---|---|
 | Encerramento manual de projeto (#553) | 🔴 bloqueia a pendência de avaliação |
-| Modelo de feedback v2 | 🟡 cartão "Seu feedback" pronto (#974); corroborações dependem da agregação (#915) |
+| Modelo de feedback v2 | 🟡 cartão "Feedbacks" pronto (#974); corroborações dependem da agregação (#915) |
 | Perfil e portfólio | 🟢 prontos |
 | Projetos | 🟡 bloco de projetos implementado (#315), sem o destaque da stack nem o link para o feedback |
  
@@ -278,4 +278,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 30/11/2026 | Bloco de projetos implementado (#315); seção 10 com o que está no ar e as divergências conhecidas |
 | 07/12/2026 | Bloco de pendências com a pendência de avaliação (#973); divergência do "tudo em dia" registrada |
 | 09/12/2026 | Cartão "Seu feedback" no bloco de reputação e portfólio (#974) |
+| 09/12/2026 | Cartão renomeado para "Feedbacks" |
  

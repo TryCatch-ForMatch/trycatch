@@ -55,7 +55,7 @@ function noticeProps(page: ReactElement<{ children: ReactElement[] }>) {
   return notice?.props as { projects: unknown[] } | undefined;
 }
 
-// Props do cartão "Seu feedback" dentro do que a página devolve.
+// Props do cartão "Feedbacks" dentro do que a página devolve.
 function summaryProps(page: ReactElement<{ children: ReactElement[] }>) {
   const card = page.props.children.find(
     (child) => child?.type === FeedbackSummaryCard

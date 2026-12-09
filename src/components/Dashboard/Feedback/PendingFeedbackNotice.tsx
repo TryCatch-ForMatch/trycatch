@@ -44,7 +44,7 @@ export function PendingFeedbackNotice({
     >
       <h2
         id="pending-feedback-notice-title"
-        className="font-medium text-foreground"
+        className="text-base leading-snug font-medium text-foreground"
       >
         {pendingCount === 1
           ? 'Você tem 1 colega para avaliar.'
