@@ -80,7 +80,7 @@ describe('getFeedbackSummary', () => {
     expect(summary).toMatchObject({ hasWaiting: false, closedProjects: 2 });
   });
 
-  it('conta as avaliações enviadas e em quantos projetos', async () => {
+  it('conta as avaliações enviadas e em quantos projetos, sem as ocultadas', async () => {
     findGiven.mockResolvedValue([
       { projectId: 'p1' },
       { projectId: 'p1' },
@@ -90,7 +90,7 @@ describe('getFeedbackSummary', () => {
     const summary = await getFeedbackSummary('me', { now: NOW });
 
     expect(findGiven).toHaveBeenCalledWith({
-      where: { fromUserId: 'me' },
+      where: { fromUserId: 'me', hiddenByAdmin: false },
       select: { projectId: true },
     });
     expect(summary).toMatchObject({ givenCount: 3, givenProjects: 2 });
