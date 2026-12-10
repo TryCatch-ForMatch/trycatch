@@ -316,13 +316,12 @@ Pontos relevantes:
 - ✅ Eliminação de cache e URL hardcoded
 - ✅ Correção do PATCH
 - ✅ Suporte a GitHub e LinkedIn
-- ✅ Cadastro e remoção de certificados pelo próprio membro, no cartão "Certificados" de `/dashboard/portfolio` (#848)
+- ✅ Cadastro, edição e remoção de certificados pelo próprio membro, no cartão "Certificados" de `/dashboard/portfolio` (#848, #899)
 - ✅ Certificados do portfólio público em ordem de conclusão, do mais recente para o mais antigo, e com link que diz de qual certificado é (#1001)
 ### Pendente
  
 - 🟢 Bloco de corroborações (#915, #920)
 - 🟢 Exibição de texto de feedback escolhido pelo avaliado (#994)
-- 🟡 Edição de certificado pela tela (#899)
 - 🟡 Geração automática de `username` no cadastro
 - 🟡 Edição de `username` pelo titular
 - ⚪ Versão interna ampliada para formação de equipes

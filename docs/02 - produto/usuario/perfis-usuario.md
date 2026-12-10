@@ -88,11 +88,13 @@ Impacto:
 -   Reforço de credibilidade do perfil.
 -   Exibição pública controlada por `showCertificates`.
 
-Implementação: a pessoa cadastra e remove certificados no cartão
-"Certificados" de `/dashboard/portfolio` (`CertificatesCard`, #848). A data de
-conclusão é escolhida num calendário e gravada como texto `MM/aaaa`. A API
-`/api/user-certificate` lista, cria, edita e remove; só a dona ou um ADMIN
-altera cada certificado. Falta editar pela tela (#899).
+Implementação: a pessoa cadastra, edita e remove certificados no cartão
+"Certificados" de `/dashboard/portfolio` (`CertificatesCard`, #848, #899). A
+edição abre a mesma modal do cadastro, com os campos preenchidos; esvaziar o
+link ou a descrição apaga o valor salvo. A data de conclusão é só mês e ano,
+digitada num campo com máscara `MM/AAAA` (mês de 01 a 12, nunca no futuro), e
+gravada como texto nesse formato. A API `/api/user-certificate`
+lista, cria, edita e remove; só a dona ou um ADMIN altera cada certificado.
 
 ------------------------------------------------------------------------
 

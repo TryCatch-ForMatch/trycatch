@@ -6,7 +6,12 @@ import { useCertificates } from '@/hooks/api/useCertificates';
 import { createQueryWrapper } from './query-wrapper';
 
 jest.mock('@/lib/axios/axiosTryCatch', () => ({
-  apiTryCatch: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
+  apiTryCatch: {
+    get: jest.fn(),
+    post: jest.fn(),
+    put: jest.fn(),
+    delete: jest.fn(),
+  },
 }));
 
 jest.mock('sonner', () => ({
@@ -16,6 +21,7 @@ jest.mock('sonner', () => ({
 const mockedApi = apiTryCatch as unknown as {
   get: jest.Mock;
   post: jest.Mock;
+  put: jest.Mock;
   delete: jest.Mock;
 };
 
@@ -71,7 +77,7 @@ describe('useCertificates', () => {
     expect(result.current.certificates).toEqual([]);
   });
 
-  it('cria o certificado, envia a data como MM/AAAA e coloca no início da lista', async () => {
+  it('cria o certificado, envia a data MM/AAAA e coloca no início da lista', async () => {
     const created = { ...existing, id: 'c2', title: 'Next.js' };
     mockedApi.post.mockResolvedValue({ data: { data: created } });
     const { result } = await renderLoaded();
@@ -81,7 +87,7 @@ describe('useCertificates', () => {
       success = await result.current.createCertificate({
         title: 'Next.js',
         issuer: 'Alura',
-        date: new Date(2025, 2, 15),
+        date: '03/2025',
         url: '',
         description: '',
       });
@@ -110,12 +116,58 @@ describe('useCertificates', () => {
       success = await result.current.createCertificate({
         title: 'Next.js',
         issuer: 'Alura',
-        date: new Date(2025, 2, 15),
+        date: '03/2025',
       });
     });
 
     expect(success).toBe(false);
     expect(toast.error).toHaveBeenCalledWith('Dados inválidos');
+    expect(result.current.certificates).toEqual([existing]);
+  });
+
+  it('edita o certificado, envia null nos campos esvaziados e troca na lista', async () => {
+    const updated = { ...existing, title: 'React Avançado', date: '02/2025' };
+    mockedApi.put.mockResolvedValue({ data: { data: updated } });
+    const { result } = await renderLoaded();
+
+    let success = false;
+    await act(async () => {
+      success = await result.current.updateCertificate('c1', {
+        title: 'React Avançado',
+        issuer: 'Alura',
+        date: '02/2025',
+        url: '',
+        description: '',
+      });
+    });
+
+    expect(success).toBe(true);
+    expect(mockedApi.put).toHaveBeenCalledWith('/user-certificate/c1', {
+      title: 'React Avançado',
+      issuer: 'Alura',
+      date: '02/2025',
+      url: null,
+      description: null,
+    });
+    await waitFor(() => expect(result.current.certificates).toEqual([updated]));
+    expect(toast.success).toHaveBeenCalledWith('Certificado atualizado!');
+  });
+
+  it('mantém a lista e mostra erro quando a edição falha', async () => {
+    mockedApi.put.mockRejectedValue(axiosErrorWithMessage('Sem permissão'));
+    const { result } = await renderLoaded();
+
+    let success = true;
+    await act(async () => {
+      success = await result.current.updateCertificate('c1', {
+        title: 'React Avançado',
+        issuer: 'Alura',
+        date: '02/2025',
+      });
+    });
+
+    expect(success).toBe(false);
+    expect(toast.error).toHaveBeenCalledWith('Sem permissão');
     expect(result.current.certificates).toEqual([existing]);
   });
 
