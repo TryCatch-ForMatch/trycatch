@@ -177,6 +177,58 @@ describe('PATCH /api/team-project/user', () => {
     expect(data.completedAt).toEqual(new Date('2026-12-01T12:00:00.000Z'));
   });
 
+  it('deixa o ADMIN concluir, com a mesma data de conclusão', async () => {
+    authorizeUser('admin-1', 'ADMIN');
+
+    // A rota só devolve undefined sem sessão; aqui sempre há uma.
+    const response = (await PATCH(
+      createRequest({
+        id: projectId,
+        status: ProjectStatus.CONCLUIDO,
+      })
+    ))!;
+
+    expect(response.status).toBe(200);
+    expect(prisma.project.updateMany).toHaveBeenCalledWith({
+      where: { id: projectId, status: ProjectStatus.EM_ANDAMENTO },
+      data: { status: ProjectStatus.CONCLUIDO, completedAt: expect.any(Date) },
+    });
+  });
+
+  it('aplica ao ADMIN as mesmas regras: com stack pendente, recusa', async () => {
+    authorizeUser('admin-1', 'ADMIN');
+    (prisma.stackTaken.count as jest.Mock).mockResolvedValue(1);
+
+    // A rota só devolve undefined sem sessão; aqui sempre há uma.
+    const response = (await PATCH(
+      createRequest({
+        id: projectId,
+        status: ProjectStatus.CONCLUIDO,
+      })
+    ))!;
+
+    expect(response.status).toBe(400);
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('aplica ao ADMIN as mesmas regras: fora de EM_ANDAMENTO, recusa', async () => {
+    authorizeUser('admin-1', 'ADMIN');
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+      mockProject({ status: ProjectStatus.BUSCANDO })
+    );
+
+    // A rota só devolve undefined sem sessão; aqui sempre há uma.
+    const response = (await PATCH(
+      createRequest({
+        id: projectId,
+        status: ProjectStatus.CONCLUIDO,
+      })
+    ))!;
+
+    expect(response.status).toBe(400);
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
+  });
+
   it('bloqueia conclusão quando usuário não é owner', async () => {
     authorizeUser('user-2');
 

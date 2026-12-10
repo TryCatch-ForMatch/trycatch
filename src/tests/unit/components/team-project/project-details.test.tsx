@@ -1,0 +1,98 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { ProjectDetails } from '@/components/Dashboard/TeamProject/ProjectDetails';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { useProjectDetails } from '@/hooks/api/useProjects';
+import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import type { ProjectDetailsType } from '@/types/interface/team-project';
+
+jest.mock('@/hooks/useCurrentUser', () => ({ useCurrentUser: jest.fn() }));
+jest.mock('@/hooks/api/useProjects', () => ({
+  useProjectDetails: jest.fn(),
+  useInvalidateProjects: () => jest.fn(),
+}));
+jest.mock('@/lib/axios/axiosTryCatch', () => ({
+  apiTryCatch: { patch: jest.fn(), post: jest.fn(), delete: jest.fn() },
+}));
+jest.mock('next/navigation', () => ({
+  useRouter: () => ({ push: jest.fn() }),
+}));
+jest.mock('sonner', () => ({
+  toast: { success: jest.fn(), error: jest.fn() },
+}));
+
+const project = (
+  status: ProjectDetailsType['status'] = 'EM_ANDAMENTO'
+): ProjectDetailsType => ({
+  id: 'p1',
+  name: 'Projeto X',
+  description: 'Descrição',
+  status,
+  deadline: '2026-12-31T00:00:00.000Z',
+  totalValue: 0,
+  github: null,
+  owner: { id: 'owner-1', name: 'Dona', avatar: null },
+  skills: [],
+  stacks: [],
+});
+
+function renderAs(
+  user: { id: string; role: 'ADMIN' | 'USER' | 'MENTOR' } | null,
+  details = project()
+) {
+  (useCurrentUser as jest.Mock).mockReturnValue(
+    user ? { ...user, name: 'Pessoa', email: 'p@exemplo.com' } : null
+  );
+  (useProjectDetails as jest.Mock).mockReturnValue({
+    project: details,
+    isLoading: false,
+    isError: false,
+    isRefetching: false,
+    refetch: jest.fn(),
+  });
+  render(<ProjectDetails projectId="p1" />);
+}
+
+const completeButton = () =>
+  screen.queryByRole('button', { name: /marcar como conclu/i });
+
+describe('ProjectDetails — concluir projeto (#945)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('mostra o botão para o owner com o projeto em andamento', () => {
+    renderAs({ id: 'owner-1', role: 'USER' });
+
+    expect(completeButton()).toBeInTheDocument();
+  });
+
+  it('mostra o botão para o ADMIN, mesmo sem ser o owner', () => {
+    renderAs({ id: 'admin-1', role: 'ADMIN' });
+
+    expect(completeButton()).toBeInTheDocument();
+  });
+
+  it('não mostra o botão para quem não é owner nem ADMIN', () => {
+    renderAs({ id: 'user-2', role: 'USER' });
+
+    expect(completeButton()).not.toBeInTheDocument();
+  });
+
+  it('não mostra o botão para o ADMIN fora de EM_ANDAMENTO', () => {
+    renderAs({ id: 'admin-1', role: 'ADMIN' }, project('BUSCANDO'));
+
+    expect(completeButton()).not.toBeInTheDocument();
+  });
+
+  it('o ADMIN conclui pela mesma rota do owner', async () => {
+    const user = userEvent.setup();
+    (apiTryCatch.patch as jest.Mock).mockResolvedValue({ data: {} });
+    renderAs({ id: 'admin-1', role: 'ADMIN' });
+
+    await user.click(completeButton()!);
+
+    expect(apiTryCatch.patch).toHaveBeenCalledWith('/team-project/user', {
+      id: 'p1',
+      status: 'CONCLUIDO',
+    });
+  });
+});
