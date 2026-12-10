@@ -12,16 +12,16 @@ import { checkAuth } from '@/lib/check-auth';
 import { getAdminCounts, getAdminMetrics } from '@/lib/admin-metrics';
 
 const adminLinks = [
-  { href: '/dashboard/admin-page/invites', label: 'Convites', icon: Mail },
-  { href: '/dashboard/admin-page/skills', label: 'Skills', icon: Wrench },
+  { href: '/dashboard/admin/invites', label: 'Convites', icon: Mail },
+  { href: '/dashboard/admin/skills', label: 'Skills', icon: Wrench },
   {
-    href: '/dashboard/admin-page/tech-stacks',
+    href: '/dashboard/admin/tech-stacks',
     label: 'Tech Stacks',
     icon: Layers,
   },
-  { href: '/dashboard/admin-page/users', label: 'Usuários', icon: Users },
+  { href: '/dashboard/admin/users', label: 'Usuários', icon: Users },
   {
-    href: '/dashboard/admin-page/ui-assets',
+    href: '/dashboard/admin/ui-assets',
     label: 'UI Assets',
     icon: Folders,
   },

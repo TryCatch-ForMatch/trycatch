@@ -126,10 +126,11 @@ por quem não avaliou.
  
 ### 🟡 Dashboard do membro
 
-`/dashboard` é a **primeira tela pós-login**. Deixou de ser placeholder: para
-quem não é `ADMIN`, mostra os projetos que a pessoa criou e os que assumiu,
-agrupados por status (#315), via `src/lib/dashboard.service.ts`. Quem é `ADMIN`
-continua indo para `/dashboard/admin-page`.
+`/dashboard` é a **primeira tela pós-login**. Deixou de ser placeholder: mostra
+os projetos que a pessoa criou e os que assumiu, agrupados por status (#315),
+via `src/lib/dashboard.service.ts`. Quem é `ADMIN` vê o mesmo dashboard, com um
+link discreto para o painel administrativo em `/dashboard/admin` (o endereço
+antigo, `/dashboard/admin-page`, redireciona para ele).
 
 No bloco de projetos, faltam o destaque da stack assumida e o link para o
 feedback dos projetos concluídos. O bloco de pendências mostra as avaliações a
