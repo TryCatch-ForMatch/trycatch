@@ -3,7 +3,7 @@
 Classificação: Documento de Produto / Funcionalidade\
 Camada: 2 --- Produto\
 **Status do documento:** Atualizado após implementação do Portfólio Público e correções de Disponibilidade  
-**Status da implementação:** 🟡 parcial — perfil e disponibilidade prontos; falta cadastrar certificados  
+**Status da implementação:** 🟢 perfil, disponibilidade e cadastro de certificados prontos  
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 
 ------------------------------------------------------------------------
@@ -87,6 +87,12 @@ Impacto:
 
 -   Reforço de credibilidade do perfil.
 -   Exibição pública controlada por `showCertificates`.
+
+Implementação: a pessoa cadastra e remove certificados no cartão
+"Certificados" de `/dashboard/portfolio` (`CertificatesCard`, #848). A data de
+conclusão é escolhida num calendário e gravada como texto `MM/aaaa`. A API
+`/api/user-certificate` lista, cria, edita e remove; só a dona ou um ADMIN
+altera cada certificado. Falta editar pela tela (#899).
 
 ------------------------------------------------------------------------
 
