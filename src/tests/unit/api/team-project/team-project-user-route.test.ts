@@ -251,7 +251,7 @@ describe('PATCH /api/team-project/user', () => {
     expect(prisma.project.updateMany).not.toHaveBeenCalled();
   });
 
-  it('bloqueia status diferente de CONCLUIDO', async () => {
+  it('bloqueia a volta manual para BUSCANDO', async () => {
     const response = await PATCH(
       createRequest({
         id: projectId,
@@ -362,5 +362,92 @@ describe('PATCH /api/team-project/user', () => {
         error: 'Update failed',
       }
     );
+  });
+
+  describe('iniciar a produção (EM_ANDAMENTO)', () => {
+    const start = async () =>
+      // A rota só devolve undefined sem sessão; aqui sempre há uma.
+      (await PATCH(
+        createRequest({ id: projectId, status: ProjectStatus.EM_ANDAMENTO })
+      ))!;
+
+    beforeEach(() => {
+      (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+        mockProject({ status: ProjectStatus.BUSCANDO })
+      );
+      (prisma.projectStack.count as jest.Mock).mockResolvedValue(3);
+      (prisma.stackTaken.count as jest.Mock).mockResolvedValue(1);
+      (prisma.project.findUniqueOrThrow as jest.Mock).mockResolvedValue(
+        mockProject({ status: ProjectStatus.EM_ANDAMENTO })
+      );
+    });
+
+    it('deixa o owner iniciar com a equipe incompleta, sem data de conclusão', async () => {
+      const response = await start();
+
+      expect(response.status).toBe(200);
+      expect(prisma.project.updateMany).toHaveBeenCalledWith({
+        where: { id: projectId, status: ProjectStatus.BUSCANDO },
+        data: { status: ProjectStatus.EM_ANDAMENTO },
+      });
+    });
+
+    it('deixa o ADMIN iniciar, mesmo sem ser o owner', async () => {
+      authorizeUser('admin-1', 'ADMIN');
+
+      const response = await start();
+
+      expect(response.status).toBe(200);
+      expect(prisma.project.updateMany).toHaveBeenCalled();
+    });
+
+    it('bloqueia quem não é owner nem ADMIN', async () => {
+      authorizeUser('user-2');
+
+      const response = await start();
+
+      expect(response.status).toBe(403);
+      expect(prisma.project.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('exige pelo menos uma stack assumida', async () => {
+      (prisma.stackTaken.count as jest.Mock).mockResolvedValue(0);
+
+      const response = await start();
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body.errors).toContain(
+        'Pelo menos uma stack precisa estar assumida para iniciar a produção.'
+      );
+      expect(prisma.project.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('só inicia projeto em BUSCANDO', async () => {
+      (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+        mockProject({ status: ProjectStatus.EM_ANDAMENTO })
+      );
+
+      const response = await start();
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body.errors).toContain(
+        'Só um projeto em BUSCANDO pode iniciar a produção.'
+      );
+      expect(prisma.project.updateMany).not.toHaveBeenCalled();
+    });
+
+    it('recusa quando outra mudança de status entrou antes', async () => {
+      (prisma.project.updateMany as jest.Mock).mockResolvedValue({ count: 0 });
+
+      const response = await start();
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body.errors).toContain(
+        'Só um projeto em BUSCANDO pode iniciar a produção.'
+      );
+    });
   });
 });

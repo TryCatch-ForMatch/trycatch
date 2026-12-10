@@ -4,6 +4,7 @@ import { ProjectDetails } from '@/components/Dashboard/TeamProject/ProjectDetail
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { useProjectDetails } from '@/hooks/api/useProjects';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { toast } from 'sonner';
 import type { ProjectDetailsType } from '@/types/interface/team-project';
 
 jest.mock('@/hooks/useCurrentUser', () => ({ useCurrentUser: jest.fn() }));
@@ -43,9 +44,17 @@ const freeStack = {
   takenBy: null,
 };
 
+const takenStack = {
+  id: 'ps2',
+  stackId: 'st2',
+  name: 'Backend',
+  percentage: 50,
+  takenBy: { id: 'user-3', name: 'Ana', avatar: null, stackTakenId: 'tk1' },
+};
+
 const project = (
   status: ProjectDetailsType['status'] = 'EM_ANDAMENTO',
-  stacks: ProjectDetailsType['stacks'] = []
+  stacks: ProjectDetailsType['stacks'] = [takenStack]
 ): ProjectDetailsType => ({
   id: 'p1',
   name: 'Projeto X',
@@ -117,6 +126,102 @@ describe('ProjectDetails — concluir projeto (#945)', () => {
       id: 'p1',
       status: 'CONCLUIDO',
     });
+  });
+});
+
+describe('ProjectDetails — iniciar produção', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const startButton = () =>
+    screen.queryByRole('button', { name: /iniciar produção/i });
+  const openWithTeam = () => project('BUSCANDO', [freeStack, takenStack]);
+
+  it('mostra o botão para o owner com alguém na equipe', () => {
+    renderAs({ id: 'owner-1', role: 'USER' }, openWithTeam());
+
+    expect(startButton()).toBeInTheDocument();
+  });
+
+  it('mostra o botão para o ADMIN, mesmo sem ser o owner', () => {
+    renderAs({ id: 'admin-1', role: 'ADMIN' }, openWithTeam());
+
+    expect(startButton()).toBeInTheDocument();
+  });
+
+  it('não mostra o botão para quem não é owner nem ADMIN', () => {
+    renderAs({ id: 'user-2', role: 'USER' }, openWithTeam());
+
+    expect(startButton()).not.toBeInTheDocument();
+  });
+
+  it('não mostra o botão sem nenhuma stack assumida', () => {
+    renderAs({ id: 'owner-1', role: 'USER' }, project('BUSCANDO', [freeStack]));
+
+    expect(startButton()).not.toBeInTheDocument();
+  });
+
+  it('não mostra o botão com o projeto já em produção', () => {
+    renderAs({ id: 'owner-1', role: 'USER' });
+
+    expect(startButton()).not.toBeInTheDocument();
+  });
+
+  it('inicia a produção pela rota de status', async () => {
+    const user = userEvent.setup();
+    (apiTryCatch.patch as jest.Mock).mockResolvedValue({ data: {} });
+    renderAs({ id: 'owner-1', role: 'USER' }, openWithTeam());
+
+    await user.click(startButton()!);
+
+    expect(apiTryCatch.patch).toHaveBeenCalledWith('/team-project/user', {
+      id: 'p1',
+      status: 'EM_ANDAMENTO',
+    });
+  });
+
+  it('avisa o erro da API quando não consegue iniciar', async () => {
+    const user = userEvent.setup();
+    (apiTryCatch.patch as jest.Mock).mockRejectedValue(new Error('falhou'));
+    renderAs({ id: 'owner-1', role: 'USER' }, openWithTeam());
+
+    await user.click(startButton()!);
+
+    expect(toast.error).toHaveBeenCalledWith('Erro ao iniciar a produção');
+  });
+});
+
+describe('ProjectDetails — concluir com stacks vagas', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const inProductionWithVacancy = () =>
+    project('EM_ANDAMENTO', [freeStack, takenStack]);
+
+  it('esconde o botão e orienta o owner a remover as vagas em Editar', () => {
+    renderAs({ id: 'owner-1', role: 'USER' }, inProductionWithVacancy());
+
+    expect(completeButton()).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/há 1 stack vaga\. para concluir, remova-as em editar/i)
+    ).toBeInTheDocument();
+  });
+
+  it('para o ADMIN, explica que quem criou o projeto remove as vagas', () => {
+    renderAs(
+      { id: 'admin-1', role: 'ADMIN' },
+      project('EM_ANDAMENTO', [freeStack, { ...freeStack, id: 'ps3' }])
+    );
+
+    expect(
+      screen.getByText(
+        /há 2 stacks vagas\. para concluir, quem criou o projeto/i
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('não mostra o aviso para quem não é owner nem ADMIN', () => {
+    renderAs({ id: 'user-2', role: 'USER' }, inProductionWithVacancy());
+
+    expect(screen.queryByText(/stack vaga/i)).not.toBeInTheDocument();
   });
 });
 

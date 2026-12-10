@@ -87,29 +87,40 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
     }
   };
 
-  const handleCompleteProject = async () => {
+  const handleChangeStatus = async (
+    status: 'EM_ANDAMENTO' | 'CONCLUIDO',
+    messages: { success: string; error: string }
+  ) => {
     try {
       const response = await apiTryCatch.patch('/team-project/user', {
         id: project.id,
-        status: 'CONCLUIDO',
+        status,
       });
-      toast.success(
-        response?.data?.message || 'Projeto marcado como concluído!'
-      );
+      toast.success(response?.data?.message || messages.success);
       void invalidateProjects();
-    } catch {
-      toast.error('Erro ao concluir projeto');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, messages.error));
     }
   };
 
-  // O owner ou o ADMIN concluem, com as mesmas regras na API (#945).
+  const isOwner = user?.id === project.owner.id;
+  // O owner ou o ADMIN mudam o status, com as mesmas regras na API (#945).
+  const canManageStatus = isOwner || user?.role === ROLES.ADMIN;
+  const stacks = project.stacks ?? [];
+  const takenStacks = stacks.filter((stack) => stack.takenBy).length;
+  const vacantStacks = stacks.length - takenStacks;
+
   // Projeto concluído tem a equipe congelada, nem o ADMIN designa (seção 6.2).
   const canAssign =
     user?.role === ROLES.ADMIN && project.status !== 'CONCLUIDO';
 
-  const canComplete =
-    (user?.id === project.owner.id || user?.role === ROLES.ADMIN) &&
-    project.status === 'EM_ANDAMENTO';
+  // A produção pode começar com a equipe incompleta, desde que alguém já
+  // tenha assumido uma stack. Para concluir, não pode sobrar vaga (seção 6.2).
+  const canStart =
+    canManageStatus && project.status === 'BUSCANDO' && takenStacks > 0;
+  const inProduction = canManageStatus && project.status === 'EM_ANDAMENTO';
+  const canComplete = inProduction && stacks.length > 0 && vacantStacks === 0;
+  const showVacantHint = inProduction && vacantStacks > 0;
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -161,13 +172,44 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
                 Editar
               </Button>
             )}
+            {canStart && (
+              <Button
+                size="sm"
+                onClick={() =>
+                  handleChangeStatus('EM_ANDAMENTO', {
+                    success: 'Projeto em produção!',
+                    error: 'Erro ao iniciar a produção',
+                  })
+                }
+              >
+                Iniciar produção
+              </Button>
+            )}
             {canComplete && (
-              <Button size="sm" onClick={handleCompleteProject}>
+              <Button
+                size="sm"
+                onClick={() =>
+                  handleChangeStatus('CONCLUIDO', {
+                    success: 'Projeto marcado como concluído!',
+                    error: 'Erro ao concluir projeto',
+                  })
+                }
+              >
                 Marcar como Concluído
               </Button>
             )}
           </div>
         </div>
+        {showVacantHint && (
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            {vacantStacks === 1
+              ? 'Há 1 stack vaga.'
+              : `Há ${vacantStacks} stacks vagas.`}{' '}
+            {isOwner
+              ? 'Para concluir, remova-as em Editar e redistribua o percentual entre as demais.'
+              : 'Para concluir, quem criou o projeto precisa removê-las em Editar e redistribuir o percentual entre as demais.'}
+          </p>
+        )}
       </Card>
 
       <Card className="gap-0 rounded-2xl bg-muted/70 p-4 shadow-none sm:p-5">

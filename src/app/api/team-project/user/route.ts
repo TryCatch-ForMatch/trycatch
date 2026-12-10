@@ -16,6 +16,27 @@ const updateStatusSchema = z.object({
   status: z.enum(ProjectStatus),
 });
 
+// Mudanças manuais de status (gestão de projetos, seção 6.2). O owner ou o
+// ADMIN iniciam a produção com a equipe incompleta, desde que alguém já tenha
+// assumido uma stack. Para concluir, não pode sobrar stack vaga: as que
+// ninguém assumiu saem do projeto na edição, com o percentual redistribuído.
+const MANUAL_TRANSITIONS = {
+  [ProjectStatus.EM_ANDAMENTO]: {
+    from: ProjectStatus.BUSCANDO,
+    wrongStatus: 'Só um projeto em BUSCANDO pode iniciar a produção.',
+    hasEnoughStacks: (_total: number, taken: number) => taken > 0,
+    missingStacks:
+      'Pelo menos uma stack precisa estar assumida para iniciar a produção.',
+  },
+  [ProjectStatus.CONCLUIDO]: {
+    from: ProjectStatus.EM_ANDAMENTO,
+    wrongStatus: 'Projeto só pode ser concluído em status EM_ANDAMENTO.',
+    hasEnoughStacks: (total: number, taken: number) =>
+      total > 0 && taken >= total,
+    missingStacks: 'Todas as stacks devem estar assumidas para concluir.',
+  },
+};
+
 export async function GET() {
   const { authorized, response, session } = await checkAuth({
     allowedRoles: ROLE_GROUPS.ALL,
@@ -45,7 +66,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: NextRequest) {
-  // PATCH -> alterar somente o status do projeto (ex: marcar como CONCLUIDO)
+  // PATCH -> alterar somente o status do projeto: iniciar a produção
+  // (EM_ANDAMENTO) ou concluir (CONCLUIDO).
   const { authorized, response, session } = await checkAuth({
     allowedRoles: ROLE_GROUPS.ALL,
   });
@@ -77,8 +99,8 @@ export async function PATCH(request: NextRequest) {
       });
     }
 
-    // O owner ou o ADMIN concluem, com as mesmas regras (#945): se o owner
-    // some, o admin leva a equipe até a janela de 14 dias do feedback.
+    // O owner ou o ADMIN mudam o status, com as mesmas regras (#945): se o
+    // owner some, o admin leva a equipe até a janela de 14 dias do feedback.
     if (
       existing.ownerId !== session.user.id &&
       session.user.role !== ROLES.ADMIN
@@ -91,21 +113,26 @@ export async function PATCH(request: NextRequest) {
       });
     }
 
-    if (status !== ProjectStatus.CONCLUIDO) {
+    const transition =
+      status === ProjectStatus.BUSCANDO ? null : MANUAL_TRANSITIONS[status];
+
+    if (!transition) {
       return buildResponse({
         success: false,
         message: MESSAGES.GENERAL.INVALID_DATA,
         status: 400,
-        errors: ['O encerramento manual só permite status CONCLUIDO.'],
+        errors: [
+          'O status só pode ser alterado manualmente para EM_ANDAMENTO ou CONCLUIDO.',
+        ],
       });
     }
 
-    if (existing.status !== ProjectStatus.EM_ANDAMENTO) {
+    if (existing.status !== transition.from) {
       return buildResponse({
         success: false,
         message: MESSAGES.GENERAL.INVALID_DATA,
         status: 400,
-        errors: ['Projeto só pode ser concluído em status EM_ANDAMENTO.'],
+        errors: [transition.wrongStatus],
       });
     }
 
@@ -117,20 +144,23 @@ export async function PATCH(request: NextRequest) {
         where: { projectId },
       });
 
-      if (totalProjectStacks === 0 || totalStackTaken < totalProjectStacks) {
-        return { error: 'STACKS_PENDENTES' as const };
+      if (!transition.hasEnoughStacks(totalProjectStacks, totalStackTaken)) {
+        return { error: transition.missingStacks };
       }
 
-      // Só grava se o projeto ainda estiver EM_ANDAMENTO. Assim, duas
+      // Só grava se o projeto ainda estiver no status de origem. Assim, duas
       // conclusões ao mesmo tempo (um duplo clique, por exemplo) não regravam
       // `completedAt`, que abre a janela de 14 dias do feedback (seção 8).
       const { count } = await tx.project.updateMany({
-        where: { id: projectId, status: ProjectStatus.EM_ANDAMENTO },
-        data: { status, completedAt: new Date() },
+        where: { id: projectId, status: transition.from },
+        data:
+          status === ProjectStatus.CONCLUIDO
+            ? { status, completedAt: new Date() }
+            : { status },
       });
 
       if (count === 0) {
-        return { error: 'JA_CONCLUIDO' as const };
+        return { error: transition.wrongStatus };
       }
 
       return {
@@ -145,11 +175,7 @@ export async function PATCH(request: NextRequest) {
         success: false,
         message: MESSAGES.GENERAL.INVALID_DATA,
         status: 400,
-        errors: [
-          result.error === 'STACKS_PENDENTES'
-            ? 'Todas as stacks devem estar assumidas para concluir.'
-            : 'Projeto só pode ser concluído em status EM_ANDAMENTO.',
-        ],
+        errors: [result.error],
       });
     }
 
