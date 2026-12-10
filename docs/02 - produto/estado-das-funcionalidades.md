@@ -62,7 +62,10 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 > `Project.status = CONCLUIDO`. Desde o PR #708, o owner de um projeto
 > `EM_ANDAMENTO` pode marcá-lo como concluído (`PATCH /api/team-project/user` e
 > botão "Marcar como Concluído"). Projetos já chegam a `CONCLUIDO`, então o
-> feedback pode ser gerado.
+> feedback pode ser gerado. Desde 10/12/2026, o owner ou o ADMIN também podem
+> iniciar a produção com a equipe incompleta (botão "Iniciar produção"); para
+> concluir, as stacks vagas saem do projeto na edição (`gestao-projetos.md`,
+> seção 6.2).
  
 **Sequência recomendada:**
  

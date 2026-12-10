@@ -51,15 +51,17 @@ Campos principais:
 
 ### BUSCANDO
 
-Projeto criado, aguardando formação de equipe.
+Projeto criado, aguardando formação de equipe. Na interface: **Aberto**.
 
 ### EM_ANDAMENTO
 
-Projeto com equipe definida e execução ativa.
+Projeto em execução. Na interface: **Em produção**. Chega aqui de duas formas
+(seção 6.2): sozinho, quando todas as stacks são assumidas, ou pelo botão
+"Iniciar produção", com a equipe ainda incompleta.
 
 ### CONCLUIDO
 
-Projeto finalizado formalmente pelo **owner**.\
+Projeto finalizado formalmente pelo **owner** ou pelo **ADMIN**.\
 Apenas neste estado o feedback pode ser gerado.
 
 ------------------------------------------------------------------------
@@ -87,17 +89,36 @@ Representa qual usuário assumiu qual parte da stack.
 -   Todo projeto deve possuir descrição clara.
 -   Deve possuir deadline definido.
 -   Percentual total de ProjectStack deve somar 100%.
--   Apenas o owner pode alterar o status.
+-   Apenas o owner ou o ADMIN podem alterar o status manualmente (seção 6.2).
 -   Feedback só é permitido após status CONCLUIDO.
 
 ------------------------------------------------------------------------
 
-### 6.2 Regra de Encerramento do Projeto
+### 6.2 Regra de Início da Produção e de Encerramento do Projeto
+
+**Início da produção (decisão de 10/12/2026).** A equipe pode começar a
+trabalhar antes de estar completa.
+
+-   O projeto passa de BUSCANDO para EM_ANDAMENTO sozinho quando todas as
+    stacks são assumidas.
+-   O owner ou o ADMIN também podem iniciar a produção pelo botão "Iniciar
+    produção", no detalhe do projeto, desde que pelo menos uma stack esteja
+    assumida.
+-   Em EM_ANDAMENTO, o projeto não volta sozinho para BUSCANDO: sair de uma
+    stack ou adicionar uma nova não desfaz o início da produção.
+-   As stacks vagas continuam abertas: outras pessoas podem assumi-las durante
+    a produção, e o ADMIN pode designá-las.
+
+**Encerramento.**
 
 -   O projeto só pode ser marcado como CONCLUIDO pelo owner ou pelo ADMIN,
     com as mesmas regras abaixo (#945).
 -   Só pode ser concluído se estiver em status EM_ANDAMENTO.
--   Todas as stacks devem estar assumidas para permitir encerramento.
+-   Todas as stacks devem estar assumidas para permitir encerramento. Se a
+    produção começou com vagas e elas não foram preenchidas, o owner remove
+    as stacks vagas na edição do projeto e redistribui o percentual entre as
+    que ficaram (a soma continua 100%, seção 6.1). Enquanto houver vaga, o
+    detalhe do projeto mostra esse aviso no lugar do botão de concluir.
 -   Após concluído, o projeto não pode retornar para EM_ANDAMENTO (salvo
     regra futura específica).
 -   O ADMIN pode designar uma stack livre a qualquer pessoa com a conta

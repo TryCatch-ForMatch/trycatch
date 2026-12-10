@@ -146,4 +146,24 @@ describe('checkProjectStatus', () => {
       }
     );
   });
+
+  it('não devolve para BUSCANDO um projeto em produção com stack vaga', async () => {
+    (prisma.stackTaken.findFirst as jest.Mock).mockResolvedValue({
+      id: 'taken-1',
+    });
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue({
+      status: ProjectStatus.EM_ANDAMENTO,
+    });
+    (prisma.projectStack.count as jest.Mock).mockResolvedValue(3);
+    (prisma.stackTaken.count as jest.Mock).mockResolvedValue(1);
+
+    const result = await checkProjectStatus('project-5');
+
+    expect(result).toEqual({
+      totalProjectStack: 3,
+      totalStackTaken: 1,
+      newStatus: ProjectStatus.EM_ANDAMENTO,
+    });
+    expect(prisma.project.update).not.toHaveBeenCalled();
+  });
 });
