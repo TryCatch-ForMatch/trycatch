@@ -105,7 +105,8 @@ Seções, exibidas conforme os toggles:
 1. **Identidade** — avatar, nome, bio, email, GitHub, LinkedIn
 2. **Tecnologias** — skills cadastradas
 3. **Projetos Concluídos** — apenas status `CONCLUIDO`
-4. **Certificados**
+4. **Certificados** — do mais recente para o mais antigo pela data de conclusão
+   (texto `MM/aaaa`; no mesmo mês, o cadastrado por último vem antes)
 5. **Corroborações** — ver seção 7
 ### 6.3 Configuração privada
  
@@ -315,11 +316,12 @@ Pontos relevantes:
 - ✅ Eliminação de cache e URL hardcoded
 - ✅ Correção do PATCH
 - ✅ Suporte a GitHub e LinkedIn
+- ✅ Cadastro, edição e remoção de certificados pelo próprio membro, no cartão "Certificados" de `/dashboard/portfolio` (#848, #899)
+- ✅ Certificados do portfólio público em ordem de conclusão, do mais recente para o mais antigo, e com link que diz de qual certificado é (#1001)
 ### Pendente
  
 - 🟢 Bloco de corroborações (#915, #920)
 - 🟢 Exibição de texto de feedback escolhido pelo avaliado (#994)
-- 🟡 Tela para cadastro de certificados pelo próprio membro
 - 🟡 Geração automática de `username` no cadastro
 - 🟡 Edição de `username` pelo titular
 - ⚪ Versão interna ampliada para formação de equipes

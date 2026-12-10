@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Award, ExternalLink, Plus, Trash } from 'lucide-react';
+import { Award, ExternalLink, Pencil, Plus, Trash } from 'lucide-react';
 import {
   SettingsCard,
   SettingsCardHeader,
@@ -14,19 +14,40 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmModal, Modal, ModalClose } from '@/components/ui/modal';
-import { DatePicker } from '@/components/ui/date-picker';
 import { useCertificates } from '@/hooks/api/useCertificates';
 import {
   certificateSchema,
   type CertificateFormData,
 } from '@/lib/validations/certificate.schema';
+import type { PortfolioCertificate } from '@/types/portfolio.types';
 
 const EMPTY_CERTIFICATE: Partial<CertificateFormData> = {
   title: '',
   issuer: '',
+  date: '',
   url: '',
   description: '',
 };
+
+/** Só dígitos, no máximo 6, com a barra depois do mês: `MM/AAAA`. */
+function maskMonthYear(value: string): string {
+  const digits = value.replace(/\D/g, '').slice(0, 6);
+  return digits.length > 2
+    ? `${digits.slice(0, 2)}/${digits.slice(2)}`
+    : digits;
+}
+
+function toFormValues(
+  certificate: PortfolioCertificate
+): Partial<CertificateFormData> {
+  return {
+    title: certificate.title,
+    issuer: certificate.issuer,
+    date: certificate.date,
+    url: certificate.url ?? '',
+    description: certificate.description ?? '',
+  };
+}
 
 export function CertificatesCard() {
   const {
@@ -34,9 +55,12 @@ export function CertificatesCard() {
     isLoading,
     isError,
     createCertificate,
+    updateCertificate,
     deleteCertificate,
   } = useCertificates();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // Certificado em edição; `null` quando a modal é de um certificado novo.
+  const [editing, setEditing] = useState<PortfolioCertificate | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const {
@@ -52,12 +76,31 @@ export function CertificatesCard() {
 
   const handleOpenChange = (open: boolean) => {
     setIsDialogOpen(open);
-    if (!open) reset(EMPTY_CERTIFICATE);
+    if (!open) {
+      reset(EMPTY_CERTIFICATE);
+      setEditing(null);
+    }
   };
 
+  const openNew = () => {
+    setEditing(null);
+    reset(EMPTY_CERTIFICATE);
+    setIsDialogOpen(true);
+  };
+
+  const openEdit = (certificate: PortfolioCertificate) => {
+    setEditing(certificate);
+    reset(toFormValues(certificate));
+    setIsDialogOpen(true);
+  };
+
+  const submitLabel = editing ? 'Salvar' : 'Adicionar';
+
   const onSubmit = async (values: CertificateFormData) => {
-    const created = await createCertificate(values);
-    if (created) handleOpenChange(false);
+    const saved = editing
+      ? await updateCertificate(editing.id, values)
+      : await createCertificate(values);
+    if (saved) handleOpenChange(false);
   };
 
   const confirmDelete = async () => {
@@ -127,6 +170,15 @@ export function CertificatesCard() {
                     type="button"
                     variant="ghost"
                     size="icon"
+                    onClick={() => openEdit(cert)}
+                    aria-label={`Editar certificado ${cert.title}`}
+                  >
+                    <Pencil aria-hidden />
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => setPendingDeleteId(cert.id)}
                     aria-label={`Remover certificado ${cert.title}`}
                     className="text-destructive hover:text-destructive"
@@ -142,7 +194,7 @@ export function CertificatesCard() {
         <Button
           type="button"
           variant="outline"
-          onClick={() => setIsDialogOpen(true)}
+          onClick={openNew}
           className="w-full"
         >
           <Plus aria-hidden />
@@ -151,8 +203,12 @@ export function CertificatesCard() {
       </div>
 
       <Modal
-        title="Novo certificado"
-        description="Informe os dados do curso ou da certificação."
+        title={editing ? 'Editar certificado' : 'Novo certificado'}
+        description={
+          editing
+            ? 'Corrija os dados do curso ou da certificação.'
+            : 'Informe os dados do curso ou da certificação.'
+        }
         open={isDialogOpen}
         onOpenChange={handleOpenChange}
         footer={
@@ -167,7 +223,7 @@ export function CertificatesCard() {
               form="certificate-form"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Salvando...' : 'Adicionar'}
+              {isSubmitting ? 'Salvando...' : submitLabel}
             </Button>
           </>
         }
@@ -190,38 +246,27 @@ export function CertificatesCard() {
             {...register('issuer')}
           />
 
-          <div className="mb-4">
-            <Label htmlFor="certificate-date" className="mb-1 block leading-5">
-              Data de conclusão
-            </Label>
-            <Controller
-              name="date"
-              control={control}
-              render={({ field }) => (
-                <DatePicker
-                  id="certificate-date"
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabledDates={{ after: new Date() }}
-                  startMonth={new Date(1990, 0)}
-                  endMonth={new Date()}
-                  aria-invalid={!!errors.date}
-                  aria-describedby={
-                    errors.date ? 'certificate-date-error' : undefined
-                  }
-                />
-              )}
-            />
-            {errors.date && (
-              <p
-                id="certificate-date-error"
-                className="mt-1 text-sm text-destructive"
-                role="alert"
-              >
-                {errors.date.message}
-              </p>
+          <Controller
+            name="date"
+            control={control}
+            render={({ field }) => (
+              <InputField
+                label="Data de conclusão (mês e ano)"
+                placeholder="MM/AAAA"
+                inputMode="numeric"
+                autoComplete="off"
+                maxLength={7}
+                error={errors.date?.message}
+                name={field.name}
+                ref={field.ref}
+                value={field.value ?? ''}
+                onBlur={field.onBlur}
+                onChange={(event) =>
+                  field.onChange(maskMonthYear(event.target.value))
+                }
+              />
             )}
-          </div>
+          />
 
           <InputField
             label="Link do certificado (opcional)"

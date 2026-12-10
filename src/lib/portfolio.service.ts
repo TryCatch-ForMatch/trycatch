@@ -28,6 +28,20 @@ function normalizeTake(takeParam: number): number {
   );
 }
 
+/**
+ * A data de conclusão do certificado é gravada como texto `MM/aaaa` (o
+ * formulário grava assim). Vira um número de meses para ordenar do mais
+ * recente para o mais antigo. Um formato diferente, ou um mês fora de 1 a 12
+ * (as APIs aceitam qualquer texto), vai para o fim.
+ */
+function certificateMonth(date: string): number {
+  const match = /^(\d{1,2})\/(\d{4})$/.exec(date.trim());
+  if (!match) return -1;
+  const month = Number(match[1]);
+  if (month < 1 || month > 12) return -1;
+  return Number(match[2]) * 12 + month;
+}
+
 /** Monta o bloco `where` base — sempre aplicado nos dois endpoints */
 function baseWhere(): Prisma.UserWhereInput {
   return { isActive: true, portfolioPublic: true };
@@ -80,6 +94,8 @@ export async function getPublicPortfolio(
         },
       },
       certificates: {
+        // Desempate da ordem por data de conclusão: o mais recente cadastrado.
+        orderBy: { createdAt: 'desc' },
         select: {
           id: true,
           title: true,
@@ -140,7 +156,11 @@ export async function getPublicPortfolio(
   if (user.showGithub && user.github) response.github = user.github;
   if (user.showLinkedin && user.linkedin) response.linkedin = user.linkedin;
   if (user.showProjects) response.projects = Array.from(projectMap.values());
-  if (user.showCertificates) response.certificates = user.certificates;
+  if (user.showCertificates) {
+    response.certificates = [...user.certificates].sort(
+      (a, b) => certificateMonth(b.date) - certificateMonth(a.date)
+    );
+  }
   if (user.showFeedback) {
     // A camada pública é a das corroborações por eixo; o texto é complemento,
     // nunca evidência quantificada. Ver seção 14 do documento de produto.

@@ -1,6 +1,5 @@
 'use client';
 
-import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
@@ -27,7 +26,7 @@ export function useCertificates() {
       const response = await apiTryCatch.post('/user-certificate', {
         title: values.title,
         issuer: values.issuer,
-        date: format(values.date, 'MM/yyyy'),
+        date: values.date,
         url: values.url || undefined,
         description: values.description || undefined,
       });
@@ -38,6 +37,34 @@ export function useCertificates() {
         certificate,
         ...(current ?? []),
       ]);
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({
+      id,
+      values,
+    }: {
+      id: string;
+      values: CertificateFormData;
+    }) => {
+      // Na edição, campo opcional vazio vai como `null` para apagar o valor
+      // salvo; `undefined` manteria o antigo.
+      const response = await apiTryCatch.put(`/user-certificate/${id}`, {
+        title: values.title,
+        issuer: values.issuer,
+        date: values.date,
+        url: values.url || null,
+        description: values.description || null,
+      });
+      return response.data.data as PortfolioCertificate;
+    },
+    onSuccess: (certificate) => {
+      queryClient.setQueryData<PortfolioCertificate[]>(queryKey, (current) =>
+        (current ?? []).map((cert) =>
+          cert.id === certificate.id ? certificate : cert
+        )
+      );
     },
   });
 
@@ -61,6 +88,17 @@ export function useCertificates() {
     }
   }
 
+  async function updateCertificate(id: string, values: CertificateFormData) {
+    try {
+      await updateMutation.mutateAsync({ id, values });
+      toast.success('Certificado atualizado!');
+      return true;
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Erro ao atualizar certificado.'));
+      return false;
+    }
+  }
+
   async function deleteCertificate(id: string) {
     try {
       await deleteMutation.mutateAsync(id);
@@ -75,6 +113,7 @@ export function useCertificates() {
     isLoading: isPending,
     isError,
     createCertificate,
+    updateCertificate,
     deleteCertificate,
   };
 }

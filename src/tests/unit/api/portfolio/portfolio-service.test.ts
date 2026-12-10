@@ -49,6 +49,7 @@ let getPublicPortfolio: (username: string) => Promise<{
     people: number;
     projects: number;
   }>;
+  certificates?: Array<{ id: string; date: string }>;
 }>;
 
 beforeAll(async () => {
@@ -281,6 +282,83 @@ describe('getPublicPortfolio', () => {
       const response = await getPublicPortfolio('user-1');
 
       expect(response.feedback).toEqual([]);
+    });
+  });
+
+  describe('certificados', () => {
+    const userWithCertificates = (dates: string[]) => ({
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: true,
+      showProjects: false,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [],
+      // Na ordem em que o banco devolveria: a de cadastro, mais recente antes.
+      certificates: dates.map((date, index) => ({
+        id: `cert-${index + 1}`,
+        title: `Certificado ${index + 1}`,
+        issuer: 'Emissor',
+        date,
+        url: null,
+        description: null,
+      })),
+      feedbacksReceived: [],
+    });
+
+    it('ordena pela data de conclusão, do mais recente para o mais antigo', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithCertificates(['03/2023', '11/2024', '01/2024', '12/2023'])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.certificates?.map(({ date }) => date)).toEqual([
+        '11/2024',
+        '01/2024',
+        '12/2023',
+        '03/2023',
+      ]);
+    });
+
+    it('no mesmo mês, mantém o mais recente cadastrado primeiro', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithCertificates(['05/2024', '05/2024'])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+      expect(select.certificates.orderBy).toEqual({ createdAt: 'desc' });
+      expect(response.certificates?.map(({ id }) => id)).toEqual([
+        'cert-1',
+        'cert-2',
+      ]);
+    });
+
+    it('deixa no fim a data em formato inesperado ou com mês inválido', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithCertificates(['2024', '13/2024', '00/2024', '02/2022'])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.certificates?.map(({ date }) => date)).toEqual([
+        '02/2022',
+        '2024',
+        '13/2024',
+        '00/2024',
+      ]);
     });
   });
 });

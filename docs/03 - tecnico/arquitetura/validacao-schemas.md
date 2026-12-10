@@ -12,7 +12,7 @@
 - **Domínio técnico:** Arquitetura
 - **Documentos relacionados:** `arquitetura-geral.md`, `dados-no-cliente.md`, `docs/05 - contribuicao/IA-REGRAS.md`
 - **Data de criação:** 04/11/2026
-- **Última atualização:** 04/11/2026
+- **Última atualização:** 10/12/2026
 
 ---
 
@@ -74,3 +74,4 @@ formulários são movidos por domínio, em issues próprias, sem mudar comportam
 | Data | Alteração |
 |---|---|
 | 04/11/2026 | Versão inicial, a partir da pasta criada no PR #909 |
+| 10/12/2026 | Certificados: schemas das rotas `/api/user-certificate` movidos para `certificate.schema.ts` (#934). As regras da API continuam diferentes das do formulário, em schemas separados |

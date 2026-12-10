@@ -31,6 +31,10 @@ export function PortfolioCertificatesSection({
                   className="flex-shrink-0 text-xs text-primary hover:underline"
                 >
                   Ver
+                  <span className="sr-only">
+                    {' '}
+                    certificado {cert.title} (abre em nova aba)
+                  </span>
                 </a>
               )}
             </div>

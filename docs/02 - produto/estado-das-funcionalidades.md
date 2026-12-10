@@ -42,11 +42,11 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Skills | 🟢 | — | [gestao-skills.md](skills/gestao-skills.md) |
 | Tech stacks | 🟢 | — | [gestao-stacks.md](tech-stacks/gestao-stacks.md) |
 | Painel administrativo | 🟢 | Moderação de feedback (escopo novo) | [painel-administrativo.md](adminstrativo/painel-administrativo.md) |
-| Perfil de usuário | 🟡 | Tela de certificados | [perfis-usuario.md](usuario/perfis-usuario.md) |
+| Perfil de usuário | 🟢 | — | [perfis-usuario.md](usuario/perfis-usuario.md) |
 | Portfólio público | 🟡 | Geração e edição de `username` | [portfolio.md](portfolio/portfolio.md) |
 | Encerramento de projeto | 🟡 | Validações, observação automática, tela de edição controlada e testes (#553) | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Projetos em equipe (resto) | 🟡 | Notificação da equipe | [gestao-projetos.md](projetos/gestao-projetos.md) |
-| Certificados | 🟡 | Tela de cadastro | [portfolio.md](portfolio/portfolio.md) |
+| Certificados | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
 | Jornada de entrada | 🟡 | Onboarding pós-cadastro | [how-to-join.md](jornada-de-entrada/jornada-de-entrada-how-to-join.md) |
 | **Feedback e reputação** | 🔴 | Rotas v2 + tela de avaliação | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
@@ -276,3 +276,5 @@ documento de produto novo; ao descobrir divergência.
 | 09/12/2026 | Portfólio público: corroborações e textos de feedback publicados por quem recebeu (#915, #920, #994) |
 | 10/12/2026 | Dashboard do membro: o que as equipes mais reconhecem no cartão "Feedbacks" (#983) |
 | 10/12/2026 | Portfólio público: sem mínimo de 3 pessoas por comportamento; sem comportamento liberado, a seção de feedback some inteira (#983) |
+| 10/12/2026 | Certificados: a tela de cadastro já existia (#848, PR #857); no portfólio público, ordem por data de conclusão e link com o nome do certificado (#1001); falta a edição pela tela (#899) |
+| 10/12/2026 | Certificados: edição pela tela, na mesma modal do cadastro (#899) |
