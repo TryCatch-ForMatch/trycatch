@@ -3,17 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { checkAuth } from '@/lib/check-auth';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { MESSAGES, buildResponse } from '@/constants/messages';
-import { z } from 'zod';
-
-// `null` em url e description apaga o campo: é o que a edição envia quando a
-// pessoa esvazia o link ou a descrição.
-const updateSchema = z.object({
-  title: z.string().min(1).optional(),
-  url: z.url().nullable().optional(),
-  issuer: z.string().min(1).optional(),
-  date: z.string().optional(),
-  description: z.string().nullable().optional(),
-});
+import { updateCertificateApiSchema } from '@/lib/validations/certificate.schema';
 
 export async function GET(
   request: NextRequest,
@@ -60,7 +50,7 @@ export async function PUT(
   if (!authorized || !session) return response;
 
   const body = await request.json();
-  const parsed = updateSchema.safeParse(body);
+  const parsed = updateCertificateApiSchema.safeParse(body);
 
   if (!parsed.success) {
     return buildResponse({

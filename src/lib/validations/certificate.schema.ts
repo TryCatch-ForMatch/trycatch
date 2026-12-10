@@ -33,3 +33,36 @@ export const certificateSchema = z.object({
 });
 
 export type CertificateFormData = z.infer<typeof certificateSchema>;
+
+// Schemas da API (`/api/user-certificate`). As regras são diferentes das do
+// formulário acima e ficam separadas de propósito (#934, só mover): a API
+// recebe a data como texto livre, não limpa espaços e não limita a descrição.
+
+/** `POST /api/user-certificate`. */
+export const createCertificateApiSchema = z.object({
+  title: z.string().min(1, 'Título obrigatório'),
+  url: z.url('URL inválida').optional(),
+  issuer: z.string().min(1, 'Emissor obrigatório'),
+  date: z.string().min(1, 'Data obrigatória'), // mês/ano
+  description: z.string().optional(),
+});
+
+export type CreateCertificateApiData = z.infer<
+  typeof createCertificateApiSchema
+>;
+
+/**
+ * `PUT /api/user-certificate/[id]`. `null` em url e description apaga o
+ * campo: é o que a edição envia quando a pessoa esvazia o link ou a descrição.
+ */
+export const updateCertificateApiSchema = z.object({
+  title: z.string().min(1).optional(),
+  url: z.url().nullable().optional(),
+  issuer: z.string().min(1).optional(),
+  date: z.string().optional(),
+  description: z.string().nullable().optional(),
+});
+
+export type UpdateCertificateApiData = z.infer<
+  typeof updateCertificateApiSchema
+>;
