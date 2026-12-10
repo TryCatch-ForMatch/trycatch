@@ -47,12 +47,13 @@ function CorroborationItem({
  * seção 7 de `portfolio.md`):
  *
  * - **Comportamentos** confirmados por colegas, com pessoas e projetos
- *   (duplo denominador). O corte de 3 pessoas e a ordem vêm do servidor;
+ *   (duplo denominador). A ordem vem do servidor;
  * - **Textos** que a própria pessoa escolheu publicar, com o projeto.
  *
  * Nunca mostra quem avaliou. Sem nota, estrela, barra, teto ou "x de y" (seção
- * 5.4). Sem nada a mostrar, a seção não aparece: ausência de evidência não é
- * sinal negativo (seção 7.5 de `portfolio.md`).
+ * 5.4). Sem nenhum comportamento confirmado, a seção inteira não aparece, nem
+ * os textos, e sem aviso: ausência de evidência não é sinal negativo (seção
+ * 7.5 de `portfolio.md`). Quem explica o porquê à dona é o cartão Feedbacks.
  */
 export function PortfolioFeedbackSection({
   data,
@@ -60,7 +61,7 @@ export function PortfolioFeedbackSection({
   const corroborations = data.corroborations ?? [];
   const texts = (data.feedback ?? []).filter((fb) => fb.comment);
 
-  if (corroborations.length === 0 && texts.length === 0) return null;
+  if (corroborations.length === 0) return null;
 
   return (
     <Section
@@ -71,21 +72,19 @@ export function PortfolioFeedbackSection({
         Avaliações de colegas de projeto. Quem avaliou não é identificado.
       </p>
 
-      {corroborations.length > 0 && (
-        <div className="space-y-3">
-          <h3 className="text-sm font-medium text-foreground">
-            O que as equipes reconhecem
-          </h3>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {corroborations.map((corroboration) => (
-              <CorroborationItem
-                key={corroboration.attribute}
-                corroboration={corroboration}
-              />
-            ))}
-          </ul>
-        </div>
-      )}
+      <div className="space-y-3">
+        <h3 className="text-sm font-medium text-foreground">
+          O que as equipes reconhecem
+        </h3>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {corroborations.map((corroboration) => (
+            <CorroborationItem
+              key={corroboration.attribute}
+              corroboration={corroboration}
+            />
+          ))}
+        </ul>
+      </div>
 
       {texts.length > 0 && (
         <div className="space-y-3">

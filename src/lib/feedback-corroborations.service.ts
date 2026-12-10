@@ -5,16 +5,10 @@ import { FEEDBACK_ATTRIBUTES } from '@/lib/validations/feedback.schema';
 import type { PortfolioCorroboration } from '@/types/portfolio.types';
 
 /**
- * Um comportamento só aparece no portfólio com atestados de pelo menos 3
- * pessoas distintas: uma avaliação isolada não vira rótulo permanente (seção
- * 5.3 do documento de feedback). O corte é sempre feito aqui, no backend.
- */
-export const MIN_CORROBORATION_PEOPLE = 3;
-
-/**
  * Corroborações públicas da pessoa (seções 5.3 e 12.2 do documento de
  * feedback): por comportamento, quantas pessoas distintas e em quantos projetos
- * distintos o atestaram.
+ * distintos o atestaram. Não há mínimo de pessoas: um comportamento aparece
+ * a partir do primeiro atestado (decisão de 10/12/2026).
  *
  * - Só entram projetos em que as avaliações recebidas foram liberadas para a
  *   pessoa, pela mesma regra da aba Recebidos (seção 8);
@@ -69,7 +63,6 @@ export async function getCorroborations(
       people: people.size,
       projects: projects.size,
     }))
-    .filter(({ people }) => people >= MIN_CORROBORATION_PEOPLE)
     .sort(
       (a, b) =>
         b.people - a.people ||

@@ -101,8 +101,8 @@ Estrutura proposta (pendente de spike técnico):
 #### Agregação pública
  
 A consulta pública devolve, por eixo: contagem de **avaliadores distintos** e
-contagem de **projetos distintos**, filtrando `hiddenByAdmin = false`, com corte
-de N mínimo (3) aplicado **no backend**.
+contagem de **projetos distintos**, filtrando `hiddenByAdmin = false`, sem N
+mínimo de atestados (removido em 10/12/2026).
  
 ---
  
@@ -168,8 +168,8 @@ Aplicadas no serviço `getPublicPortfolio()`:
 6. Apenas projetos `CONCLUIDO` são exibidos;
 7. Email nunca aparece no resumo público (`/portfolios`);
 8. Certificados e projetos não aparecem na listagem resumida;
-9. Corroborações exibidas apenas com `showFeedback = true` **e** com N mínimo
-   atingido;
+9. Corroborações exibidas apenas com `showFeedback = true`, a partir do
+   primeiro atestado;
 10. Feedback escrito exibido apenas com `publishedByReceiver = true`: só quem
     recebe decide. `publicationAllowed` ficou sem função desde 08/12/2026 (#988);
 11. As respostas 404 para usuário inexistente e portfólio privado são idênticas.

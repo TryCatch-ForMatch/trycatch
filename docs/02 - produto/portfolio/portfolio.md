@@ -131,7 +131,7 @@ Seções, exibidas conforme os toggles:
 ### 7.2 Regras de exibição
  
 1. Exibida apenas com `showFeedback = true`;
-2. Eixo só aparece com **≥ 3 atestados de pessoas distintas** (corte no backend);
+2. Eixo aparece a partir do primeiro atestado, sem N mínimo (removido em 10/12/2026);
 3. Sempre com **duplo denominador**: pessoas **e** projetos;
 4. Ordenação por volume de atestados;
 5. Identidade do avaliador **nunca** exibida;
@@ -162,22 +162,25 @@ colegas de projeto. Quem avaliou não é identificado.") e dois blocos:
   "Confirmado por 5 pessoas em 3 projetos."). A agregação é de
   `getCorroborations` (`src/lib/feedback-corroborations.service.ts`): só
   projetos liberados para a pessoa (mesma regra da aba Recebidos), sem
-  avaliações ocultadas, com o corte de 3 pessoas e a ordem (pessoas, depois
-  projetos) feitos no backend. O significado do comportamento vem junto porque
+  avaliações ocultadas, com a ordem (pessoas, depois projetos) feita no
+  backend e sem mínimo de pessoas. O significado do comportamento vem junto porque
   quem visita, inclusive recrutadores, não conhece os eixos;
 - **"O que as equipes escreveram":** os textos publicados, cada um com o nome
   do projeto, sem autoria. A ordem é a mesma da aba Recebidos: alfabética pelo
   texto, nunca pela data de envio, que ajudaria a adivinhar quem escreveu
   (seção 7 de `feedback-reputacao.md`).
 
-Cada bloco só aparece se tiver conteúdo; sem nenhum dos dois, a seção some
-(seção 7.5). Tudo só com `showFeedback = true`.
+Os comportamentos sustentam a seção: sem nenhum comportamento liberado, a seção
+inteira some, inclusive os textos publicados, e o servidor nem os envia
+(seção 7.5). Com comportamentos e sem texto, só o primeiro bloco aparece.
+Tudo só com `showFeedback = true`.
  
 ### 7.5 Estado vazio
  
-Quem ainda não tem corroborações suficientes **não exibe a seção** — não exibe
-seção vazia, nem "0 avaliações", nem mensagem de incompletude. Ausência de
-evidência não é sinal negativo.
+Quem ainda não tem nenhum comportamento liberado **não exibe a seção**, nem
+os textos publicados — não exibe seção vazia, nem "0 avaliações", nem mensagem
+de incompletude. Ausência de evidência não é sinal negativo. Quem explica o
+porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
  
 ### 7.6 Acessibilidade
  
@@ -296,6 +299,7 @@ Pontos relevantes:
 - **Texto de feedback só publicado por escolha do avaliado, sempre sem o nome do autor.**
 - **Textos publicados exibidos fora da ordem de envio (09/12/2026, #994).**
 - **Corroborações e textos na mesma seção, "Feedback recebido", com o significado de cada comportamento (09/12/2026, #915, #920).**
+- **Sem N mínimo de atestados; sem comportamento liberado, a seção some inteira, textos incluídos, e o porquê é explicado só no dashboard (10/12/2026, #983).**
 ---
  
 ## 15. Status e Próximos Passos

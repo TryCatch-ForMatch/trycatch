@@ -244,6 +244,10 @@ interno.
 > **Atualização (08/12/2026):** a publicação do texto passou a ser decisão só do
 > avaliado; quem escreve é avisado no formulário (#988, seção 6.3 de
 > `feedback-reputacao.md`).
+>
+> **Atualização (10/12/2026):** o N mínimo de 3 foi removido; um comportamento
+> aparece no portfólio a partir do primeiro atestado (#983, seção 5.3 de
+> `feedback-reputacao.md`).
  
 **Alternativas.** Manter média (contradiz princípios); nota por competência
 (continua sendo nota, com mais superfície de comparação); só texto livre (não

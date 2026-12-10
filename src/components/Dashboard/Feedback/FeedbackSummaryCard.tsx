@@ -18,11 +18,18 @@ function plural(count: number, singular: string, pluralForm: string) {
 function portfolioLabel({
   showFeedback,
   portfolioPublic,
-}: Pick<FeedbackSummary, 'showFeedback' | 'portfolioPublic'>) {
+  topCorroborations,
+}: Pick<
+  FeedbackSummary,
+  'showFeedback' | 'portfolioPublic' | 'topCorroborations'
+>) {
   if (!portfolioPublic) return 'Seu portfólio está privado.';
-  return showFeedback
+  if (!showFeedback) return 'Seu feedback não aparece no seu portfólio.';
+  // Sem comportamento liberado, o portfólio esconde a seção inteira, sem
+  // avisar o visitante; só a dona fica sabendo o porquê, aqui.
+  return topCorroborations.length > 0
     ? 'Seu feedback aparece no seu portfólio público.'
-    : 'Seu feedback não aparece no seu portfólio.';
+    : 'Seu feedback vai aparecer no seu portfólio público quando houver avaliações liberadas para você.';
 }
 
 /**
@@ -32,8 +39,9 @@ function portfolioLabel({
  * (seção 5.4 do documento de feedback). Sem resumo, não mostra nada.
  *
  * "O que as suas equipes mais reconhecem" (#983) mostra até 3 comportamentos
- * com as regras do portfólio (seção 5.3): o corte de 3 pessoas e a ordem vêm
- * do servidor. Abaixo do mínimo, nada aparece, nem "faltam N".
+ * com as regras do portfólio (seção 5.3): a ordem vem do servidor. Sem
+ * comportamento liberado, a lista não aparece e a linha do portfólio explica
+ * que o feedback vai a público quando houver avaliações liberadas.
  */
 export function FeedbackSummaryCard({
   summary,

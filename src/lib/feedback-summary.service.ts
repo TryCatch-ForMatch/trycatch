@@ -29,8 +29,8 @@ export type FeedbackSummary = {
   showFeedback: boolean;
   portfolioPublic: boolean;
   /**
-   * Os comportamentos mais reconhecidos, no máximo 3, com o corte de 3 pessoas
-   * e a ordem do portfólio (`getCorroborations`). Vem mesmo com
+   * Os comportamentos mais reconhecidos, no máximo 3, na
+   * ordem do portfólio (`getCorroborations`). Vem mesmo com
    * `showFeedback` desligado: o dashboard é da própria pessoa.
    */
   topCorroborations: PortfolioCorroboration[];

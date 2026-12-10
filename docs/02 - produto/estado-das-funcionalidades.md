@@ -73,7 +73,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam liberação (#917) e apuração das denúncias (#952) |
 | 5 | Tela `/dashboard/feedbacks` | 🟡 Abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922) |
-| 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994) |
+| 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994); sem mínimo de pessoas; sem comportamento liberado, a seção some inteira (#983) |
 | 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974), com os comportamentos mais reconhecidos (#983), prontos; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
@@ -95,7 +95,7 @@ O que já existe:
 ✅ GET      /api/feedback e /[id]      só ADMIN: devolvem a autoria
 ✅ GET      /api/dashboard/feedbacks   agregação para o painel
 ✅ /dashboard/feedbacks               abas Pendentes (#918) e Recebidos (#919), com publicação e denúncia
-✅ PortfolioFeedbackSection            comportamentos (≥ 3 pessoas, pessoas · projetos) e textos publicados, sem autoria (#915, #920, #994)
+✅ PortfolioFeedbackSection            comportamentos (pessoas · projetos, sem mínimo) e textos publicados, sem autoria; sem comportamento, nada (#915, #920, #994, #983)
 ✅ Modelo v2 no schema.prisma          corroborações por eixo (PR #723)
 ✅ Project.status = CONCLUIDO          alcançável pelo encerramento manual (PR #708)
 ```
@@ -275,3 +275,4 @@ documento de produto novo; ao descobrir divergência.
 | 09/12/2026 | Dashboard do membro: cartão "Seu feedback" (#974) |
 | 09/12/2026 | Portfólio público: corroborações e textos de feedback publicados por quem recebeu (#915, #920, #994) |
 | 10/12/2026 | Dashboard do membro: o que as equipes mais reconhecem no cartão "Feedbacks" (#983) |
+| 10/12/2026 | Portfólio público: sem mínimo de 3 pessoas por comportamento; sem comportamento liberado, a seção de feedback some inteira (#983) |

@@ -212,13 +212,17 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
     a mesma pessoa pode ser avaliada em mais de um projeto);
   - o estado do portfólio ("aparece no seu portfólio público", "não aparece no
     seu portfólio" ou "Seu portfólio está privado"), com link para
-    `/dashboard/portfolio`;
+    `/dashboard/portfolio`. Com o portfólio público e o feedback ligado, mas
+    sem comportamento liberado, diz "Seu feedback vai aparecer no seu
+    portfólio público quando houver avaliações liberadas para você.": o
+    portfólio esconde a seção inteira sem avisar o visitante, então é aqui que
+    a pessoa entende o porquê;
   - "O que as suas equipes mais reconhecem" (#983): até 3 comportamentos, com
     "pessoas · projetos", das mesmas corroborações do portfólio público
-    (`getCorroborations`: corte de 3 pessoas, só projetos liberados, sem
-    avaliações ocultadas). Aparece mesmo com `showFeedback` desligado, porque
-    o dashboard é da própria pessoa. Sem comportamento acima do mínimo, o
-    trecho não aparece, sem "faltam N";
+    (`getCorroborations`: só projetos liberados, sem avaliações ocultadas, sem
+    mínimo de pessoas). Aparece mesmo com `showFeedback` desligado, porque
+    o dashboard é da própria pessoa. Sem comportamento liberado, o trecho
+    não aparece (a linha do portfólio explica o porquê);
   - o botão "Ver meus feedbacks", que leva a `/dashboard/feedbacks?aba=recebidos`.
 
   Não aparece para quem nunca participou de projeto concluído. Se a busca
