@@ -98,8 +98,17 @@ export async function POST(req: NextRequest) {
             // avatar de outra pessoa, e cada conta tem um único arquivo.
             public_id: ownerId,
             overwrite: true,
+            // Recorte centrado no rosto, com zoom abaixo de 1 para deixar
+            // aparecer mais da foto em volta: com o zoom padrão, o recorte
+            // fechava demais no rosto.
             transformation: [
-              { width: 300, height: 300, crop: 'thumb', gravity: 'face' },
+              {
+                width: 300,
+                height: 300,
+                crop: 'thumb',
+                gravity: 'face',
+                zoom: 0.6,
+              },
             ],
           },
           (
