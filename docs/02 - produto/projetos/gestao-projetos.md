@@ -100,6 +100,9 @@ Representa qual usuário assumiu qual parte da stack.
 -   Todas as stacks devem estar assumidas para permitir encerramento.
 -   Após concluído, o projeto não pode retornar para EM_ANDAMENTO (salvo
     regra futura específica).
+-   O ADMIN pode designar uma stack livre a qualquer pessoa com a conta
+    ativa, em projeto não concluído, pelo detalhe do projeto (#1010). Valem
+    as mesmas regras de quem assume: stack livre e projeto não concluído.
 -   Após concluído, a equipe fica congelada: ninguém assume, troca ou deixa
     stack, nem o ADMIN. A equipe do projeto concluído é quem avalia e é
     avaliada no ciclo de feedback (`feedback-reputacao.md`, seções 8 e 10.1).
@@ -244,3 +247,5 @@ do projeto.
 07/12/2026: seção 6.2 — equipe congelada após a conclusão (#977).
 
 10/12/2026: seção 6.2 — o ADMIN também conclui, com as mesmas regras do owner (#945).
+
+10/12/2026: seção 6.2 — o ADMIN designa stack livre a outra pessoa, em projeto não concluído (#1010).
