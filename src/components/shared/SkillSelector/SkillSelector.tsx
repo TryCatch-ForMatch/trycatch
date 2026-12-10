@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import { Search } from 'lucide-react';
+import { Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,12 @@ type SkillSelectorProps = {
   readonly onAddSkill: (skillId: string) => void;
   readonly onRemoveSkill: (skillId: string) => void;
   readonly allowCreate?: boolean;
+  /**
+   * `list` (padrão): lista vertical com rolagem e as escolhidas embaixo.
+   * `pills`: escolhidas no topo e as disponíveis como pílulas "+ nome",
+   * mais compacto (página Meu portfólio, #1006).
+   */
+  readonly layout?: 'list' | 'pills';
 };
 
 export function SkillSelector({
@@ -34,6 +40,7 @@ export function SkillSelector({
   errorMessage,
   onAddSkill,
   onRemoveSkill,
+  layout = 'list',
 }: SkillSelectorProps) {
   const { allSkills, registerSkills } = useSkills();
 
@@ -107,8 +114,26 @@ export function SkillSelector({
     }
   };
 
-  return (
-    <div className="space-y-2">
+  const selectedTags = selectedSkills.length > 0 && (
+    <ul aria-label="Skills selecionadas" className="flex flex-wrap gap-2">
+      {selectedSkills.map((skillId) => {
+        const skill = allSkills.find((item) => item.id === skillId);
+
+        return (
+          <li key={skillId}>
+            <SkillTag
+              id={skillId}
+              name={skill?.name ?? skillId}
+              onRemove={onRemoveSkill}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  const searchField = (
+    <>
       <Label htmlFor={inputId}>{label}</Label>
 
       <InputGroup>
@@ -124,6 +149,67 @@ export function SkillSelector({
           aria-controls={filteredSkills.length > 0 ? listId : undefined}
         />
       </InputGroup>
+    </>
+  );
+
+  const createButton = canCreate && (
+    <Button
+      type="button"
+      variant="outline"
+      onClick={handleCreateSkill}
+      disabled={isCreating}
+      className="w-full justify-start font-normal text-primary"
+    >
+      + Criar <strong>{search.trim()}</strong>
+    </Button>
+  );
+
+  const error = errorMessage && (
+    <p className="text-sm text-destructive">{errorMessage}</p>
+  );
+
+  if (layout === 'pills') {
+    return (
+      <div className="space-y-4">
+        {selectedTags}
+
+        <div className="space-y-2">
+          {searchField}
+
+          {filteredSkills.length > 0 && (
+            <ul
+              id={listId}
+              aria-label={`${label}: skills disponíveis`}
+              className="flex max-h-48 flex-wrap gap-2 overflow-y-auto rounded-md bg-muted/40 p-3"
+            >
+              {filteredSkills.map((skill) => (
+                <li key={skill.id}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleSelectSkill(skill.id!)}
+                    aria-label={`Adicionar ${skill.name}`}
+                    className="h-7 rounded-full bg-background px-3 text-xs font-normal hover:border-primary hover:text-primary"
+                  >
+                    <Plus aria-hidden className="size-3" />
+                    {skill.name}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {createButton}
+          {error}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      {searchField}
 
       {filteredSkills.length > 0 && (
         <ul
@@ -146,36 +232,10 @@ export function SkillSelector({
         </ul>
       )}
 
-      {canCreate && (
-        <Button
-          type="button"
-          variant="outline"
-          onClick={handleCreateSkill}
-          disabled={isCreating}
-          className="w-full justify-start font-normal text-primary"
-        >
-          + Criar <strong>{search.trim()}</strong>
-        </Button>
-      )}
+      {createButton}
+      {error}
 
-      {errorMessage && (
-        <p className="text-sm text-destructive">{errorMessage}</p>
-      )}
-
-      <div className="mt-3 flex flex-wrap gap-2">
-        {selectedSkills.map((skillId) => {
-          const skill = allSkills.find((item) => item.id === skillId);
-
-          return (
-            <SkillTag
-              key={skillId}
-              id={skillId}
-              name={skill?.name ?? skillId}
-              onRemove={onRemoveSkill}
-            />
-          );
-        })}
-      </div>
+      <div className="mt-3">{selectedTags}</div>
     </div>
   );
 }

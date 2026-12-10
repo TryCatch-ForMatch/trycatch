@@ -1,0 +1,136 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useForm } from 'react-hook-form';
+import DashboardPortfolioClient from '@/app/(private)/dashboard/portfolio/DashboardPortfolioClient';
+import type { PortfolioFormData } from '@/lib/validations/portfolio.schema';
+
+const onSubmit = jest.fn();
+
+jest.mock('@/hooks/api/usePortfolioSettings', () => ({
+  usePortfolioSettings: () => ({
+    // O formulário real, para o layout ler e gravar os valores de verdade.
+    form: useForm<PortfolioFormData>({
+      defaultValues: {
+        bio: 'Olá',
+        github: '',
+        linkedin: '',
+        skills: ['s1'],
+        portfolioPublic: true,
+        showEmail: false,
+        showGithub: true,
+        showLinkedin: true,
+        showProjects: true,
+        showCertificates: true,
+        showFeedback: false,
+      },
+    }),
+    username: 'ada',
+    isLoading: false,
+    isError: false,
+    error: null,
+    refetch: jest.fn(),
+    isSaving: false,
+    onSubmit,
+  }),
+}));
+
+jest.mock('@/hooks/api/useSkills', () => ({
+  useSkills: () => ({
+    allSkills: [
+      { id: 's1', name: 'React', normalizedName: 'react' },
+      { id: 's2', name: 'Node.js', normalizedName: 'nodejs' },
+    ],
+    registerSkills: jest.fn(),
+  }),
+}));
+
+// O cartão de certificados tem testes próprios.
+jest.mock('@/app/(private)/dashboard/portfolio/CertificatesCard', () => ({
+  CertificatesCard: () => <section aria-label="Certificados (mock)" />,
+}));
+
+describe('DashboardPortfolioClient (layout #1006)', () => {
+  it('mostra o cabeçalho com o link do portfólio e o botão de salvar', () => {
+    render(<DashboardPortfolioClient />);
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Meu portfólio' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: 'Ver portfólio (abre em nova aba)' })
+    ).toHaveAttribute('href', '/portfolio/ada');
+    expect(
+      screen.getByRole('button', { name: 'Salvar alterações' })
+    ).toBeDisabled();
+  });
+
+  it('dá a cada cartão um título h2', () => {
+    render(<DashboardPortfolioClient />);
+
+    const titles = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent);
+    expect(titles).toEqual([
+      'Dados pessoais',
+      'Skills',
+      'Visibilidade do portfólio',
+      'O que exibir no portfólio',
+    ]);
+  });
+
+  it('mostra o endereço público e o contador da bio', () => {
+    render(<DashboardPortfolioClient />);
+
+    expect(screen.getByText('/portfolio/ada')).toBeInTheDocument();
+    expect(screen.getByText('3/500 caracteres')).toBeInTheDocument();
+  });
+
+  it('deixa o cartão de certificados fora do formulário do portfólio', () => {
+    render(<DashboardPortfolioClient />);
+
+    const form = screen.getByRole('form', { name: 'Dados do portfólio' });
+    expect(
+      within(form).queryByLabelText('Certificados (mock)')
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Certificados (mock)')).toBeInTheDocument();
+  });
+
+  it('adiciona skill pela pílula e habilita o salvar', async () => {
+    const user = userEvent.setup();
+    render(<DashboardPortfolioClient />);
+
+    expect(
+      within(
+        screen.getByRole('list', { name: 'Skills selecionadas' })
+      ).getByText('React')
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Adicionar Node.js' }));
+
+    expect(
+      within(
+        screen.getByRole('list', { name: 'Skills selecionadas' })
+      ).getByText('Node.js')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Salvar alterações' })
+    ).toBeEnabled();
+  });
+
+  it('liga a exibição do feedback pelo switch', async () => {
+    const user = userEvent.setup();
+    render(<DashboardPortfolioClient />);
+
+    const toggle = screen.getByRole('switch', { name: 'Feedback recebido' });
+    expect(toggle).not.toBeChecked();
+
+    await user.click(toggle);
+
+    expect(toggle).toBeChecked();
+    expect(
+      screen.getByText(
+        'Exibir o que as equipes reconhecem e escreveram sobre você'
+      )
+    ).toBeInTheDocument();
+  });
+});
