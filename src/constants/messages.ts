@@ -140,6 +140,10 @@ export const MESSAGES = {
     INTERNAL_ERROR: 'Erro interno ao processar stack taken.',
     PROJECT_COMPLETED:
       'Este projeto foi concluído: a equipe não pode mais ser alterada.',
+    ASSIGN_ADMIN_ONLY: 'Só o ADMIN pode designar uma stack a outra pessoa.',
+    ASSIGNEE_UNAVAILABLE:
+      'A pessoa escolhida não existe ou está com a conta desativada.',
+    ASSIGNED: 'Stack designada com sucesso.',
   },
   TECH_STACK: {
     NOT_FOUND: 'Stack não encontrada.',

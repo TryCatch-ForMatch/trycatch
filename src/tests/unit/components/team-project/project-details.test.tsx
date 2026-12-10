@@ -20,9 +20,32 @@ jest.mock('next/navigation', () => ({
 jest.mock('sonner', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
+// O controle de designação tem teste próprio; aqui basta disparar o onAssign.
+jest.mock('@/components/Dashboard/TeamProject/AssignStackControl', () => ({
+  AssignStackControl: ({
+    stackName,
+    onAssign,
+  }: {
+    stackName: string;
+    onAssign: (userId: string) => void;
+  }) => (
+    <button type="button" onClick={() => onAssign('user-9')}>
+      Designar {stackName}
+    </button>
+  ),
+}));
+
+const freeStack = {
+  id: 'ps1',
+  stackId: 'st1',
+  name: 'Frontend',
+  percentage: 50,
+  takenBy: null,
+};
 
 const project = (
-  status: ProjectDetailsType['status'] = 'EM_ANDAMENTO'
+  status: ProjectDetailsType['status'] = 'EM_ANDAMENTO',
+  stacks: ProjectDetailsType['stacks'] = []
 ): ProjectDetailsType => ({
   id: 'p1',
   name: 'Projeto X',
@@ -33,7 +56,7 @@ const project = (
   github: null,
   owner: { id: 'owner-1', name: 'Dona', avatar: null },
   skills: [],
-  stacks: [],
+  stacks,
 });
 
 function renderAs(
@@ -93,6 +116,55 @@ describe('ProjectDetails — concluir projeto (#945)', () => {
     expect(apiTryCatch.patch).toHaveBeenCalledWith('/team-project/user', {
       id: 'p1',
       status: 'CONCLUIDO',
+    });
+  });
+});
+
+describe('ProjectDetails — designar stack (#1010)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  const assignButton = () =>
+    screen.queryByRole('button', { name: 'Designar Frontend' });
+
+  it('o ADMIN vê a designação na stack livre', () => {
+    renderAs(
+      { id: 'admin-1', role: 'ADMIN' },
+      project('BUSCANDO', [freeStack])
+    );
+
+    expect(assignButton()).toBeInTheDocument();
+  });
+
+  it('quem não é ADMIN não vê a designação', () => {
+    renderAs({ id: 'owner-1', role: 'USER' }, project('BUSCANDO', [freeStack]));
+
+    expect(assignButton()).not.toBeInTheDocument();
+  });
+
+  it('em projeto concluído, nem o ADMIN vê a designação', () => {
+    renderAs(
+      { id: 'admin-1', role: 'ADMIN' },
+      project('CONCLUIDO', [freeStack])
+    );
+
+    expect(assignButton()).not.toBeInTheDocument();
+  });
+
+  it('designa enviando a pessoa escolhida para a rota da stack', async () => {
+    const user = userEvent.setup();
+    (apiTryCatch.post as jest.Mock).mockResolvedValue({ data: {} });
+    renderAs(
+      { id: 'admin-1', role: 'ADMIN' },
+      project('BUSCANDO', [freeStack])
+    );
+
+    await user.click(assignButton()!);
+
+    expect(apiTryCatch.post).toHaveBeenCalledWith('/stack-taken', {
+      projectId: 'p1',
+      projectStackId: 'ps1',
+      stackId: 'st1',
+      userId: 'user-9',
     });
   });
 });
