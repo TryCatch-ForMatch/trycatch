@@ -346,9 +346,9 @@ describe('getPublicPortfolio', () => {
       ]);
     });
 
-    it('deixa no fim a data em formato inesperado', async () => {
+    it('deixa no fim a data em formato inesperado ou com mês inválido', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
-        userWithCertificates(['2024', '02/2022'])
+        userWithCertificates(['2024', '13/2024', '00/2024', '02/2022'])
       );
 
       const response = await getPublicPortfolio('user-1');
@@ -356,6 +356,8 @@ describe('getPublicPortfolio', () => {
       expect(response.certificates?.map(({ date }) => date)).toEqual([
         '02/2022',
         '2024',
+        '13/2024',
+        '00/2024',
       ]);
     });
   });

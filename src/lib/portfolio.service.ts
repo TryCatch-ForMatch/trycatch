@@ -31,12 +31,15 @@ function normalizeTake(takeParam: number): number {
 /**
  * A data de conclusão do certificado é gravada como texto `MM/aaaa` (o
  * formulário grava assim). Vira um número de meses para ordenar do mais
- * recente para o mais antigo; um formato diferente vai para o fim.
+ * recente para o mais antigo. Um formato diferente, ou um mês fora de 1 a 12
+ * (as APIs aceitam qualquer texto), vai para o fim.
  */
 function certificateMonth(date: string): number {
   const match = /^(\d{1,2})\/(\d{4})$/.exec(date.trim());
   if (!match) return -1;
-  return Number(match[2]) * 12 + Number(match[1]);
+  const month = Number(match[1]);
+  if (month < 1 || month > 12) return -1;
+  return Number(match[2]) * 12 + month;
 }
 
 /** Monta o bloco `where` base — sempre aplicado nos dois endpoints */
