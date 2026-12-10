@@ -42,7 +42,8 @@ export default function FAQ() {
   return (
     <section
       id="FAQ"
-      className="mt-[150px] scroll-mt-16 sm:mt-[284px] md:mt-[113px] lg:mt-[109px] xl:mt-36 xxl:mt-[199px]">
+      className="mt-[150px] scroll-mt-16 sm:mt-[284px] md:mt-[113px] lg:mt-[109px] xl:mt-36 xxl:mt-[199px]"
+    >
       <div className="grid grid-cols-4 lg:grid-cols-12">
         <h2 className="col-span-4 text-[24px] leading-[120%] font-medium text-gray-400 sm:text-[26px] md:text-[44px] lg:col-start-2 lg:col-end-8 xxl:text-[64px]">
           O que você precisa <br /> saber
@@ -53,7 +54,8 @@ export default function FAQ() {
         <div
           id="faq-resposta-mobile"
           aria-live="polite"
-          className="relative mt-10 flex h-auto flex-col justify-between rounded-2xl bg-gray-400 px-6 py-8 md:mt-16">
+          className="relative mt-10 flex h-auto flex-col justify-between rounded-2xl bg-gray-400 px-6 py-8 md:mt-16"
+        >
           <div className="flex">
             <p className="text-[14px] leading-[140%] font-medium text-primary-light md:text-[16px]">
               {perguntas[ativo].pergunta}
@@ -93,7 +95,8 @@ export default function FAQ() {
                   onClick={() => setAtivo(i)}
                   aria-expanded={false}
                   aria-controls="faq-resposta-mobile"
-                  className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-primary-light px-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default">
+                  className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-primary-light px-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default"
+                >
                   <span className="text-[14px] leading-[140%] font-medium text-gray-500 md:text-[16px]">
                     {item.pergunta}
                   </span>
@@ -119,7 +122,8 @@ export default function FAQ() {
                     ativo === index
                       ? 'bg-gray-400 text-white'
                       : 'bg-primary-light'
-                  }`}>
+                  }`}
+                >
                   <span className="flex h-auto w-[359px] items-center text-[16px] leading-[140%] font-medium xl:w-[417px] xxl:w-[471px] xxl:text-[18px]">
                     {item.pergunta}
                   </span>
@@ -138,7 +142,8 @@ export default function FAQ() {
             <div
               id="faq-resposta-desktop"
               aria-live="polite"
-              className="relative flex min-h-[360px] flex-col justify-between rounded-[28px] bg-gray-400 px-10 py-10 xl:min-h-[420px] xxl:min-h-[520px]">
+              className="relative flex min-h-[360px] flex-col justify-between rounded-[28px] bg-gray-400 px-10 py-10 xl:min-h-[420px] xxl:min-h-[520px]"
+            >
               <Image
                 src="/icon_faq_1.svg"
                 alt=""
