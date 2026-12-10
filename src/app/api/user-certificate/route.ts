@@ -3,15 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { checkAuth } from '@/lib/check-auth';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { MESSAGES, buildResponse } from '@/constants/messages';
-import { z } from 'zod';
-
-const createCertificateSchema = z.object({
-  title: z.string().min(1, 'Título obrigatório'),
-  url: z.url('URL inválida').optional(),
-  issuer: z.string().min(1, 'Emissor obrigatório'),
-  date: z.string().min(1, 'Data obrigatória'), // mês/ano
-  description: z.string().optional(),
-});
+import { createCertificateApiSchema } from '@/lib/validations/certificate.schema';
 
 export async function GET() {
   const { authorized, response, session } = await checkAuth({
@@ -34,7 +26,7 @@ export async function POST(request: NextRequest) {
   if (!authorized || !session) return response;
 
   const body = await request.json();
-  const parsed = createCertificateSchema.safeParse(body);
+  const parsed = createCertificateApiSchema.safeParse(body);
 
   if (!parsed.success) {
     return buildResponse({
