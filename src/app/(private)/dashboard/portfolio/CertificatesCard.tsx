@@ -95,6 +95,7 @@ export function CertificatesCard() {
   };
 
   const submitLabel = editing ? 'Salvar' : 'Adicionar';
+  const isEmpty = !isLoading && !isError && certificates.length === 0;
 
   const onSubmit = async (values: CertificateFormData) => {
     const saved = editing
@@ -113,7 +114,7 @@ export function CertificatesCard() {
   return (
     <SettingsCard>
       <SettingsCardHeader
-        icon={<Award className="h-4 w-4" />}
+        icon={<Award />}
         title="Certificados"
         description="Cursos e certificações exibidos no seu portfólio"
       />
@@ -128,11 +129,7 @@ export function CertificatesCard() {
           <p role="alert" className="text-sm text-destructive">
             Erro ao carregar certificados.
           </p>
-        ) : certificates.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Nenhum certificado cadastrado.
-          </p>
-        ) : (
+        ) : isEmpty ? null : (
           <ul className="space-y-3">
             {certificates.map((cert) => (
               <li
@@ -191,15 +188,19 @@ export function CertificatesCard() {
           </ul>
         )}
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={openNew}
-          className="w-full"
+        <div
+          className={`flex flex-wrap items-center gap-3 ${isEmpty ? 'justify-between' : 'justify-end'}`}
         >
-          <Plus aria-hidden />
-          Adicionar certificado
-        </Button>
+          {isEmpty && (
+            <p className="text-sm leading-normal text-muted-foreground">
+              Nenhum certificado cadastrado.
+            </p>
+          )}
+          <Button type="button" variant="outline" onClick={openNew}>
+            <Plus aria-hidden />
+            Adicionar certificado
+          </Button>
+        </div>
       </div>
 
       <Modal

@@ -114,6 +114,14 @@ Seções, exibidas conforme os toggles:
 2. Altera dados e toggles;
 3. Salva via `PATCH /api/portfolio/me`;
 4. Mudanças refletidas imediatamente na rota pública (sem cache).
+
+Layout da página (#1006): cabeçalho com "Ver portfólio" e "Salvar alterações";
+abaixo, uma grade de 12 colunas a partir de `lg`. À esquerda (7 colunas), o
+**conteúdo**: Dados pessoais (bio com contador, GitHub e LinkedIn), Skills
+(escolhidas no topo e as disponíveis como pílulas "+ nome") e Certificados.
+À direita (5 colunas), a **visibilidade**: Visibilidade do portfólio, com o
+endereço público, e O que exibir no portfólio, um switch por seção. No
+celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
 ---
  
 ## 7. Seção de Corroborações — especificação
@@ -317,6 +325,7 @@ Pontos relevantes:
 - ✅ Correção do PATCH
 - ✅ Suporte a GitHub e LinkedIn
 - ✅ Cadastro, edição e remoção de certificados pelo próprio membro, no cartão "Certificados" de `/dashboard/portfolio` (#848, #899)
+- ✅ Novo layout da página Meu portfólio: conteúdo à esquerda, visibilidade à direita (#1006)
 - ✅ Certificados do portfólio público em ordem de conclusão, do mais recente para o mais antigo, e com link que diz de qual certificado é (#1001)
 ### Pendente
  

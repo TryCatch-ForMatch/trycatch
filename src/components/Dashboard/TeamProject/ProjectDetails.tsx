@@ -13,6 +13,9 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProjectDetailsSkeleton } from '@/components/ui/SkeletonProjetcs/ProjectDetailsSkeleton';
+import { ROLES } from '@/lib/roles';
+import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import { AssignStackControl } from './AssignStackControl';
 
 export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
   const user = useCurrentUser();
@@ -55,6 +58,25 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
     }
   };
 
+  // O ADMIN designa a stack livre a outra pessoa (#1010).
+  const handleAssignStack = async (
+    stack: { id: string; stackId: string },
+    userId: string
+  ) => {
+    try {
+      const response = await apiTryCatch.post('/stack-taken', {
+        projectId: project.id,
+        projectStackId: stack.id,
+        stackId: stack.stackId,
+        userId,
+      });
+      toast.success(response?.data?.message || 'Stack designada com sucesso!');
+      void invalidateProjects();
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Erro ao designar stack'));
+    }
+  };
+
   const handleReleaseStack = async (stackTakenId: string) => {
     try {
       const response = await apiTryCatch.delete(`/stack-taken/${stackTakenId}`);
@@ -80,8 +102,14 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
     }
   };
 
+  // O owner ou o ADMIN concluem, com as mesmas regras na API (#945).
+  // Projeto concluído tem a equipe congelada, nem o ADMIN designa (seção 6.2).
+  const canAssign =
+    user?.role === ROLES.ADMIN && project.status !== 'CONCLUIDO';
+
   const canComplete =
-    user?.id === project.owner.id && project.status === 'EM_ANDAMENTO';
+    (user?.id === project.owner.id || user?.role === ROLES.ADMIN) &&
+    project.status === 'EM_ANDAMENTO';
 
   return (
     <div className="flex flex-col gap-6 p-6">
@@ -240,13 +268,23 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
                       )}
                     </div>
                   ) : (
-                    <Button
-                      size="sm"
-                      className="h-8 px-3 text-xs"
-                      onClick={() => handleTakeStack(stack)}
-                    >
-                      Entrar
-                    </Button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {canAssign && (
+                        <AssignStackControl
+                          stackName={stack.name}
+                          onAssign={(userId) =>
+                            handleAssignStack(stack, userId)
+                          }
+                        />
+                      )}
+                      <Button
+                        size="sm"
+                        className="h-8 px-3 text-xs"
+                        onClick={() => handleTakeStack(stack)}
+                      >
+                        Entrar
+                      </Button>
+                    </div>
                   )}
                 </CardContent>
               </Card>

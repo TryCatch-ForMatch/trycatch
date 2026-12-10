@@ -5,13 +5,15 @@ import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
-import { ROLE_GROUPS } from '@/lib/roles';
+import { ROLE_GROUPS, ROLES } from '@/lib/roles';
 import { logger } from '@/lib/logger';
 
 const createStackTakenSchema = z.object({
   projectId: z.string().min(25, 'ID inválido').max(36, 'ID inválido'),
   projectStackId: z.string().min(25, 'ID inválido').max(36, 'ID inválido'),
   stackId: z.string().min(25, 'ID inválido').max(36, 'ID inválido'),
+  // Só o ADMIN envia outra pessoa (#1010); sem `userId`, é quem está logado.
+  userId: z.string().min(25, 'ID inválido').max(36, 'ID inválido').optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -33,6 +35,17 @@ export async function POST(request: NextRequest) {
   }
 
   const { projectId, projectStackId, stackId } = parsed.data;
+  const targetUserId = parsed.data.userId ?? session.user.id;
+  const isAssignment = targetUserId !== session.user.id;
+
+  if (isAssignment && session.user.role !== ROLES.ADMIN) {
+    return buildResponse({
+      success: false,
+      message: MESSAGES.AUTH.UNAUTHORIZED,
+      status: 403,
+      errors: [MESSAGES.STACK_TAKEN.ASSIGN_ADMIN_ONLY],
+    });
+  }
 
   try {
     logger.info('Dados recebidos:', 'POST /api/stack-taken', {
@@ -40,7 +53,22 @@ export async function POST(request: NextRequest) {
       projectStackId,
       stackId,
       userId: session.user.id,
+      targetUserId,
     });
+
+    if (isAssignment) {
+      const assignee = await prisma.user.findUnique({
+        where: { id: targetUserId },
+        select: { isActive: true },
+      });
+      if (!assignee?.isActive) {
+        return buildResponse({
+          success: false,
+          message: MESSAGES.STACK_TAKEN.ASSIGNEE_UNAVAILABLE,
+          status: 400,
+        });
+      }
+    }
 
     const projectExists = await prisma.project.findUnique({
       where: { id: projectId },
@@ -101,7 +129,7 @@ export async function POST(request: NextRequest) {
 
     const newStackTaken = await prisma.stackTaken.create({
       data: {
-        userId: session.user.id,
+        userId: targetUserId,
         projectId,
         projectStackId,
         stackId,
@@ -112,7 +140,9 @@ export async function POST(request: NextRequest) {
 
     return buildResponse({
       success: true,
-      message: MESSAGES.STACK_TAKEN.CREATED,
+      message: isAssignment
+        ? MESSAGES.STACK_TAKEN.ASSIGNED
+        : MESSAGES.STACK_TAKEN.CREATED,
       data: newStackTaken,
       status: 201,
     });
