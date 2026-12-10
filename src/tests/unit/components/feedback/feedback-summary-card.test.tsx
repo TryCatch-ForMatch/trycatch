@@ -13,6 +13,7 @@ const summary = (
   closedProjects: 0,
   showFeedback: true,
   portfolioPublic: true,
+  topCorroborations: [],
   ...overrides,
 });
 
@@ -138,5 +139,43 @@ describe('FeedbackSummaryCard', () => {
     render(<FeedbackSummaryCard summary={summary({ hasWaiting: true })} />);
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('mostra o que as equipes mais reconhecem, com pessoas e projetos', () => {
+    render(
+      <FeedbackSummaryCard
+        summary={summary({
+          topCorroborations: [
+            { attribute: 'ENTREGA_O_COMBINADO', people: 5, projects: 3 },
+            { attribute: 'COMUNICA_IMPEDIMENTOS', people: 3, projects: 1 },
+          ],
+        })}
+      />
+    );
+
+    expect(
+      screen.getByRole('heading', {
+        level: 3,
+        name: 'O que as suas equipes mais reconhecem',
+      })
+    ).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Entrega o que assume');
+    expect(items[0]).toHaveTextContent('5 pessoas · 3 projetos');
+    expect(items[0]).toHaveTextContent(
+      ': confirmado por 5 pessoas em 3 projetos.'
+    );
+    expect(items[1]).toHaveTextContent('Avisa antes de travar');
+    expect(items[1]).toHaveTextContent('3 pessoas · 1 projeto');
+  });
+
+  it('sem comportamento a mostrar, não mostra o trecho nem "faltam"', () => {
+    render(<FeedbackSummaryCard summary={summary()} />);
+
+    expect(
+      screen.queryByText('O que as suas equipes mais reconhecem')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/faltam/i)).not.toBeInTheDocument();
   });
 });

@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { ArrowUpRight, MessageSquareText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { FEEDBACK_CONTACT_EMAIL } from '@/constants/feedback';
+import {
+  FEEDBACK_ATTRIBUTE_LABELS,
+  FEEDBACK_CONTACT_EMAIL,
+} from '@/constants/feedback';
 import type { FeedbackSummary } from '@/lib/feedback-summary.service';
 
 interface FeedbackSummaryCardProps {
@@ -27,6 +30,10 @@ function portfolioLabel({
  * `dashboard-membro.md`). É para acompanhar, não para cobrar: as pendências
  * ficam no aviso do topo. Só contagens, em texto, sem barra, nota ou "x de y"
  * (seção 5.4 do documento de feedback). Sem resumo, não mostra nada.
+ *
+ * "O que as suas equipes mais reconhecem" (#983) mostra até 3 comportamentos
+ * com as regras do portfólio (seção 5.3): o corte de 3 pessoas e a ordem vêm
+ * do servidor. Abaixo do mínimo, nada aparece, nem "faltam N".
  */
 export function FeedbackSummaryCard({
   summary,
@@ -40,6 +47,7 @@ export function FeedbackSummaryCard({
     givenProjects,
     hasWaiting,
     closedProjects,
+    topCorroborations,
   } = summary;
 
   return (
@@ -88,6 +96,42 @@ export function FeedbackSummaryCard({
           </p>
         )}
       </div>
+
+      {topCorroborations.length > 0 && (
+        <div className="space-y-2 border-t pt-4">
+          <h3 className="text-sm leading-snug font-medium text-foreground">
+            O que as suas equipes mais reconhecem
+          </h3>
+          <ul className="space-y-1.5">
+            {topCorroborations.map(({ attribute, people, projects }) => {
+              const { emoji, label } = FEEDBACK_ATTRIBUTE_LABELS[attribute];
+              const peopleLabel = plural(people, 'pessoa', 'pessoas');
+              const projectsLabel = plural(projects, 'projeto', 'projetos');
+              return (
+                <li
+                  key={attribute}
+                  className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm leading-normal"
+                >
+                  <span className="text-foreground">
+                    <span aria-hidden className="mr-1.5">
+                      {emoji}
+                    </span>
+                    {label}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    <span aria-hidden>
+                      {peopleLabel} · {projectsLabel}
+                    </span>
+                    <span className="sr-only">
+                      : confirmado por {peopleLabel} em {projectsLabel}.
+                    </span>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <Button asChild className="w-fit">

@@ -1,11 +1,16 @@
 import { ProjectStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getReceivedFeedback } from '@/lib/feedback-received.service';
+import { getCorroborations } from '@/lib/feedback-corroborations.service';
+import type { PortfolioCorroboration } from '@/types/portfolio.types';
+
+/** Quantos comportamentos o cartão mostra, no máximo. */
+export const SUMMARY_TOP_CORROBORATIONS = 3;
 
 /**
  * Resumo do cartão "Feedbacks" no dashboard do membro (seção 4.3 de
- * `dashboard-membro.md`). Só contagens: nunca texto, comportamentos ou quem
- * avaliou.
+ * `dashboard-membro.md`). Só contagens: nunca texto ou quem avaliou. Os
+ * comportamentos vêm já agregados, com as mesmas regras do portfólio público.
  */
 export type FeedbackSummary = {
   /** Avaliações recebidas, sem as ocultadas pela administração. */
@@ -23,6 +28,12 @@ export type FeedbackSummary = {
   /** A seção Feedback está ligada no portfólio. */
   showFeedback: boolean;
   portfolioPublic: boolean;
+  /**
+   * Os comportamentos mais reconhecidos, no máximo 3, com o corte de 3 pessoas
+   * e a ordem do portfólio (`getCorroborations`). Vem mesmo com
+   * `showFeedback` desligado: o dashboard é da própria pessoa.
+   */
+  topCorroborations: PortfolioCorroboration[];
 };
 
 /**
@@ -40,7 +51,7 @@ export async function getFeedbackSummary(
   });
   if (completedStacks === 0) return null;
 
-  const [received, given, user] = await Promise.all([
+  const [received, given, user, corroborations] = await Promise.all([
     getReceivedFeedback(userId, { now }),
     prisma.feedback.findMany({
       where: { fromUserId: userId, hiddenByAdmin: false },
@@ -50,6 +61,7 @@ export async function getFeedbackSummary(
       where: { id: userId },
       select: { showFeedback: true, portfolioPublic: true },
     }),
+    getCorroborations(userId),
   ]);
 
   return {
@@ -65,5 +77,6 @@ export async function getFeedbackSummary(
       .length,
     showFeedback: user?.showFeedback ?? false,
     portfolioPublic: user?.portfolioPublic ?? false,
+    topCorroborations: corroborations.slice(0, SUMMARY_TOP_CORROBORATIONS),
   };
 }

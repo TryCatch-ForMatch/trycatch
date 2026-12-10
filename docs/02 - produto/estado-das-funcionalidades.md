@@ -74,7 +74,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam liberação (#917) e apuração das denúncias (#952) |
 | 5 | Tela `/dashboard/feedbacks` | 🟡 Abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922) |
 | 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994) |
-| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974) prontos; falta o trecho das corroborações no cartão (#983); perfil e primeiros passos não dependem do feedback |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974), com os comportamentos mais reconhecidos (#983), prontos; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  
@@ -133,11 +133,10 @@ continua indo para `/dashboard/admin-page`.
 
 No bloco de projetos, faltam o destaque da stack assumida e o link para o
 feedback dos projetos concluídos. O bloco de pendências mostra as avaliações a
-fazer (#973), mas ainda não as outras pendências previstas. O cartão "Seu
-feedback" (#974) mostra quantas avaliações a pessoa recebeu e deu e se o
-feedback aparece no portfólio; falta o trecho "O que as suas equipes mais
-reconhecem" (#983). Falta também o bloco de primeiros passos, que depende da
-definição de "perfil completo". Detalhes em `dashboard-membro.md`, seção 10.
+fazer (#973), mas ainda não as outras pendências previstas. O cartão
+"Feedbacks" (#974) mostra quantas avaliações a pessoa recebeu e deu, o que as
+equipes mais reconhecem (#983) e se o feedback aparece no portfólio. Falta
+o bloco de primeiros passos, que depende da definição de "perfil completo". Detalhes em `dashboard-membro.md`, seção 10.
  
 ### 🟡 Exclusão de conta
  
@@ -275,3 +274,4 @@ documento de produto novo; ao descobrir divergência.
 | 08/12/2026 | Feedback: rotas de avaliações recebidas e de publicação de texto (#914) |
 | 09/12/2026 | Dashboard do membro: cartão "Seu feedback" (#974) |
 | 09/12/2026 | Portfólio público: corroborações e textos de feedback publicados por quem recebeu (#915, #920, #994) |
+| 10/12/2026 | Dashboard do membro: o que as equipes mais reconhecem no cartão "Feedbacks" (#983) |
