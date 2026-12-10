@@ -7,8 +7,10 @@ import { prisma } from '@/lib/prisma';
 import { checkAuth } from '@/lib/check-auth';
 import { NextRequest } from 'next/server';
 
-jest.mock('@/lib/prisma', () => ({
-  prisma: {
+// A rota grava dentro de `prisma.$transaction`; o mock roda o callback com o
+// próprio `prisma` como `tx`. O teste de falha usa um `tx` separado.
+jest.mock('@/lib/prisma', () => {
+  const prisma = {
     user: {
       update: jest.fn(),
       findUnique: jest.fn(),
@@ -21,7 +23,16 @@ jest.mock('@/lib/prisma', () => ({
       deleteMany: jest.fn(),
       createMany: jest.fn(),
     },
-  },
+    $transaction: jest.fn(),
+  };
+  prisma.$transaction.mockImplementation(
+    (callback: (tx: typeof prisma) => unknown) => callback(prisma)
+  );
+  return { prisma };
+});
+
+jest.mock('@/lib/logger', () => ({
+  logger: { info: jest.fn(), warn: jest.fn(), error: jest.fn() },
 }));
 
 jest.mock('@/lib/check-auth', () => ({
@@ -103,5 +114,52 @@ describe('PATCH /api/portfolio/me', () => {
     });
 
     expect(response.status).toBe(200);
+  });
+
+  it('salva tudo numa transação e devolve erro se a criação falhar no meio', async () => {
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+    // Um `tx` separado prova que nada foi gravado fora da transação.
+    const tx = {
+      user: { update: jest.fn() },
+      userSkill: {
+        deleteMany: jest.fn(),
+        createMany: jest.fn().mockRejectedValue(new Error('falhou')),
+      },
+      userCertificate: { deleteMany: jest.fn(), createMany: jest.fn() },
+    };
+    // Zera as chamadas dos testes anteriores, que gravaram direto no `prisma`.
+    jest.clearAllMocks();
+    (prisma.$transaction as jest.Mock).mockImplementationOnce(
+      (callback: (client: typeof tx) => unknown) => callback(tx)
+    );
+
+    const request = {
+      json: async () => ({
+        showEmail: true,
+        skills: [{ skillId: 'skill-1' }],
+        certificates: [
+          {
+            title: 'React',
+            issuer: 'Alura',
+            url: 'https://exemplo.com/react',
+            date: '01/2025',
+          },
+        ],
+      }),
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(tx.user.update).toHaveBeenCalled();
+    expect(tx.userSkill.deleteMany).toHaveBeenCalled();
+    // A falha interrompe a transação: os certificados nem são tocados.
+    expect(tx.userCertificate.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.userSkill.deleteMany).not.toHaveBeenCalled();
+    expect(response.status).toBe(500);
   });
 });

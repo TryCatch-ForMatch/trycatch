@@ -192,33 +192,38 @@ export async function PATCH(request: NextRequest) {
     if (portfolioPublic !== undefined)
       updateData.portfolioPublic = portfolioPublic;
 
-    if (Object.keys(updateData).length > 0) {
-      await prisma.user.update({ where: { id: userId }, data: updateData });
-    }
+    // Tudo ou nada (#843): skills e certificados são trocados apagando e
+    // criando de novo; se a criação falhasse fora de uma transação, a pessoa
+    // ficaria sem os registros antigos e sem os novos.
+    await prisma.$transaction(async (tx) => {
+      if (Object.keys(updateData).length > 0) {
+        await tx.user.update({ where: { id: userId }, data: updateData });
+      }
 
-    if (skills) {
-      await prisma.userSkill.deleteMany({ where: { userId } });
-      await prisma.userSkill.createMany({
-        data: skills.map((s) => ({
-          userId,
-          skillId: typeof s === 'string' ? s : s.skillId,
-        })),
-      });
-    }
+      if (skills) {
+        await tx.userSkill.deleteMany({ where: { userId } });
+        await tx.userSkill.createMany({
+          data: skills.map((s) => ({
+            userId,
+            skillId: typeof s === 'string' ? s : s.skillId,
+          })),
+        });
+      }
 
-    if (certificates) {
-      await prisma.userCertificate.deleteMany({ where: { userId } });
-      await prisma.userCertificate.createMany({
-        data: certificates.map((c) => ({
-          userId,
-          title: c.title,
-          issuer: c.issuer,
-          url: c.url,
-          date: c.date,
-          description: c.description ?? '',
-        })),
-      });
-    }
+      if (certificates) {
+        await tx.userCertificate.deleteMany({ where: { userId } });
+        await tx.userCertificate.createMany({
+          data: certificates.map((c) => ({
+            userId,
+            title: c.title,
+            issuer: c.issuer,
+            url: c.url,
+            date: c.date,
+            description: c.description ?? '',
+          })),
+        });
+      }
+    });
 
     logger.info('Portfolio settings updated', CONTEXT_PATCH, {
       userId,
