@@ -13,19 +13,11 @@ export default function FAQ() {
       pergunta: 'Como posso cadastrar meu projeto na plataforma?',
       resposta:
         'Você pode cadastrar um projeto informando objetivos, prazos, tecnologias envolvidas e se a iniciativa é remunerada ou não. Após o envio, o projeto passa por uma análise de alinhamento com a proposta da plataforma.',
-      link: {
-        label: 'Cadastrar um projeto',
-        href: '/register-project',
-      },
     },
     {
       pergunta: 'Preciso pagar para participar ou cadastrar um projeto?',
       resposta:
         'Não. A participação na plataforma é aberta. Existem projetos educacionais e projetos profissionais, e as condições de cada iniciativa são definidas de forma transparente.',
-      link: {
-        label: 'Cadastrar um projeto',
-        href: '/register-project',
-      },
     },
     {
       pergunta: 'Quem pode participar?',
