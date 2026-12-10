@@ -63,6 +63,15 @@ function summaryProps(page: ReactElement<{ children: ReactElement[] }>) {
   return card?.props as { summary: unknown } | undefined;
 }
 
+// Procura, na árvore devolvida pela página, o link para o painel administrativo.
+function findAdminLink(node: unknown): boolean {
+  if (Array.isArray(node)) return node.some(findAdminLink);
+  if (!node || typeof node !== 'object') return false;
+  const { props } = node as { props?: { href?: string; children?: unknown } };
+  if (props?.href === '/dashboard/admin') return true;
+  return findAdminLink(props?.children);
+}
+
 describe('DashboardPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -78,17 +87,7 @@ describe('DashboardPage', () => {
     expect(getPendingFeedback).not.toHaveBeenCalled();
   });
 
-  it('redireciona administradores para o painel administrativo', async () => {
-    authorize('ADMIN');
-
-    await expect(DashboardPage()).rejects.toThrow(
-      'NEXT_REDIRECT /dashboard/admin-page'
-    );
-    expect(getUserProjects).not.toHaveBeenCalled();
-    expect(getPendingFeedback).not.toHaveBeenCalled();
-  });
-
-  it.each(['USER', 'MENTOR'])(
+  it.each(['USER', 'MENTOR', 'ADMIN'])(
     'busca só os projetos da própria pessoa (%s)',
     async (role) => {
       authorize(role);
@@ -166,5 +165,15 @@ describe('DashboardPage', () => {
       'DashboardPage',
       { error: 'Banco fora' }
     );
+  });
+
+  it('mostra o link para o painel administrativo só para ADMIN', async () => {
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+
+    authorize('ADMIN');
+    expect(findAdminLink(await DashboardPage())).toBe(true);
+
+    authorize('USER');
+    expect(findAdminLink(await DashboardPage())).toBe(false);
   });
 });

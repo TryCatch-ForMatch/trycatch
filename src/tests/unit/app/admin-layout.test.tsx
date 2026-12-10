@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import AdminLayout from '@/app/(private)/dashboard/admin-page/layout';
+import AdminLayout from '@/app/(private)/dashboard/admin/layout';
 import { checkAuth } from '@/lib/check-auth';
 import { redirect } from 'next/navigation';
 

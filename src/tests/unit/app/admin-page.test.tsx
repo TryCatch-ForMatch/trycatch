@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import AdminPage from '@/app/(private)/dashboard/admin-page/page';
+import AdminPage from '@/app/(private)/dashboard/admin/page';
 import { checkAuth } from '@/lib/check-auth';
 import { getAdminCounts, getAdminMetrics } from '@/lib/admin-metrics';
 import { redirect } from 'next/navigation';

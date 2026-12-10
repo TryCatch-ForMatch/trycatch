@@ -120,7 +120,8 @@ onboarding não).
 - Rota privada: exige sessão ativa;
 - Cada pessoa vê exclusivamente os próprios dados;
 - `MENTOR` vê a mesma estrutura (diferenciação de mentoria é decisão futura);
-- `ADMIN` vê a mesma estrutura — administração fica no painel administrativo.
+- `ADMIN` vê a mesma estrutura — administração fica no painel administrativo
+  (`/dashboard/admin`), acessível por um link discreto ao lado da saudação.
 ---
  
 ## 6. Regras de negócio
@@ -241,9 +242,6 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   `next/server` e não pode ser usado em componentes de interface sem quebrar os
   testes (jsdom). Os textos do dashboard ficam no componente, como no restante
   da interface.
-- **`ADMIN` (seção 5):** o documento prevê a mesma estrutura para `ADMIN`, mas
-  `/dashboard` redireciona quem é `ADMIN` para `/dashboard/admin-page`.
-  Comportamento mantido até decisão da mantenedoria.
 - **"Tudo em dia" (seção 4.1):** sem pendência de avaliação, o bloco não
   aparece. A mensagem de "tudo em dia" fica para quando o bloco conferir todas
   as pendências previstas; com só uma delas, a mensagem afirmaria algo que o
