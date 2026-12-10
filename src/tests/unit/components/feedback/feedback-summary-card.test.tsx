@@ -13,6 +13,7 @@ const summary = (
   closedProjects: 0,
   showFeedback: true,
   portfolioPublic: true,
+  topCorroborations: [],
   ...overrides,
 });
 
@@ -123,7 +124,13 @@ describe('FeedbackSummaryCard', () => {
     (showFeedback, portfolioPublic, text) => {
       render(
         <FeedbackSummaryCard
-          summary={summary({ showFeedback, portfolioPublic })}
+          summary={summary({
+            showFeedback,
+            portfolioPublic,
+            topCorroborations: [
+              { attribute: 'ENTREGA_O_COMBINADO', people: 3, projects: 1 },
+            ],
+          })}
         />
       );
 
@@ -138,5 +145,66 @@ describe('FeedbackSummaryCard', () => {
     render(<FeedbackSummaryCard summary={summary({ hasWaiting: true })} />);
 
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+  });
+
+  it('mostra o que as equipes mais reconhecem, com pessoas e projetos', () => {
+    render(
+      <FeedbackSummaryCard
+        summary={summary({
+          topCorroborations: [
+            { attribute: 'ENTREGA_O_COMBINADO', people: 5, projects: 3 },
+            { attribute: 'COMUNICA_IMPEDIMENTOS', people: 3, projects: 1 },
+          ],
+        })}
+      />
+    );
+
+    expect(
+      screen.getByRole('heading', {
+        level: 3,
+        name: 'O que as suas equipes mais reconhecem',
+      })
+    ).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    expect(items[0]).toHaveTextContent('Entrega o que assume');
+    expect(items[0]).toHaveTextContent('5 pessoas · 3 projetos');
+    expect(items[0]).toHaveTextContent(
+      ': confirmado por 5 pessoas em 3 projetos.'
+    );
+    expect(items[1]).toHaveTextContent('Avisa antes de travar');
+    expect(items[1]).toHaveTextContent('3 pessoas · 1 projeto');
+  });
+
+  it('sem comportamento a mostrar, não mostra o trecho', () => {
+    render(<FeedbackSummaryCard summary={summary()} />);
+
+    expect(
+      screen.queryByText('O que as suas equipes mais reconhecem')
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/faltam/i)).not.toBeInTheDocument();
+  });
+
+  it('sem comportamento liberado, explica quando o feedback vai ao portfólio', () => {
+    render(<FeedbackSummaryCard summary={summary()} />);
+
+    expect(
+      screen.getByText(
+        /Seu feedback vai aparecer no seu portfólio público quando alguém reconhecer um comportamento seu em uma avaliação liberada\./
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Seu feedback aparece no seu portfólio público/)
+    ).not.toBeInTheDocument();
+  });
+
+  it('com o portfólio privado, não fala da liberação', () => {
+    render(
+      <FeedbackSummaryCard summary={summary({ portfolioPublic: false })} />
+    );
+
+    expect(
+      screen.queryByText(/reconhecer um comportamento/)
+    ).not.toBeInTheDocument();
   });
 });

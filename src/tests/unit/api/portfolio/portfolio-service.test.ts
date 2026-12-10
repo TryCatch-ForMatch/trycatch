@@ -121,6 +121,12 @@ describe('getPublicPortfolio', () => {
   });
 
   describe('feedback público', () => {
+    beforeEach(() => {
+      mockGetCorroborations.mockResolvedValue([
+        { attribute: 'ENTREGA_O_COMBINADO', people: 3, projects: 1 },
+      ]);
+    });
+
     const userWithFeedback = (showFeedback: boolean) => ({
       userName: 'user-1',
       name: 'Test User',
@@ -218,6 +224,18 @@ describe('getPublicPortfolio', () => {
 
       expect(mockGetCorroborations).toHaveBeenCalledWith('id-1');
       expect(response.corroborations).toEqual(corroborations);
+    });
+
+    it('não devolve nem os textos quando não há comportamento liberado', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithFeedback(true)
+      );
+      mockGetCorroborations.mockResolvedValue([]);
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.feedback).toBeUndefined();
+      expect(response.corroborations).toBeUndefined();
     });
 
     it('ordena os textos pelo conteúdo, nunca pela data de envio', async () => {

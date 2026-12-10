@@ -4,6 +4,7 @@
 
 import { ProjectStatus } from '@prisma/client';
 import { getReceivedFeedback } from '@/lib/feedback-received.service';
+import { getCorroborations } from '@/lib/feedback-corroborations.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { prisma } from '@/lib/prisma';
 
@@ -19,10 +20,15 @@ jest.mock('@/lib/feedback-received.service', () => ({
   getReceivedFeedback: jest.fn(),
 }));
 
+jest.mock('@/lib/feedback-corroborations.service', () => ({
+  getCorroborations: jest.fn(),
+}));
+
 const countStacks = prisma.stackTaken.count as jest.Mock;
 const findGiven = prisma.feedback.findMany as jest.Mock;
 const findUser = prisma.user.findUnique as jest.Mock;
 const received = getReceivedFeedback as jest.Mock;
+const corroborations = getCorroborations as jest.Mock;
 
 const NOW = new Date('2026-12-10T12:00:00.000Z');
 
@@ -38,6 +44,7 @@ beforeEach(() => {
   received.mockResolvedValue([]);
   findGiven.mockResolvedValue([]);
   findUser.mockResolvedValue({ showFeedback: false, portfolioPublic: true });
+  corroborations.mockResolvedValue([]);
 });
 
 describe('getFeedbackSummary', () => {
@@ -123,6 +130,33 @@ describe('getFeedbackSummary', () => {
       closedProjects: 0,
       showFeedback: false,
       portfolioPublic: true,
+      topCorroborations: [],
     });
+  });
+
+  it('traz até 3 comportamentos, na ordem da agregação do portfólio', async () => {
+    const all = [
+      { attribute: 'ENTREGA_O_COMBINADO', people: 5, projects: 3 },
+      { attribute: 'APOIA_A_EQUIPE', people: 4, projects: 2 },
+      { attribute: 'COMUNICA_IMPEDIMENTOS', people: 3, projects: 2 },
+      { attribute: 'RECEBE_REVISAO', people: 3, projects: 1 },
+    ];
+    corroborations.mockResolvedValue(all);
+
+    const summary = await getFeedbackSummary('me', { now: NOW });
+
+    expect(corroborations).toHaveBeenCalledWith('me');
+    expect(summary?.topCorroborations).toEqual(all.slice(0, 3));
+  });
+
+  it('traz os comportamentos mesmo com a seção Feedback desligada no portfólio', async () => {
+    findUser.mockResolvedValue({ showFeedback: false, portfolioPublic: false });
+    corroborations.mockResolvedValue([
+      { attribute: 'ENTREGA_O_COMBINADO', people: 3, projects: 1 },
+    ]);
+
+    const summary = await getFeedbackSummary('me', { now: NOW });
+
+    expect(summary?.topCorroborations).toHaveLength(1);
   });
 });

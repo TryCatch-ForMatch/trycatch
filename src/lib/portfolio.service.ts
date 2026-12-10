@@ -144,18 +144,23 @@ export async function getPublicPortfolio(
   if (user.showFeedback) {
     // A camada pública é a das corroborações por eixo; o texto é complemento,
     // nunca evidência quantificada. Ver seção 14 do documento de produto.
-    // A ordem não segue a data de envio, que ajudaria a adivinhar quem
-    // escreveu (seção 7): é a mesma da aba Recebidos.
-    response.feedback = user.feedbacksReceived
-      .filter((fb) => fb.comment)
-      .sort(compareFeedback)
-      .map((fb) => ({
-        id: fb.id,
-        comment: fb.comment,
-        projectName: fb.project.name,
-        givenBy: null,
-      }));
-    response.corroborations = await getCorroborations(user.id);
+    // Sem nenhum comportamento liberado, nada de feedback vai a
+    // público, nem os textos: um texto solto não sustenta a seção sozinho.
+    const corroborations = await getCorroborations(user.id);
+    if (corroborations.length > 0) {
+      response.corroborations = corroborations;
+      // A ordem não segue a data de envio, que ajudaria a adivinhar quem
+      // escreveu (seção 7): é a mesma da aba Recebidos.
+      response.feedback = user.feedbacksReceived
+        .filter((fb) => fb.comment)
+        .sort(compareFeedback)
+        .map((fb) => ({
+          id: fb.id,
+          comment: fb.comment,
+          projectName: fb.project.name,
+          givenBy: null,
+        }));
+    }
   }
 
   return response;

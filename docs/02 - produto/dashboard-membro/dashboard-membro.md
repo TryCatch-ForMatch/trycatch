@@ -176,7 +176,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 |---|---|---|
 | Projetos (4.2) | 🟡 | `src/components/Dashboard/UserProjects/` — faltam o destaque da stack assumida e o link para o feedback dos concluídos |
 | Pendências (4.1) | 🟡 | `src/components/Dashboard/Feedback/PendingFeedbackNotice.tsx` — só a pendência de avaliação; faltam perfil incompleto, projeto pronto para encerrar e convite não utilizado |
-| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Seu feedback" com contagens e estado do portfólio; falta o trecho "O que as suas equipes mais reconhecem" (#983) |
+| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Feedbacks" com contagens, os comportamentos mais reconhecidos (#983) e estado do portfólio |
 | Primeiros passos (4.4) | 🔴 | — |
 
 - **Serviço:** `src/lib/dashboard.service.ts`, função `getUserProjects(userId)`.
@@ -212,7 +212,19 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
     a mesma pessoa pode ser avaliada em mais de um projeto);
   - o estado do portfólio ("aparece no seu portfólio público", "não aparece no
     seu portfólio" ou "Seu portfólio está privado"), com link para
-    `/dashboard/portfolio`;
+    `/dashboard/portfolio`. Com o portfólio público e o feedback ligado, mas
+    sem comportamento liberado, diz "Seu feedback vai aparecer no seu
+    portfólio público quando alguém reconhecer um comportamento seu em uma
+    avaliação liberada." (liberar não basta: a avaliação pode vir sem nenhum
+    comportamento, seção 5.6 de `feedback-reputacao.md`): o
+    portfólio esconde a seção inteira sem avisar o visitante, então é aqui que
+    a pessoa entende o porquê;
+  - "O que as suas equipes mais reconhecem" (#983): até 3 comportamentos, com
+    "pessoas · projetos", das mesmas corroborações do portfólio público
+    (`getCorroborations`: só projetos liberados, sem avaliações ocultadas, sem
+    mínimo de pessoas). Aparece mesmo com `showFeedback` desligado, porque
+    o dashboard é da própria pessoa. Sem comportamento liberado, o trecho
+    não aparece (a linha do portfólio explica o porquê);
   - o botão "Ver meus feedbacks", que leva a `/dashboard/feedbacks?aba=recebidos`.
 
   Não aparece para quem nunca participou de projeto concluído. Se a busca
@@ -243,7 +255,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Depende de | Situação |
 |---|---|
 | Encerramento manual de projeto (#553) | 🔴 bloqueia a pendência de avaliação |
-| Modelo de feedback v2 | 🟡 cartão "Feedbacks" pronto (#974); corroborações dependem da agregação (#915) |
+| Modelo de feedback v2 | 🟢 cartão "Feedbacks" (#974) com os comportamentos mais reconhecidos (#983) |
 | Perfil e portfólio | 🟢 prontos |
 | Projetos | 🟡 bloco de projetos implementado (#315), sem o destaque da stack nem o link para o feedback |
  
@@ -279,4 +291,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 07/12/2026 | Bloco de pendências com a pendência de avaliação (#973); divergência do "tudo em dia" registrada |
 | 09/12/2026 | Cartão "Seu feedback" no bloco de reputação e portfólio (#974) |
 | 09/12/2026 | Cartão renomeado para "Feedbacks" |
+| 10/12/2026 | Cartão "Feedbacks" mostra o que as equipes mais reconhecem (#983) |
  

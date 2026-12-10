@@ -2,10 +2,7 @@
  * @jest-environment node
  */
 
-import {
-  getCorroborations,
-  MIN_CORROBORATION_PEOPLE,
-} from '@/lib/feedback-corroborations.service';
+import { getCorroborations } from '@/lib/feedback-corroborations.service';
 import { getReleaseInfo } from '@/lib/feedback-received.service';
 import { prisma } from '@/lib/prisma';
 
@@ -50,10 +47,6 @@ beforeEach(() => {
 });
 
 describe('getCorroborations', () => {
-  it('o mínimo de pessoas é 3', () => {
-    expect(MIN_CORROBORATION_PEOPLE).toBe(3);
-  });
-
   it('busca só as avaliações recebidas e não ocultadas, sem a autoria na saída', async () => {
     findReceived.mockResolvedValue([]);
 
@@ -86,17 +79,16 @@ describe('getCorroborations', () => {
     ]);
   });
 
-  it('não mostra comportamento com menos de 3 pessoas', async () => {
+  it('mostra o comportamento a partir de uma pessoa, sem mínimo', async () => {
     findReceived.mockResolvedValue([
       feedback('p1', 'ana', 'ENTREGA_O_COMBINADO', 'APOIA_A_EQUIPE'),
-      feedback('p1', 'bia', 'ENTREGA_O_COMBINADO', 'APOIA_A_EQUIPE'),
-      feedback('p2', 'caio', 'ENTREGA_O_COMBINADO'),
     ]);
 
     const result = await getCorroborations('me');
 
-    expect(result.map(({ attribute }) => attribute)).toEqual([
-      'ENTREGA_O_COMBINADO',
+    expect(result).toEqual([
+      { attribute: 'ENTREGA_O_COMBINADO', people: 1, projects: 1 },
+      { attribute: 'APOIA_A_EQUIPE', people: 1, projects: 1 },
     ]);
   });
 

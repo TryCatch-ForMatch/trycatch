@@ -43,10 +43,13 @@ describe('PortfolioFeedbackSection', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('não mostra nada sem comportamento nem texto publicado', () => {
+  it('não mostra nada sem comportamento confirmado, nem os textos', () => {
     const { container } = render(
       <PortfolioFeedbackSection
-        data={portfolio({ feedback: [text('fb-1', null)], corroborations: [] })}
+        data={portfolio({
+          feedback: [text('fb-1', 'Feedback teste descritivo')],
+          corroborations: [],
+        })}
       />
     );
 
@@ -56,7 +59,10 @@ describe('PortfolioFeedbackSection', () => {
   it('explica que quem avaliou não é identificado', () => {
     render(
       <PortfolioFeedbackSection
-        data={portfolio({ feedback: [text('fb-1', 'Entregou.')] })}
+        data={portfolio({
+          corroborations: [corroboration('ENTREGA_O_COMBINADO', 3, 1)],
+          feedback: [text('fb-1', 'Entregou.')],
+        })}
       />
     );
 
@@ -107,6 +113,7 @@ describe('PortfolioFeedbackSection', () => {
     render(
       <PortfolioFeedbackSection
         data={portfolio({
+          corroborations: [corroboration('ENTREGA_O_COMBINADO', 3, 1)],
           feedback: [
             text('fb-1', 'Avisou do atraso com antecedência.', 'Projeto Y'),
             text('fb-2', 'Entregou o combinado.', 'Projeto X'),
@@ -115,7 +122,8 @@ describe('PortfolioFeedbackSection', () => {
       />
     );
 
-    const items = screen.getAllByRole('listitem');
+    const [, textList] = screen.getAllByRole('list');
+    const items = within(textList).getAllByRole('listitem');
     expect(items.map((item) => item.textContent)).toEqual([
       '“Avisou do atraso com antecedência.”Projeto: Projeto Y',
       '“Entregou o combinado.”Projeto: Projeto X',
@@ -126,9 +134,6 @@ describe('PortfolioFeedbackSection', () => {
         name: 'O que as equipes escreveram',
       })
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('heading', { name: 'O que as equipes reconhecem' })
-    ).not.toBeInTheDocument();
   });
 
   it('mostra comportamentos e textos juntos, sem barra de progresso', () => {
