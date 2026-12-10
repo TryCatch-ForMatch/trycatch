@@ -12,6 +12,17 @@ const nextConfig: NextConfig = {
     domains: ['res.cloudinary.com', 'cdn.jsdelivr.net'],
     unoptimized: true,
   },
+  // O painel administrativo mudou de /dashboard/admin-page para
+  // /dashboard/admin. Mantém os endereços antigos funcionando.
+  async redirects() {
+    return [
+      {
+        source: '/dashboard/admin-page/:path*',
+        destination: '/dashboard/admin/:path*',
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

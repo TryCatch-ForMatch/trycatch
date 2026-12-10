@@ -1,4 +1,6 @@
+import { ShieldCheck } from 'lucide-react';
 import { Metadata } from 'next';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
@@ -8,6 +10,7 @@ import { getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
+import { ROLES } from '@/lib/roles';
 
 export const metadata: Metadata = {
   title: 'Dashboard - TryCatch',
@@ -19,10 +22,6 @@ export default async function Page() {
 
   if (!authorized || !session) {
     redirect('/login');
-  }
-
-  if (session.user.role === 'ADMIN') {
-    redirect('/dashboard/admin-page');
   }
 
   const [projects, pendingFeedback, feedbackSummary] = await Promise.all([
@@ -43,12 +42,24 @@ export default async function Page() {
     }),
   ]);
   const firstName = session.user.name?.split(' ')[0];
+  const isAdmin = session.user.role === ROLES.ADMIN;
 
   return (
     <div className="space-y-6 pt-6">
-      <h1 className="text-2xl font-medium text-foreground">
-        {firstName ? `Olá, ${firstName}` : 'Olá'}
-      </h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl leading-tight font-medium text-foreground">
+          {firstName ? `Olá, ${firstName}` : 'Olá'}
+        </h1>
+        {isAdmin && (
+          <Link
+            href="/dashboard/admin"
+            className="inline-flex items-center gap-1.5 rounded-md text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
+            <ShieldCheck className="size-4" aria-hidden="true" />
+            Painel administrativo
+          </Link>
+        )}
+      </div>
       <PendingFeedbackNotice projects={pendingFeedback} />
       <FeedbackSummaryCard summary={feedbackSummary} />
       <UserProjects projects={projects} />
