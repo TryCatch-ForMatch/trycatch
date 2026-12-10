@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
 import { getUserProjects } from '@/lib/dashboard.service';
-import { ROLE_GROUPS } from '@/lib/roles';
+import { ROLE_GROUPS, ROLES } from '@/lib/roles';
 import { logger } from '@/lib/logger';
 
 const idSchema = z.string().min(25, 'ID inválido').max(36, 'ID inválido');
@@ -77,7 +77,12 @@ export async function PATCH(request: NextRequest) {
       });
     }
 
-    if (existing.ownerId !== session.user.id && session.user.role !== 'ADMIN') {
+    // O owner ou o ADMIN concluem, com as mesmas regras (#945): se o owner
+    // some, o admin leva a equipe até a janela de 14 dias do feedback.
+    if (
+      existing.ownerId !== session.user.id &&
+      session.user.role !== ROLES.ADMIN
+    ) {
       return buildResponse({
         success: false,
         message: MESSAGES.AUTH.UNAUTHORIZED,
@@ -92,15 +97,6 @@ export async function PATCH(request: NextRequest) {
         message: MESSAGES.GENERAL.INVALID_DATA,
         status: 400,
         errors: ['O encerramento manual só permite status CONCLUIDO.'],
-      });
-    }
-
-    if (existing.ownerId !== session.user.id) {
-      return buildResponse({
-        success: false,
-        message: MESSAGES.AUTH.UNAUTHORIZED,
-        status: 403,
-        errors: ['Apenas o owner pode concluir este projeto.'],
       });
     }
 

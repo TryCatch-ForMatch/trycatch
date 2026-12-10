@@ -13,6 +13,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProjectDetailsSkeleton } from '@/components/ui/SkeletonProjetcs/ProjectDetailsSkeleton';
+import { ROLES } from '@/lib/roles';
 
 export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
   const user = useCurrentUser();
@@ -80,8 +81,10 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
     }
   };
 
+  // O owner ou o ADMIN concluem, com as mesmas regras na API (#945).
   const canComplete =
-    user?.id === project.owner.id && project.status === 'EM_ANDAMENTO';
+    (user?.id === project.owner.id || user?.role === ROLES.ADMIN) &&
+    project.status === 'EM_ANDAMENTO';
 
   return (
     <div className="flex flex-col gap-6 p-6">

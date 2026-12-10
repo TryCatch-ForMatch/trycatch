@@ -94,7 +94,8 @@ Representa qual usuário assumiu qual parte da stack.
 
 ### 6.2 Regra de Encerramento do Projeto
 
--   O projeto só pode ser marcado como CONCLUIDO pelo owner.
+-   O projeto só pode ser marcado como CONCLUIDO pelo owner ou pelo ADMIN,
+    com as mesmas regras abaixo (#945).
 -   Só pode ser concluído se estiver em status EM_ANDAMENTO.
 -   Todas as stacks devem estar assumidas para permitir encerramento.
 -   Após concluído, o projeto não pode retornar para EM_ANDAMENTO (salvo
@@ -241,3 +242,5 @@ Atualização incluída: Regra de edição controlada e encerramento manual
 do projeto.
 
 07/12/2026: seção 6.2 — equipe congelada após a conclusão (#977).
+
+10/12/2026: seção 6.2 — o ADMIN também conclui, com as mesmas regras do owner (#945).
