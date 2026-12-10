@@ -190,7 +190,7 @@ describe('FeedbackSummaryCard', () => {
 
     expect(
       screen.getByText(
-        /Seu feedback vai aparecer no seu portfólio público quando houver avaliações liberadas para você\./
+        /Seu feedback vai aparecer no seu portfólio público quando alguém reconhecer um comportamento seu em uma avaliação liberada\./
       )
     ).toBeInTheDocument();
     expect(
@@ -203,6 +203,8 @@ describe('FeedbackSummaryCard', () => {
       <FeedbackSummaryCard summary={summary({ portfolioPublic: false })} />
     );
 
-    expect(screen.queryByText(/avaliações liberadas/)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/reconhecer um comportamento/)
+    ).not.toBeInTheDocument();
   });
 });

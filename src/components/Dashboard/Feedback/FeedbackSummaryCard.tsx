@@ -26,10 +26,11 @@ function portfolioLabel({
   if (!portfolioPublic) return 'Seu portfólio está privado.';
   if (!showFeedback) return 'Seu feedback não aparece no seu portfólio.';
   // Sem comportamento liberado, o portfólio esconde a seção inteira, sem
-  // avisar o visitante; só a dona fica sabendo o porquê, aqui.
+  // avisar o visitante; só a dona fica sabendo o porquê, aqui. Avaliação
+  // liberada não basta: ela pode vir sem nenhum comportamento (seção 5.6).
   return topCorroborations.length > 0
     ? 'Seu feedback aparece no seu portfólio público.'
-    : 'Seu feedback vai aparecer no seu portfólio público quando houver avaliações liberadas para você.';
+    : 'Seu feedback vai aparecer no seu portfólio público quando alguém reconhecer um comportamento seu em uma avaliação liberada.';
 }
 
 /**
@@ -41,7 +42,7 @@ function portfolioLabel({
  * "O que as suas equipes mais reconhecem" (#983) mostra até 3 comportamentos
  * com as regras do portfólio (seção 5.3): a ordem vem do servidor. Sem
  * comportamento liberado, a lista não aparece e a linha do portfólio explica
- * que o feedback vai a público quando houver avaliações liberadas.
+ * que o feedback vai a público quando houver um comportamento reconhecido.
  */
 export function FeedbackSummaryCard({
   summary,

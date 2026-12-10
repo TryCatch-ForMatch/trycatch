@@ -214,7 +214,9 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
     seu portfólio" ou "Seu portfólio está privado"), com link para
     `/dashboard/portfolio`. Com o portfólio público e o feedback ligado, mas
     sem comportamento liberado, diz "Seu feedback vai aparecer no seu
-    portfólio público quando houver avaliações liberadas para você.": o
+    portfólio público quando alguém reconhecer um comportamento seu em uma
+    avaliação liberada." (liberar não basta: a avaliação pode vir sem nenhum
+    comportamento, seção 5.6 de `feedback-reputacao.md`): o
     portfólio esconde a seção inteira sem avisar o visitante, então é aqui que
     a pessoa entende o porquê;
   - "O que as suas equipes mais reconhecem" (#983): até 3 comportamentos, com
