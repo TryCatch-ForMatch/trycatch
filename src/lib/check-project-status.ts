@@ -69,12 +69,16 @@ export async function checkProjectStatus(projectId: string) {
     totalStackTaken,
   });
 
-  // Decidir novo status
+  // Decidir novo status. O recálculo só promove: com todas as stacks
+  // assumidas, BUSCANDO vira EM_ANDAMENTO. Um projeto EM_ANDAMENTO não volta
+  // para BUSCANDO quando sobra vaga, porque o owner ou o ADMIN podem iniciar a
+  // produção com a equipe incompleta (gestão de projetos, seção 6.2).
   let newStatus = project.status;
 
-  if (totalStackTaken < totalProjectStack) {
-    newStatus = ProjectStatus.BUSCANDO;
-  } else if (totalStackTaken === totalProjectStack) {
+  if (
+    project.status === ProjectStatus.BUSCANDO &&
+    totalStackTaken === totalProjectStack
+  ) {
     newStatus = ProjectStatus.EM_ANDAMENTO;
   }
 

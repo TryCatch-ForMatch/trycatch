@@ -102,16 +102,21 @@ HTTP interno — elimina latência de serialização e dependência de URL local
  
 ```
 BUSCANDO
-   ↓  (automático, quando todas as stacks são assumidas)
+   ↓  (automático, quando todas as stacks são assumidas,
+   ↓   ou manual do owner/ADMIN com pelo menos uma stack assumida)
 EM_ANDAMENTO
-   ↓  (ação manual e exclusiva do owner)
+   ↓  (ação manual do owner ou do ADMIN, sem stack vaga)
 CONCLUIDO
 ```
  
 Regras:
  
-- `BUSCANDO → EM_ANDAMENTO` é automática;
-- `EM_ANDAMENTO → CONCLUIDO` é manual e exclusiva do owner;
+- `BUSCANDO → EM_ANDAMENTO` é automática quando a equipe fica completa, ou
+  manual (owner ou ADMIN) com pelo menos uma stack assumida;
+- `EM_ANDAMENTO` não volta para `BUSCANDO`: o recálculo (`checkProjectStatus`)
+  só promove;
+- `EM_ANDAMENTO → CONCLUIDO` é manual (owner ou ADMIN) e exige todas as stacks
+  assumidas;
 - Projeto concluído não retorna a `EM_ANDAMENTO`, salvo decisão futura formal;
 - **`CONCLUIDO` é pré-requisito de todo o sistema de Feedback.**
 > ⚠️ O encerramento manual **não está implementado** (épico #553). Consequência
