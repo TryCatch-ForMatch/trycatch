@@ -155,7 +155,8 @@ Exibido sem identificação do autor, com contexto de projeto.
 
 Implementado em `PortfolioFeedbackSection` (#915, #920, #994). A seção
 "Feedback recebido" do portfólio público tem uma frase curta ("Avaliações de
-colegas de projeto. Quem avaliou não é identificado.") e dois blocos:
+quem trabalhou com Luana nos projetos.", com o primeiro nome da pessoa, sem
+pronome) e dois blocos:
 
 - **"O que as equipes reconhecem":** um cartão por comportamento, com emoji,
   nome, o que ele significa e "5 pessoas · 3 projetos" (para leitores de tela,
@@ -300,6 +301,7 @@ Pontos relevantes:
 - **Textos publicados exibidos fora da ordem de envio (09/12/2026, #994).**
 - **Corroborações e textos na mesma seção, "Feedback recebido", com o significado de cada comportamento (09/12/2026, #915, #920).**
 - **Sem N mínimo de atestados; sem comportamento liberado, a seção some inteira, textos incluídos, e o porquê é explicado só no dashboard (10/12/2026, #983).**
+- **A frase da seção de feedback diz quem avaliou ("quem trabalhou com Luana nos projetos") em vez de avisar que não é identificado: nenhum nome aparece, então o anonimato fica implícito (10/12/2026).**
 ---
  
 ## 15. Status e Próximos Passos

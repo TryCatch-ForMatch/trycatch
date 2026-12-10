@@ -56,7 +56,7 @@ describe('PortfolioFeedbackSection', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('explica que quem avaliou não é identificado', () => {
+  it('diz de onde vêm as avaliações, com o primeiro nome da pessoa', () => {
     render(
       <PortfolioFeedbackSection
         data={portfolio({
@@ -70,9 +70,7 @@ describe('PortfolioFeedbackSection', () => {
       screen.getByRole('heading', { level: 2, name: 'Feedback recebido' })
     ).toBeInTheDocument();
     expect(
-      screen.getByText(
-        'Avaliações de colegas de projeto. Quem avaliou não é identificado.'
-      )
+      screen.getByText('Avaliações de quem trabalhou com Ada nos projetos.')
     ).toBeInTheDocument();
   });
 

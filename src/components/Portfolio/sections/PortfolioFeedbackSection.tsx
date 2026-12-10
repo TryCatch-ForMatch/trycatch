@@ -63,13 +63,16 @@ export function PortfolioFeedbackSection({
 
   if (corroborations.length === 0) return null;
 
+  // O primeiro nome deixa a frase pessoal sem precisar escolher pronome.
+  const firstName = data.name.trim().split(/\s+/)[0] || data.username;
+
   return (
     <Section
       icon={<MessageSquareQuote aria-hidden className="h-4 w-4" />}
       title="Feedback recebido"
     >
       <p className="text-sm text-muted-foreground">
-        Avaliações de colegas de projeto. Quem avaliou não é identificado.
+        Avaliações de quem trabalhou com {firstName} nos projetos.
       </p>
 
       <div className="space-y-3">
