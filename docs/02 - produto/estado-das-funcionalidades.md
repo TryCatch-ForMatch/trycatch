@@ -43,7 +43,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Tech stacks | 🟢 | — | [gestao-stacks.md](tech-stacks/gestao-stacks.md) |
 | Painel administrativo | 🟢 | Moderação de feedback (escopo novo) | [painel-administrativo.md](adminstrativo/painel-administrativo.md) |
 | Perfil de usuário | 🟡 | Tela de certificados | [perfis-usuario.md](usuario/perfis-usuario.md) |
-| Portfólio público | 🟡 | Bloco de corroborações (era 🟢) | [portfolio.md](portfolio/portfolio.md) |
+| Portfólio público | 🟡 | Geração e edição de `username` | [portfolio.md](portfolio/portfolio.md) |
 | Encerramento de projeto | 🟡 | Validações, observação automática, tela de edição controlada e testes (#553) | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Projetos em equipe (resto) | 🟡 | Notificação da equipe | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Certificados | 🟡 | Tela de cadastro | [portfolio.md](portfolio/portfolio.md) |
@@ -71,10 +71,10 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 1 | Encerramento manual de projeto (#553) | ✅ Endpoint e botão prontos; restam #555, #557, #559 e #560 |
 | 2 | Spike de schema do feedback | ✅ Concluído (PR #722) |
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
-| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) prontos; faltam agregação (#915), liberação (#917) e apuração das denúncias (#952) |
+| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam liberação (#917) e apuração das denúncias (#952) |
 | 5 | Tela `/dashboard/feedbacks` | 🟡 Abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922) |
-| 6 | Bloco de corroborações no portfólio | ⛔ Onde o sinal se torna público |
-| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315) e aviso de avaliações pendentes (#973) prontos; cartão "Seu feedback" (#974) liberado pela aba Recebidos (#919); perfil e primeiros passos não dependem do feedback |
+| 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994); sem mínimo de pessoas; sem comportamento liberado, a seção some inteira (#983) |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974), com os comportamentos mais reconhecidos (#983), prontos; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  
@@ -95,7 +95,7 @@ O que já existe:
 ✅ GET      /api/feedback e /[id]      só ADMIN: devolvem a autoria
 ✅ GET      /api/dashboard/feedbacks   agregação para o painel
 ✅ /dashboard/feedbacks               abas Pendentes (#918) e Recebidos (#919), com publicação e denúncia
-✅ PortfolioFeedbackSection            exibe só o texto; `rating` removido do schema (#911)
+✅ PortfolioFeedbackSection            comportamentos (pessoas · projetos, sem mínimo) e textos publicados, sem autoria; sem comportamento, nada (#915, #920, #994, #983)
 ✅ Modelo v2 no schema.prisma          corroborações por eixo (PR #723)
 ✅ Project.status = CONCLUIDO          alcançável pelo encerramento manual (PR #708)
 ```
@@ -103,9 +103,8 @@ O que já existe:
 O que falta:
  
 ```
-⛔ Rotas de feedback v2                agregação (#915), liberação (#917), apuração (#952)
+⛔ Rotas de feedback v2                liberação (#917), apuração (#952)
 🟡 /dashboard/feedbacks                item no menu do dashboard (#922)
-⛔ Bloco de corroborações              no portfólio público
 ```
  
 **As decisões de produto que estavam pendentes foram fechadas** em
@@ -134,10 +133,10 @@ continua indo para `/dashboard/admin-page`.
 
 No bloco de projetos, faltam o destaque da stack assumida e o link para o
 feedback dos projetos concluídos. O bloco de pendências mostra as avaliações a
-fazer (#973), mas ainda não as outras pendências previstas. Faltam também o
-aviso de avaliações recebidas (#974) e o bloco de reputação, que dependem do
-feedback v2, e o de primeiros passos, que depende da definição de "perfil
-completo". Detalhes em `dashboard-membro.md`, seção 10.
+fazer (#973), mas ainda não as outras pendências previstas. O cartão
+"Feedbacks" (#974) mostra quantas avaliações a pessoa recebeu e deu, o que as
+equipes mais reconhecem (#983) e se o feedback aparece no portfólio. Falta
+o bloco de primeiros passos, que depende da definição de "perfil completo". Detalhes em `dashboard-membro.md`, seção 10.
  
 ### 🟡 Exclusão de conta
  
@@ -216,6 +215,8 @@ Encontradas na revisão de outubro e corrigidas antes de serem documentadas.
 > ℹ️ Consequência esperada da última correção: a seção "Feedback recebido" do
 > portfólio público fica vazia até existir a tela em que quem recebe decide
 > publicar (aba Recebidos, #919). Desde 08/12/2026, só quem recebe decide (#988).
+> A seção estava desligada no código desde a criação da página (#561) e foi
+> religada em 09/12/2026 (#994).
  
 ---
  
@@ -271,3 +272,7 @@ documento de produto novo; ao descobrir divergência.
 | 07/12/2026 | Feedback: seção Pendentes de `/dashboard/feedbacks`, com o formulário de avaliação (#918) |
 | 07/12/2026 | Dashboard do membro: aviso de avaliações pendentes (#973) |
 | 08/12/2026 | Feedback: rotas de avaliações recebidas e de publicação de texto (#914) |
+| 09/12/2026 | Dashboard do membro: cartão "Seu feedback" (#974) |
+| 09/12/2026 | Portfólio público: corroborações e textos de feedback publicados por quem recebeu (#915, #920, #994) |
+| 10/12/2026 | Dashboard do membro: o que as equipes mais reconhecem no cartão "Feedbacks" (#983) |
+| 10/12/2026 | Portfólio público: sem mínimo de 3 pessoas por comportamento; sem comportamento liberado, a seção de feedback some inteira (#983) |

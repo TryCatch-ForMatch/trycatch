@@ -1,6 +1,7 @@
 // src/types/portfolio.types.ts
 
 import { ProjectStatus, UserRole } from '@prisma/client';
+import type { FeedbackAttribute } from '@/lib/validations/feedback.schema';
 
 // ---------------------------------------------------------------------------
 // Filtros
@@ -57,6 +58,18 @@ export interface PortfolioCertificate {
   description: string | null;
 }
 
+/**
+ * Um comportamento atestado por colegas de projeto (seção 5.3 do documento de
+ * feedback). Só contagens: nunca quem atestou.
+ */
+export interface PortfolioCorroboration {
+  attribute: FeedbackAttribute;
+  /** Pessoas distintas que marcaram o comportamento. Sempre 3 ou mais. */
+  people: number;
+  /** Projetos distintos em que ele foi marcado. */
+  projects: number;
+}
+
 export interface PortfolioFeedback {
   id: string;
   comment: string | null;
@@ -91,6 +104,8 @@ export interface PortfolioPublicResponse {
   projects?: PortfolioProject[];
   certificates?: PortfolioCertificate[];
   feedback?: PortfolioFeedback[];
+  /** Vem junto com `feedback`, quando `showFeedback` está ligado. */
+  corroborations?: PortfolioCorroboration[];
 }
 
 export interface UserPortfolioCardData {

@@ -4,7 +4,7 @@ import { PortfolioSkillsSection } from './sections/PortfolioSkillsSection';
 import { PortfolioProjectsSection } from './sections/PortfolioProjectsSection';
 import { PortfolioProjectSectionInProgress } from './sections/PortfolioProjectSectionInProgress';
 import { PortfolioCertificatesSection } from './sections/PortfolioCertificatesSection';
-// import { PortfolioFeedbackSection } from './sections/PortfolioFeedbackSection';
+import { PortfolioFeedbackSection } from './sections/PortfolioFeedbackSection';
 
 interface PublicPortfolioPageProps {
   readonly data: PortfolioPublicResponse;
@@ -19,7 +19,7 @@ export function PublicPortfolioPage({ data }: PublicPortfolioPageProps) {
         <PortfolioProjectSectionInProgress data={data} />
         <PortfolioProjectsSection data={data} />
         <PortfolioCertificatesSection data={data} />
-        {/* <PortfolioFeedbackSection data={data} /> */}
+        <PortfolioFeedbackSection data={data} />
       </div>
     </main>
   );

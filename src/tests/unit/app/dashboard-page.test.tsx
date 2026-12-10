@@ -4,10 +4,12 @@
 
 import type { ReactElement } from 'react';
 import DashboardPage from '@/app/(private)/dashboard/page';
+import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { checkAuth } from '@/lib/check-auth';
 import { getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
+import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
 import { redirect } from 'next/navigation';
 
@@ -21,6 +23,10 @@ jest.mock('@/lib/dashboard.service', () => ({
 
 jest.mock('@/lib/feedback-pending.service', () => ({
   getPendingFeedback: jest.fn(),
+}));
+
+jest.mock('@/lib/feedback-summary.service', () => ({
+  getFeedbackSummary: jest.fn(),
 }));
 
 jest.mock('@/lib/logger', () => ({
@@ -49,10 +55,19 @@ function noticeProps(page: ReactElement<{ children: ReactElement[] }>) {
   return notice?.props as { projects: unknown[] } | undefined;
 }
 
+// Props do cartão "Feedbacks" dentro do que a página devolve.
+function summaryProps(page: ReactElement<{ children: ReactElement[] }>) {
+  const card = page.props.children.find(
+    (child) => child?.type === FeedbackSummaryCard
+  );
+  return card?.props as { summary: unknown } | undefined;
+}
+
 describe('DashboardPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (getPendingFeedback as jest.Mock).mockResolvedValue([]);
+    (getFeedbackSummary as jest.Mock).mockResolvedValue(null);
   });
 
   it('redireciona para o login quem não tem sessão', async () => {
@@ -119,6 +134,35 @@ describe('DashboardPage', () => {
     expect(noticeProps(page)?.projects).toEqual([]);
     expect(logger.error).toHaveBeenCalledWith(
       'Erro ao buscar avaliações pendentes',
+      'DashboardPage',
+      { error: 'Banco fora' }
+    );
+  });
+
+  it('passa ao cartão o resumo de feedback da própria pessoa', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    const summary = { receivedCount: 6, receivedProjects: 2 };
+    (getFeedbackSummary as jest.Mock).mockResolvedValue(summary);
+
+    const page = await DashboardPage();
+
+    expect(getFeedbackSummary).toHaveBeenCalledWith('user-1');
+    expect(summaryProps(page)?.summary).toEqual(summary);
+  });
+
+  it('abre o dashboard sem o cartão quando a busca do resumo falha', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    (getFeedbackSummary as jest.Mock).mockRejectedValue(
+      new Error('Banco fora')
+    );
+
+    const page = await DashboardPage();
+
+    expect(summaryProps(page)?.summary).toBeNull();
+    expect(logger.error).toHaveBeenCalledWith(
+      'Erro ao buscar o resumo de feedback',
       'DashboardPage',
       { error: 'Banco fora' }
     );

@@ -5,3 +5,4 @@ export { FeedbackForm } from './FeedbackForm';
 export { ReportFeedbackDialog } from './ReportFeedbackDialog';
 export { ReportTeamMemberDialog } from './ReportTeamMemberDialog';
 export { ReportReceivedTextDialog } from './ReportReceivedTextDialog';
+export { FeedbackSummaryCard } from './FeedbackSummaryCard';

@@ -83,6 +83,22 @@ describe('POST /api/upload/avatar', () => {
     expect(findUser).not.toHaveBeenCalled();
   });
 
+  it('recorta no rosto com menos zoom, para mostrar mais da foto', async () => {
+    loginAs('USER');
+
+    await sendAvatar();
+
+    expect(uploadStream.mock.calls[0][0].transformation).toEqual([
+      {
+        width: 300,
+        height: 300,
+        crop: 'thumb',
+        gravity: 'face',
+        zoom: 0.6,
+      },
+    ]);
+  });
+
   it('aceita o próprio id enviado como userId', async () => {
     loginAs('USER');
 

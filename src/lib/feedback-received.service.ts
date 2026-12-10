@@ -128,9 +128,15 @@ export async function getReleaseInfo(
   return result;
 }
 
-// A ordem não segue a data de envio, que ajudaria a adivinhar quem escreveu
-// (seção 7): primeiro as avaliações com texto, depois as demais.
-function compareFeedback(a: ReceivedFeedbackItem, b: ReceivedFeedbackItem) {
+/**
+ * Ordem das avaliações mostradas à pessoa e no portfólio público. Não segue a
+ * data de envio, que ajudaria a adivinhar quem escreveu (seção 7): primeiro as
+ * avaliações com texto, depois as demais, em ordem alfabética do texto.
+ */
+export function compareFeedback(
+  a: { comment: string | null },
+  b: { comment: string | null }
+) {
   if (!!a.comment !== !!b.comment) return a.comment ? -1 : 1;
   return (a.comment ?? '').localeCompare(b.comment ?? '', 'pt-BR');
 }

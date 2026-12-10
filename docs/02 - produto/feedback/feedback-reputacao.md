@@ -149,9 +149,9 @@ Formato de exibição:
  
 Regras de exibição:
  
-1. **N mínimo de 3.** Um eixo só aparece publicamente a partir de **3 atestados
-   de pessoas distintas**. Abaixo disso, o eixo não é exibido. Isso impede que
-   uma avaliação isolada vire rótulo permanente.
+1. **Sem N mínimo (10/12/2026).** Um eixo aparece publicamente a partir do
+   primeiro atestado. Substitui o N mínimo de 3, que deixava o portfólio vazio
+   enquanto a plataforma tem poucas equipes por pessoa.
 2. **Duplo denominador obrigatório.** Sempre exibir *pessoas* **e** *projetos*.
    Atestado espalhado por projetos diferentes é muito mais difícil de combinar
    que quatro do mesmo time — é o que devolve credibilidade ao sinal anônimo.
@@ -258,7 +258,7 @@ O anonimato na interface protege a honestidade do feedback; o registro interno
 impede que ele vire escudo para desrespeito.
  
 **Consequência assumida:** para um observador externo, o sinal anônimo é menos
-verificável. A mitigação é o duplo denominador (seção 5.3) e o N mínimo, não a
+verificável. A mitigação é o duplo denominador (seção 5.3), não a
 quebra do anonimato.
  
 **Regra de comunicação:** a interface deve deixar explícito para o avaliador, no
@@ -403,7 +403,6 @@ Restrições:
 - Janela de avaliação encerrada sem o mínimo (avaliações ocultas, liberação por pedido);
 - Feedback denunciado, em apuração;
 - Feedback liberado;
-- Eixo com atestados abaixo do N mínimo (existe internamente, não exibe);
 - Projeto concluído sem nenhuma avaliação enviada.
 ---
  
@@ -416,7 +415,8 @@ Restrições:
 5. Máximo um registro por par (avaliador, avaliado, projeto).
 6. Máximo 3 atributos por registro de feedback.
 7. Atributos pertencem à lista fechada da seção 5.1.
-8. Um eixo só é exibido publicamente com ≥ 3 atestados de pessoas distintas.
+8. Um eixo é exibido publicamente a partir do primeiro atestado (sem N mínimo
+   desde 10/12/2026).
 9. `anonymous` deixa de ser opcional do avaliador: **a exibição pública é sempre
    anônima**. O campo passa a ser irrelevante para o público (ver seção 14).
 10. Quem escreve é avisado, antes de enviar, de que o texto pode ser publicado sem o seu nome.
@@ -514,7 +514,7 @@ A consulta pública precisa devolver, por eixo:
 - contagem de projetos distintos;
 - filtrando `hiddenByAdmin = false`;
 - considerando só os projetos em que a pessoa teve as avaliações liberadas (seção 8);
-- aplicando o corte de N mínimo **no backend**, nunca no frontend.
+- sem N mínimo de atestados (removido em 10/12/2026).
 ---
  
 ## 13. Privacidade, LGPD e exclusão de conta
@@ -598,7 +598,7 @@ os sustenta.
 | Risco | Mitigação |
 |---|---|
 | Retaliação | Janela de 14 dias que fecha, com leitura só para quem avaliou (seção 8) |
-| Conluio em grupo fechado | Duplo denominador pessoas × projetos; N mínimo |
+| Conluio em grupo fechado | Duplo denominador pessoas × projetos |
 | Atestado de cortesia (marcar tudo) | Limite de 3 eixos por pessoa |
 | Desrespeito sob anonimato | Identidade registrada; denúncia nos dois momentos (seção 7.1); ocultação por ADMIN |
 | Avaliação apressada só para liberar a leitura | Avaliar sem marcar eixo é permitido (seção 5.6), então não há incentivo a atestado de cortesia |
@@ -646,7 +646,6 @@ Documentos técnicos relacionados:
 - Eixo de texto livre — vira elogio genérico, destrói comparabilidade;
 - Entrega de feedback só por e-mail — perde-se, não se audita, não se exclui;
 - Publicação de texto sem que o autor tenha sido avisado, ao escrever, de que isso pode acontecer;
-- Corte de N mínimo aplicado no frontend;
 - Avaliação obrigatória com atestado obrigatório — produz cortesia, não sinal.
 ---
  
@@ -660,13 +659,13 @@ Documentos técnicos relacionados:
 2. ✅ ~~Spike de schema~~ — concluída em 19/08/2026: tabela relacional
 3. 🛠️ ~~Migration~~ (#911) + rotas (criação, agregação, publicação de texto)
 4. 🖥️ Tela `/dashboard/feedbacks`: abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922)
-5. 🎨 Bloco de corroborações no portfólio público
+5. ✅ ~~Bloco de corroborações no portfólio público~~ — com os textos publicados (#915, #920, #994)
 6. ✉️ E-mail de notificação (sem conteúdo)
 7. 📄 FAQ e termos: o que acontece com o feedback ao excluir a conta
 **Decisões ainda em aberto:**
  
 - Revisão jurídica do acesso às avaliações por quem não avaliou e não justificou (seção 8);
-- N mínimo = 3 confirmado em 02/11/2026 — revisar com dados reais.
+- N mínimo removido em 10/12/2026 — revisar com dados reais se um atestado isolado virar problema.
 - Prazo de 14 dias confirmado em 04/11/2026, sem avaliação atrasada, para motivar a avaliação rápida — revisar se não funcionar na prática.
 ---
  
@@ -682,7 +681,7 @@ Documentos técnicos relacionados:
 | v2 | Anonimato público fixo; identificação interna permanente |
 | 19/08/2026 | Schema dos atributos: **tabela relacional**, por integridade — ver [spike](../../03%20-%20tecnico/spikes/spike-schema-atributos-feedback.md) |
 | v2 | Blind duplo como mitigação de retaliação |
-| v2 | N mínimo de 3 atestados para exibição pública |
+| v2 | N mínimo de 3 atestados para exibição pública (removido em 10/12/2026) |
 | v2 | Duplo denominador (pessoas × projetos) |
 | v2 | Feedback escrito entregue na área privada; e-mail apenas notifica |
 | v2 | Publicação de texto por consentimento na origem (substituída em 08/12/2026) |
@@ -696,3 +695,4 @@ Documentos técnicos relacionados:
 | 02/11/2026 | Eixos: sai *Entrega no prazo* (prazo incorporado a *Entrega o que assume*); entra *Encara stack que não conhecia*; *Puxa a equipe junto* vira *Ajuda a equipe a avançar*; *Recebe revisão sem travar o time* vira *Ouve a crítica e ajusta* |
 | 01/12/2026 | Detalhe do projeto passa a mostrar a quem participou as próprias pendências: aviso no topo e selo "Avaliar" no nome de cada colega ainda não avaliado (#948). Nunca mostra as avaliações de outras pessoas |
 | 08/12/2026 | Publicação do texto passa a ser decisão só de quem recebe (Privado ou Público em cada texto); quem escreve é avisado no formulário. Substitui o consentimento na origem; `publicationAllowed` perde a função (seção 14) (#988) |
+| 10/12/2026 | **N mínimo de 3 removido:** um comportamento aparece no portfólio a partir do primeiro atestado. Sem nenhum comportamento liberado, a seção de feedback do portfólio some inteira, textos incluídos (#983) |
