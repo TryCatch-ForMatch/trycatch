@@ -278,3 +278,4 @@ documento de produto novo; ao descobrir divergência.
 | 10/12/2026 | Portfólio público: sem mínimo de 3 pessoas por comportamento; sem comportamento liberado, a seção de feedback some inteira (#983) |
 | 10/12/2026 | Certificados: a tela de cadastro já existia (#848, PR #857); no portfólio público, ordem por data de conclusão e link com o nome do certificado (#1001); falta a edição pela tela (#899) |
 | 10/12/2026 | Certificados: edição pela tela, na mesma modal do cadastro (#899) |
+| 10/12/2026 | Meu portfólio: novo layout, com o conteúdo à esquerda e a visibilidade à direita (#1006) |

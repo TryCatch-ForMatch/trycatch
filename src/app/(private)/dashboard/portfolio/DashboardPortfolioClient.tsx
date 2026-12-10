@@ -1,14 +1,17 @@
 'use client';
 
 import {
+  Award,
+  Code,
+  ExternalLink,
   Eye,
+  FolderCheck,
   Globe,
   GlobeLock,
-  Save,
-  ExternalLink,
-  Code,
   Link,
   Mail,
+  MessageSquareQuote,
+  Save,
   Sparkles,
   User,
 } from 'lucide-react';
@@ -66,28 +69,41 @@ export default function DashboardPortfolioClient() {
       </div>
     );
   }
+  const setToggle =
+    (
+      field:
+        | 'portfolioPublic'
+        | 'showEmail'
+        | 'showGithub'
+        | 'showLinkedin'
+        | 'showProjects'
+        | 'showCertificates'
+        | 'showFeedback'
+    ) =>
+    (value: boolean) =>
+      setValue(field, value, { shouldDirty: true });
+
+  const portfolioPath = username ? `/portfolio/${username}` : null;
+
   return (
-    <div className="space-y-8 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-medium text-foreground">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 md:p-6 lg:py-10">
+      <header className="flex flex-wrap items-start justify-between gap-4 sm:items-center">
+        <div className="space-y-1">
+          <h1 className="text-3xl leading-tight font-semibold text-foreground md:text-4xl">
             Meu portfólio
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="text-base leading-normal text-muted-foreground">
             Configure o que aparece no seu portfólio público
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          {username && (
+        <div className="flex flex-wrap items-center gap-2">
+          {portfolioPath && (
             <Button variant="outline" asChild>
-              <a
-                href={`/portfolio/${username}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <a href={portfolioPath} target="_blank" rel="noopener noreferrer">
                 Ver portfólio
                 <ExternalLink aria-hidden />
+                <span className="sr-only">(abre em nova aba)</span>
               </a>
             </Button>
           )}
@@ -101,23 +117,114 @@ export default function DashboardPortfolioClient() {
             {isSaving ? 'Salvando...' : 'Salvar alterações'}
           </Button>
         </div>
-      </div>
+      </header>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <form
-          id="portfolio-form"
-          onSubmit={handleSubmit(onSubmit)}
-          className="space-y-6"
-        >
+      {/* Conteúdo à esquerda; o que fica visível à direita (#1006). */}
+      <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="flex flex-col gap-6 lg:col-span-7">
+          {/* Os cartões de Certificados ficam fora deste form: a modal dele
+              tem um form próprio, e o submit atravessaria o portal do React
+              até este. */}
+          <form
+            id="portfolio-form"
+            aria-label="Dados do portfólio"
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-6"
+          >
+            <SettingsCard>
+              <SettingsCardHeader icon={<User />} title="Dados pessoais" />
+
+              <div className="space-y-4 py-4">
+                <FormField
+                  label="Bio"
+                  htmlFor="portfolio-bio"
+                  error={errors.bio?.message}
+                  hint={`${watch('bio')?.length ?? 0}/500 caracteres`}
+                >
+                  <Textarea
+                    id="portfolio-bio"
+                    {...register('bio')}
+                    rows={3}
+                    placeholder="Conte um pouco sobre você..."
+                    className="resize-none"
+                  />
+                </FormField>
+
+                <FormField
+                  label="GitHub"
+                  htmlFor="portfolio-github"
+                  error={errors.github?.message}
+                >
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <Code aria-hidden className="h-4 w-4" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      id="portfolio-github"
+                      {...register('github')}
+                      type="url"
+                      placeholder="https://github.com/seu-usuario"
+                    />
+                  </InputGroup>
+                </FormField>
+
+                <FormField
+                  label="LinkedIn"
+                  htmlFor="portfolio-linkedin"
+                  error={errors.linkedin?.message}
+                >
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <Link aria-hidden className="h-4 w-4" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      id="portfolio-linkedin"
+                      {...register('linkedin')}
+                      type="url"
+                      placeholder="https://linkedin.com/in/seu-usuario"
+                    />
+                  </InputGroup>
+                </FormField>
+              </div>
+            </SettingsCard>
+
+            <SettingsCard>
+              <SettingsCardHeader
+                icon={<Sparkles />}
+                title="Skills"
+                description="Tecnologias exibidas no seu portfólio"
+              />
+
+              <div className="p-5">
+                <SkillSelector
+                  layout="pills"
+                  label="Buscar skills"
+                  selectedSkills={selectedSkills}
+                  errorMessage={errors.skills?.message}
+                  onAddSkill={(skillId) =>
+                    setValue('skills', [...selectedSkills, skillId], {
+                      shouldDirty: true,
+                    })
+                  }
+                  onRemoveSkill={(skillId) =>
+                    setValue(
+                      'skills',
+                      selectedSkills.filter((id) => id !== skillId),
+                      { shouldDirty: true }
+                    )
+                  }
+                />
+              </div>
+            </SettingsCard>
+          </form>
+
+          <CertificatesCard />
+        </div>
+
+        <div className="flex flex-col gap-6 lg:col-span-5">
           <SettingsCard>
             <SettingsCardHeader
-              icon={
-                portfolioPublic ? (
-                  <Globe className="h-4 w-4 text-green-500" />
-                ) : (
-                  <GlobeLock className="h-4 w-4 text-muted-foreground" />
-                )
-              }
+              icon={portfolioPublic ? <Globe /> : <GlobeLock />}
               title="Visibilidade do portfólio"
               description={
                 portfolioPublic
@@ -127,169 +234,75 @@ export default function DashboardPortfolioClient() {
             />
             <ToggleField
               label="Portfólio público"
-              description="Permite acesso via /portfolio/@username"
-              checked={portfolioPublic}
-              onChange={(v) =>
-                setValue('portfolioPublic', v, { shouldDirty: true })
+              description={
+                portfolioPath ? (
+                  <>
+                    Permite acesso via{' '}
+                    <code className="font-mono text-primary">
+                      {portfolioPath}
+                    </code>
+                  </>
+                ) : (
+                  'Permite acesso pelo seu endereço público'
+                )
               }
+              checked={portfolioPublic}
+              onChange={setToggle('portfolioPublic')}
             />
           </SettingsCard>
 
           <SettingsCard>
             <SettingsCardHeader
-              icon={<User className="h-4 w-4" />}
-              title="Dados pessoais"
-            />
-
-            <div className="space-y-4 py-4">
-              <FormField
-                label="Bio"
-                htmlFor="portfolio-bio"
-                error={errors.bio?.message}
-              >
-                <Textarea
-                  id="portfolio-bio"
-                  {...register('bio')}
-                  rows={3}
-                  placeholder="Conte um pouco sobre você..."
-                  className="resize-none"
-                />
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  {watch('bio')?.length ?? 0}/500 caracteres
-                </p>
-              </FormField>
-
-              <FormField
-                label="GitHub"
-                htmlFor="portfolio-github"
-                error={errors.github?.message}
-              >
-                <InputGroup>
-                  <InputGroupAddon>
-                    <Code aria-hidden className="h-3.5 w-3.5" />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="portfolio-github"
-                    {...register('github')}
-                    type="url"
-                    placeholder="https://github.com/seu-usuario"
-                  />
-                </InputGroup>
-              </FormField>
-
-              <FormField
-                label="LinkedIn"
-                htmlFor="portfolio-linkedin"
-                error={errors.linkedin?.message}
-              >
-                <InputGroup>
-                  <InputGroupAddon>
-                    <Link aria-hidden className="h-3.5 w-3.5" />
-                  </InputGroupAddon>
-                  <InputGroupInput
-                    id="portfolio-linkedin"
-                    {...register('linkedin')}
-                    type="url"
-                    placeholder="https://linkedin.com/in/seu-usuario"
-                  />
-                </InputGroup>
-              </FormField>
-            </div>
-          </SettingsCard>
-
-          <SettingsCard>
-            <SettingsCardHeader
-              icon={<Sparkles className="h-4 w-4" />}
-              title="Skills"
-              description="Tecnologias exibidas no seu portfólio"
-            />
-
-            <div className="p-5">
-              <SkillSelector
-                label="Buscar skills"
-                selectedSkills={selectedSkills}
-                errorMessage={errors.skills?.message}
-                onAddSkill={(skillId) =>
-                  setValue('skills', [...selectedSkills, skillId], {
-                    shouldDirty: true,
-                  })
-                }
-                onRemoveSkill={(skillId) =>
-                  setValue(
-                    'skills',
-                    selectedSkills.filter((id) => id !== skillId),
-                    { shouldDirty: true }
-                  )
-                }
-              />
-            </div>
-          </SettingsCard>
-        </form>
-
-        <div className="space-y-6">
-          <SettingsCard>
-            <SettingsCardHeader
-              icon={<Eye className="h-4 w-4" />}
+              icon={<Eye />}
               title="O que exibir no portfólio"
               description="Campos desativados ficam ocultos para visitantes"
             />
 
             <div className="divide-y divide-border">
               <ToggleField
-                icon={<Mail className="h-3.5 w-3.5" />}
+                icon={<Mail />}
                 label="E-mail"
                 description="Exibir seu e-mail de contato"
                 checked={watch('showEmail')}
-                onChange={(v) =>
-                  setValue('showEmail', v, { shouldDirty: true })
-                }
+                onChange={setToggle('showEmail')}
               />
               <ToggleField
-                icon={<Code className="h-3.5 w-3.5" />}
+                icon={<Code />}
                 label="GitHub"
                 description="Exibir link do GitHub"
                 checked={watch('showGithub')}
-                onChange={(v) =>
-                  setValue('showGithub', v, { shouldDirty: true })
-                }
+                onChange={setToggle('showGithub')}
               />
               <ToggleField
-                icon={<Link className="h-3.5 w-3.5" />}
+                icon={<Link />}
                 label="LinkedIn"
                 description="Exibir link do LinkedIn"
                 checked={watch('showLinkedin')}
-                onChange={(v) =>
-                  setValue('showLinkedin', v, { shouldDirty: true })
-                }
+                onChange={setToggle('showLinkedin')}
               />
               <ToggleField
+                icon={<FolderCheck />}
                 label="Projetos concluídos"
                 description="Exibir projetos que você participou"
                 checked={watch('showProjects')}
-                onChange={(v) =>
-                  setValue('showProjects', v, { shouldDirty: true })
-                }
+                onChange={setToggle('showProjects')}
               />
               <ToggleField
+                icon={<Award />}
                 label="Certificados"
                 description="Exibir seus certificados"
                 checked={watch('showCertificates')}
-                onChange={(v) =>
-                  setValue('showCertificates', v, { shouldDirty: true })
-                }
+                onChange={setToggle('showCertificates')}
               />
               <ToggleField
+                icon={<MessageSquareQuote />}
                 label="Feedback recebido"
-                description="Exibir avaliações de colegas de projeto"
+                description="Exibir o que as equipes reconhecem e escreveram sobre você"
                 checked={watch('showFeedback')}
-                onChange={(v) =>
-                  setValue('showFeedback', v, { shouldDirty: true })
-                }
+                onChange={setToggle('showFeedback')}
               />
             </div>
           </SettingsCard>
-
-          <CertificatesCard />
         </div>
       </div>
     </div>
