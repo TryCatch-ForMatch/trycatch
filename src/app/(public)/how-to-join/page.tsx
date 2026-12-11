@@ -20,9 +20,9 @@ import {
 } from '@/components/ui/card';
 
 export const metadata: Metadata = {
-  title: 'Como participar',
+  title: 'Como fazer parte',
   description:
-    'Conheça as formas de participar do TryCatch contribuindo com a plataforma, cadastrando projetos, participando como membro ou atuando como mentor.',
+    'Conheça as formas de fazer parte do TryCatch: contribuindo com a plataforma, cadastrando projetos, participando como membro ou atuando como mentor.',
 };
 
 type ParticipationPath = {
@@ -111,7 +111,7 @@ export default function HowToJoinPage() {
             id="how-to-join-title"
             className="mt-4 text-[30px] leading-[120%] font-medium tracking-normal text-gray-400 md:text-[48px] lg:text-[56px] xxl:text-[72px]"
           >
-            Como participar do TryCatch
+            Como fazer parte do TryCatch
           </h1>
 
           <p className="mt-6 max-w-[760px] text-[16px] leading-[150%] text-gray-300 md:text-[18px] xxl:text-[22px]">

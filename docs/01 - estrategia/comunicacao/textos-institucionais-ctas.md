@@ -5,7 +5,7 @@
 #### Documento de origem: Documento Estratégico — Plano Geral de Comunicação
 ________________________________________
 ### 1. Objetivo do Documento
-Este documento define os princípios, objetivos e diretrizes para a criação e uso das Chamadas para Ação (CTAs) na plataforma TryCatch 4Match.
+Este documento define os princípios, objetivos e diretrizes para a criação e uso das Chamadas para Ação (CTAs) na plataforma TryCatch.
 
 As CTAs têm como função orientar o usuário para o próximo passo adequado, de forma clara, acessível e alinhada aos processos reais da plataforma.
 

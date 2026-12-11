@@ -1,4 +1,4 @@
-# TryCatch For Match — Plataforma de Organização de Projetos Colaborativos
+# TryCatch — Plataforma de Organização de Projetos Colaborativos
 
 ---
 #### 🌐 **Idiomas / Languages:** [Português](./README.md) | [English](./README.en.md)
@@ -10,7 +10,7 @@
 
 ## 🚀 Sobre o projeto
 
-**TryCatch For Match** é uma plataforma colaborativa desenvolvida para organizar
+**TryCatch** é uma plataforma colaborativa desenvolvida para organizar
 projetos, conectar pessoas, gerar portfólios reais e criar um ambiente que
 simula o mercado de trabalho. Aqui praticamos **comprometimento, disciplina e
 colaboração.**

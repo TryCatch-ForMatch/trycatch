@@ -1,4 +1,4 @@
-# 🤝 Contributing Guide - TryCatch For Match
+# 🤝 Contributing Guide - TryCatch
 
 ---
 #### 🌐 **Languages / Idiomas:** [English](./CONTRIBUTING.en.md) | [Português](./CONTRIBUTING.md)
@@ -641,4 +641,4 @@ See all the types in the
 
 ---
 
-**Thank you for contributing to TryCatch For Match!** 💛
+**Thank you for contributing to TryCatch!** 💛

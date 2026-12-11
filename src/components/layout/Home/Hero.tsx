@@ -14,8 +14,8 @@ export default function Hero() {
           <Title />
 
           <p className="mx-auto mt-8 max-w-[377px] text-[12px] leading-[140%] text-gray-300 sm:text-[14px] md:text-[16px] lg:mx-0 xl:mt-14 xxl:max-w-[600px] xxl:text-[25px]">
-            Uma rede colaborativa para desenvolvimento de soluções digitais com
-            aprendizado prático, mentoria e trabalho em equipe.
+            Uma comunidade gratuita para o seu desenvolvimento, com projetos
+            reais em equipe, aprendizado prático e mentoria.
           </p>
 
           <div className="mt-8 flex justify-center lg:justify-normal">
