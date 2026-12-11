@@ -52,7 +52,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
-| Fórum | ⚪ | Tudo | — |
+| Fórum | ⚪ | Tudo. Fora do menu desde 11/12/2026; melhoria futura com o escopo no épico #1018 | — |
  
 ---
  
