@@ -69,6 +69,19 @@ export function arquivoDoSlug(
   );
 }
 
+/**
+ * Âncora de um título, no mesmo formato do GitHub: minúsculas, sem
+ * pontuação, espaços viram hífen ("Essencial ou Completo?" → "essencial-ou-completo").
+ * Assim um link como `#as-etapas` funciona no GitHub e na plataforma.
+ */
+export function idDoTitulo(texto: string): string {
+  return texto
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-');
+}
+
 /** Título da página: o primeiro "# " do arquivo. */
 export function tituloDoConteudo(conteudo: string, padrao: string): string {
   const linha = conteudo.split('\n').find((l) => l.startsWith('# '));
@@ -131,9 +144,8 @@ export function resolverLinkDoGuia(
 
   if (destino === GUIA_NO_REPO || destino.startsWith(`${GUIA_NO_REPO}/`)) {
     const relativo = destino.slice(GUIA_NO_REPO.length + 1);
-    const arquivo = ehPasta
-      ? `${relativo ? `${relativo}/` : ''}README.md`
-      : relativo;
+    const pasta = relativo ? relativo + '/' : '';
+    const arquivo = ehPasta ? pasta + 'README.md' : relativo;
     if (arquivo.endsWith('.md')) {
       return {
         href: rotaDoSlug(slugDoArquivo(arquivo)) + sufixo,
@@ -154,26 +166,46 @@ export type VizinhosDaEtapa = {
   proxima: { href: string; arquivo: string } | null;
 };
 
-/** Arquivos de etapa ficam na raiz do guia e começam pelo número: "01-requisitos.md". */
-const ARQUIVO_DE_ETAPA = /^\d{2}-[a-z0-9-]+\.md$/;
+/**
+ * As etapas do guia, na ordem. Os nomes são fixos (documento de produto,
+ * seção 5.1, e issues #1030 a #1039): o arquivo de cada etapa tem de ter
+ * exatamente este nome para entrar na navegação "anterior / próxima".
+ */
+export const ETAPAS_DO_GUIA = [
+  '00-ideia-e-problema',
+  '01-requisitos',
+  '02-desenho-da-solucao',
+  '03-planejamento',
+  '04-formacao-da-equipe',
+  '05-preparacao-do-ambiente',
+  '06-desenvolvimento',
+  '07-qualidade-e-testes',
+  '08-entrega',
+  '09-encerramento',
+] as const;
 
 /**
- * Etapa anterior e próxima de uma página do guia.
- * Páginas que não são etapa (visão geral, exemplo, modelos) não têm vizinhos.
+ * Etapa anterior e próxima de uma página do guia, entre as etapas que já
+ * existem. Páginas que não são etapa (visão geral, exemplo, modelos) não têm
+ * vizinhos. Os endereços saem da lista fixa acima, nunca do nome lido do disco.
  */
 export function vizinhosDaEtapa(
   arquivos: string[],
   arquivoAtual: string
 ): VizinhosDaEtapa {
-  const etapas = arquivos.filter((a) => ARQUIVO_DE_ETAPA.test(a)).sort();
-  const indice = etapas.indexOf(arquivoAtual);
+  const publicadas = ETAPAS_DO_GUIA.filter((etapa) =>
+    arquivos.includes(`${etapa}.md`)
+  );
+  const indice = publicadas.findIndex(
+    (etapa) => `${etapa}.md` === arquivoAtual
+  );
   if (indice === -1) return { anterior: null, proxima: null };
 
-  const montar = (arquivo: string | undefined) =>
-    arquivo ? { href: rotaDoSlug(slugDoArquivo(arquivo)), arquivo } : null;
+  const montar = (etapa: string | undefined) =>
+    etapa ? { href: `${GUIA_ROTA}/${etapa}`, arquivo: `${etapa}.md` } : null;
 
   return {
-    anterior: montar(etapas[indice - 1]),
-    proxima: montar(etapas[indice + 1]),
+    anterior: montar(publicadas[indice - 1]),
+    proxima: montar(publicadas[indice + 1]),
   };
 }

@@ -298,8 +298,16 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 - **Links entre arquivos** viram links entre páginas (`exemplo.md` →
   `/dashboard/guide/exemplo`). Links para fora do guia (`docs/`,
   `CONTRIBUTING.md`) abrem o arquivo no GitHub, em nova aba.
-- **Etapa anterior / próxima** aparecem no fim de cada etapa (arquivos que
-  começam pelo número: `01-…`).
+- **Etapa anterior / próxima** aparecem no fim de cada etapa, entre as que
+  já existem. A ordem e os nomes dos arquivos são fixos, na lista
+  `ETAPAS_DO_GUIA` de `src/lib/guia.ts`: `00-ideia-e-problema.md`,
+  `01-requisitos.md`, `02-desenho-da-solucao.md`, `03-planejamento.md`,
+  `04-formacao-da-equipe.md`, `05-preparacao-do-ambiente.md`,
+  `06-desenvolvimento.md`, `07-qualidade-e-testes.md`, `08-entrega.md` e
+  `09-encerramento.md`. Arquivo com outro nome vira página, mas fica fora da
+  navegação.
+- **Âncoras:** os títulos ganham o mesmo `id` que o GitHub gera, então um
+  link como `#as-etapas` funciona nos dois lugares.
 - Endereço que não corresponde a um arquivo dá "página não encontrada";
   segmentos fora do padrão (`..`, maiúsculas) são recusados.
 - **Ainda não tem:** alternância Essencial/Completo na tela. Depende de como

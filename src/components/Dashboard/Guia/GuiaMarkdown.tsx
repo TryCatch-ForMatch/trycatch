@@ -9,7 +9,10 @@ type GuiaMarkdownProps = {
 };
 
 /** Mostra uma página do Guia de Projetos. O HTML cru do Markdown é ignorado. */
-export function GuiaMarkdown({ conteudo, arquivo }: GuiaMarkdownProps) {
+export function GuiaMarkdown({
+  conteudo,
+  arquivo,
+}: Readonly<GuiaMarkdownProps>) {
   return (
     <article className="text-base">
       <ReactMarkdown

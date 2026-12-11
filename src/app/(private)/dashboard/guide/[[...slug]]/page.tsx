@@ -23,7 +23,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-}: GuiaPageProps): Promise<Metadata> {
+}: Readonly<GuiaPageProps>): Promise<Metadata> {
   const { slug = [] } = await params;
   const pagina = lerPaginaDoGuia(slug);
 
@@ -34,7 +34,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function GuiaPage({ params }: GuiaPageProps) {
+export default async function GuiaPage({ params }: Readonly<GuiaPageProps>) {
   const { slug = [] } = await params;
   const pagina = lerPaginaDoGuia(slug);
   if (!pagina) notFound();

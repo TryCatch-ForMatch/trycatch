@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   arquivoDoSlug,
+  idDoTitulo,
   lerPaginaDoGuia,
   listarArquivosDoGuia,
   resolverLinkDoGuia,
@@ -114,6 +115,18 @@ describe('tituloDoConteudo', () => {
   });
 });
 
+describe('idDoTitulo', () => {
+  it.each([
+    ['As etapas', 'as-etapas'],
+    ['Essencial ou Completo?', 'essencial-ou-completo'],
+    ['Formação da equipe', 'formação-da-equipe'],
+    ['0 — Ideia e problema', '0--ideia-e-problema'],
+    ['  Por onde começar  ', 'por-onde-começar'],
+  ])('%s vira %s, como no GitHub', (titulo, id) => {
+    expect(idDoTitulo(titulo)).toBe(id);
+  });
+});
+
 describe('resolverLinkDoGuia', () => {
   it.each([
     ['exemplo.md', 'README.md', '/dashboard/guide/exemplo'],
@@ -194,6 +207,24 @@ describe('vizinhosDaEtapa', () => {
     expect(
       vizinhosDaEtapa(arquivos, '02-desenho-da-solucao.md').proxima
     ).toBeNull();
+  });
+
+  it('pula etapas que ainda não foram escritas', () => {
+    expect(
+      vizinhosDaEtapa(
+        ['00-ideia-e-problema.md', '03-planejamento.md'],
+        '03-planejamento.md'
+      ).anterior
+    ).toEqual({
+      href: '/dashboard/guide/00-ideia-e-problema',
+      arquivo: '00-ideia-e-problema.md',
+    });
+  });
+
+  it('ignora arquivo numerado que não está na lista de etapas', () => {
+    expect(
+      vizinhosDaEtapa(['01-requisitos.md', '10-extra.md'], '10-extra.md')
+    ).toEqual({ anterior: null, proxima: null });
   });
 
   it('não tem vizinhos fora das etapas', () => {

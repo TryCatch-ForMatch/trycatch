@@ -40,6 +40,46 @@ describe('criarComponentesDoGuia', () => {
     expect(screen.getByText('codigo').tagName).toBe('CODE');
   });
 
+  it('dá aos títulos o mesmo id do GitHub, com sufixo quando se repetem', () => {
+    const c = criarComponentesDoGuia('README.md');
+    const H1 = c.h1 as ComponentType<Props>;
+    const H2 = c.h2 as ComponentType<Props>;
+    const H3 = c.h3 as ComponentType<Props>;
+    render(
+      <>
+        <H1>Guia de Projetos</H1>
+        <H2>
+          Essencial ou <strong>Completo</strong>?
+        </H2>
+        <H3>Exemplo</H3>
+        <H3>Exemplo</H3>
+      </>
+    );
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAttribute(
+      'id',
+      'guia-de-projetos'
+    );
+    expect(screen.getByRole('heading', { level: 2 })).toHaveAttribute(
+      'id',
+      'essencial-ou-completo'
+    );
+    const [primeiro, segundo] = screen.getAllByRole('heading', { level: 3 });
+    expect(primeiro).toHaveAttribute('id', 'exemplo');
+    expect(segundo).toHaveAttribute('id', 'exemplo-1');
+  });
+
+  it('mantém o número inicial da lista numerada, inclusive o zero', () => {
+    const Ol = pegar('ol');
+    const Li = pegar('li');
+    render(
+      <Ol start={0}>
+        <Li>Ideia</Li>
+      </Ol>
+    );
+    expect(screen.getByRole('list')).toHaveAttribute('start', '0');
+  });
+
   it('mostra listas comuns com marcador e listas de tarefa sem', () => {
     const Ul = pegar('ul');
     const Ol = pegar('ol');
