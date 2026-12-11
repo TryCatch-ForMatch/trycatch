@@ -3,8 +3,13 @@ import { prisma } from '@/lib/prisma';
 import { checkAuth } from '@/lib/check-auth';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { logger } from '@/lib/logger';
+import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
 
 export async function GET(request: NextRequest) {
+  // Sem isto a rota era pública: o middleware não roda em /api.
+  const auth = await checkAuth();
+  if (!auth.authorized) return auth.response;
+
   const { searchParams } = new URL(request.url);
   const userId = searchParams.get('userId');
   const skillId = searchParams.get('skillId');
@@ -30,7 +35,7 @@ export async function GET(request: NextRequest) {
     if (skillId) {
       const users = await prisma.userSkill.findMany({
         where: { skillId },
-        include: { user: true },
+        include: { user: { select: PUBLIC_USER_SELECT } },
       });
       return NextResponse.json(users, { status: 200 });
     }

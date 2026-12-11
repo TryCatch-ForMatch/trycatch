@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { checkAuth } from '@/lib/check-auth';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { logger } from '@/lib/logger';
+import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
 
 const userSkillSchema = z.object({
   userId: z.string(),
@@ -98,7 +99,7 @@ export async function GET() {
   try {
     const allUserSkills = await prisma.userSkill.findMany({
       include: {
-        user: true,
+        user: { select: PUBLIC_USER_SELECT },
         skill: true,
       },
     });

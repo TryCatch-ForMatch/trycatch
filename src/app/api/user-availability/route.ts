@@ -4,6 +4,7 @@ import { checkAuth } from '@/lib/check-auth';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
+import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
 import { userAvailabilitySchema } from '@/lib/validations/availability.schema';
 
 export type { UserAvailabilityInput } from '@/lib/validations/availability.schema';
@@ -17,14 +18,11 @@ export async function GET() {
   try {
     const availabilities = await prisma.userAvailability.findMany({
       include: {
+        // Sem e-mail, redes e bio: eles só aparecem por escolha da pessoa, no
+        // portfólio (`showEmail`, `showGithub`, `showLinkedin`).
         user: {
           select: {
-            name: true,
-            email: true,
-            avatar: true,
-            linkedin: true,
-            github: true,
-            bio: true,
+            ...PUBLIC_USER_SELECT,
             skills: {
               select: {
                 skill: {
