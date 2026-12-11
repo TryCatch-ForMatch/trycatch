@@ -129,9 +129,10 @@ custos.
 5. Responsabilidade por custos externos é declarada no cadastro e é das partes.
 Isso mantém o escopo negativo válido: registrar valor não é intermediar valor.
 
-> **Atualização de 11/12/2026:** o valor do projeto saiu da interface, porque no
-> início não há projetos remunerados. A distinção acima continua valendo para
-> quando ele voltar. Ver `docs/02 - produto/backlog-melhorias-futuras.md`,
+> **Atualização de 11/12/2026:** o valor do projeto saiu da interface. O
+> TryCatch se apresenta como uma comunidade gratuita, com o objetivo de
+> contribuir com o desenvolvimento de cada pessoa, e os textos não falam de
+> remuneração. A distinção acima continua valendo para quando o valor voltar. Ver `docs/02 - produto/backlog-melhorias-futuras.md`,
 > seção 2.1.
  
 ---

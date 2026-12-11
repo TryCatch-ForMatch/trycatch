@@ -5,7 +5,7 @@
 #### Documento de origem: Documento Estratégico — Plano Geral de Comunicação
 ________________________________________
 ### 1. Objetivo do Documento
-Este documento define a estrutura, os objetivos e as mensagens-chave das páginas institucionais de apresentação do projeto TryCatch 4Match, abrangendo:
+Este documento define a estrutura, os objetivos e as mensagens-chave das páginas institucionais de apresentação do projeto TryCatch, abrangendo:
 -	Página Sobre;
 -	Página Como funciona;
 -	Página Para quem é.
@@ -22,13 +22,13 @@ Além dos princípios gerais de comunicação do projeto, estas páginas devem o
 ________________________________________
 ### 3. Estrutura — Página Sobre o Projeto
 #### 3.1 Objetivo da Página
-Apresentar o TryCatch 4Match de forma institucional, explicando sua origem, propósito e valores centrais.
+Apresentar o TryCatch de forma institucional, explicando sua origem, propósito e valores centrais.
 #### 3.2 Público-alvo
 -	Pessoas em início de carreira ou em transição para tecnologia;
 -	Profissionais experientes interessados em mentoria;
 -	Empresas e clientes interessados em compreender o modelo da plataforma.
 #### 3.3 Mensagem Central
-O TryCatch 4Match é uma plataforma colaborativa que promove o desenvolvimento de projetos reais, conectando pessoas em diferentes estágios de carreira por meio de processos organizados, transparentes e orientados à qualidade.
+O TryCatch é uma plataforma colaborativa que promove o desenvolvimento de projetos reais, conectando pessoas em diferentes estágios de carreira por meio de processos organizados, transparentes e orientados à qualidade.
 #### 3.4 Atributos de Qualidade a Comunicar
 -	Propósito claro;
 -	Organização;
@@ -42,7 +42,7 @@ Explicar, de forma clara e sequencial, como a plataforma funciona do primeiro co
 -	Pessoas interessadas em participar de projetos;
 -	Empresas e clientes com demandas reais.
 #### 4.3 Mensagem Central
-A participação no TryCatch 4Match ocorre por meio de etapas bem definidas, desde o ingresso controlado na plataforma até a formação de equipes, execução dos projetos e entrega final.
+A participação no TryCatch ocorre por meio de etapas bem definidas, desde o ingresso controlado na plataforma até a formação de equipes, execução dos projetos e entrega final.
 #### 4.4 Atributos de Qualidade a Comunicar
 -	Processo;
 -	Critério;
@@ -57,7 +57,7 @@ Deixar explícito para quais perfis de usuário a plataforma é indicada, evitan
 -	Profissionais experientes interessados em mentorar;
 -	Empresas e clientes com projetos reais.
 #### 5.3 Mensagem Central
-O TryCatch 4Match é destinado a pessoas e organizações que valorizam aprendizado prático, colaboração real e desenvolvimento de soluções digitais com responsabilidade técnica.
+O TryCatch é destinado a pessoas e organizações que valorizam aprendizado prático, colaboração real e desenvolvimento de soluções digitais com responsabilidade técnica.
 #### 5.4 Atributos de Qualidade a Comunicar
 -	Clareza de público;
 -	Inclusão;

@@ -4,7 +4,7 @@ import { ContactForm } from '@/components/form/ContactForm/ContactForm';
 export const metadata: Metadata = {
   title: 'Contato',
   description:
-    'Envie dúvidas, sugestões ou mensagens para a equipe do TryCatch For Match.',
+    'Envie dúvidas, sugestões ou mensagens para a equipe do TryCatch.',
 };
 
 export default function ContactPage() {

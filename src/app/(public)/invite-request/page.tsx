@@ -4,7 +4,7 @@ import { InviteRequestForm } from '@/components/form/InviteRequest/InviteRequest
 export const metadata: Metadata = {
   title: 'Solicitar convite',
   description:
-    'Solicite seu convite para participar do TryCatch For Match como membro ou mentor.',
+    'Solicite seu convite para participar do TryCatch como membro ou mentor.',
 };
 
 type InviteRequestPageProps = {
@@ -35,8 +35,8 @@ export default async function InviteRequestPage({
             </h1>
 
             <p className="text-sm text-muted-foreground md:text-base">
-              O TryCatch 4Match é uma plataforma colaborativa criada para
-              conectar pessoas em diferentes níveis de experiência, promovendo
+              O TryCatch é uma plataforma colaborativa criada para conectar
+              pessoas em diferentes níveis de experiência, promovendo
               aprendizado prático, colaboração e troca de experiências.
               <br />
               <br />

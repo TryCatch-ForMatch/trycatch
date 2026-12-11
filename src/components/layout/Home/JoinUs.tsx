@@ -17,11 +17,11 @@ export default function JoinUs() {
 
           <Button
             asChild
-            className="col-start-2 col-end-4 mt-6 h-[31px] w-[140px] justify-self-center rounded-[42px] bg-gray-400 hover:bg-gray-400/90 md:col-start-3 md:col-end-5 md:h-[34px] md:w-[155px] lg:col-span-12 lg:h-[43px] lg:w-[170px] lg:justify-self-auto xl:h-12 xl:w-[177px] xxl:mt-14 xxl:h-[59px] xxl:w-[207px]"
+            className="col-start-2 col-end-4 mt-6 h-[31px] min-w-[140px] justify-self-center rounded-[42px] bg-gray-400 hover:bg-gray-400/90 md:col-start-3 md:col-end-5 md:h-[34px] md:min-w-[155px] lg:col-span-12 lg:h-[43px] lg:min-w-[170px] lg:justify-self-start xl:h-12 xl:min-w-[177px] xxl:mt-14 xxl:h-[59px] xxl:min-w-[207px]"
           >
             <Link href="/how-to-join">
               <span className="px-[13px] py-[9px] text-[14px] md:text-[16px] lg:px-5 lg:py-3.5 xl:px-6 xl:py-4 xxl:px-[31px] xxl:py-[21px] xxl:text-[18px]">
-                Começar
+                Como fazer parte
               </span>
             </Link>
           </Button>

@@ -101,9 +101,9 @@ export default function AboutUs() {
             </h3>
 
             <p className="text-[14px] leading-[140%] text-white md:text-[16px] xxl:text-[18px]">
-              Construímos uma rede colaborativa onde diferentes áreas se
-              conectam em projetos reais para desenvolver soluções digitais
-              junto a empresas ou iniciativas independentes.
+              Construímos uma comunidade gratuita onde pessoas de diferentes
+              áreas se conectam em projetos reais, aprendem juntas e evoluem a
+              cada entrega.
             </p>
           </div>
 

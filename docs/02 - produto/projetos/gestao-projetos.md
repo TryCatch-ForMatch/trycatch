@@ -92,8 +92,9 @@ Representa qual usuário assumiu qual parte da stack.
 -   Deve possuir deadline definido.
 -   ~~Percentual total de ProjectStack deve somar 100%.~~ **Suspensa em
     11/12/2026:** o valor do projeto e o percentual das stacks saíram da
-    interface e deixaram de ser exigidos, porque não há projetos remunerados
-    no início e o percentual travava a formação das equipes. As colunas
+    interface e deixaram de ser exigidos, porque o foco do TryCatch é o
+    desenvolvimento de cada pessoa, não o valor do projeto, e o percentual
+    travava a formação das equipes. As colunas
     continuam no banco. Motivo e condições para voltar em
     [`backlog-melhorias-futuras.md`](../backlog-melhorias-futuras.md), seção 2.1.
 -   Apenas o owner ou o ADMIN podem alterar o status manualmente (seção 6.2).
