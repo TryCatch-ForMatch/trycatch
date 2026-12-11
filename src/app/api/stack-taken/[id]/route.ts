@@ -7,6 +7,7 @@ import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
+import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
 
 const updateStackTakenSchema = z.object({
   projectStackId: z.string().min(1, 'ID inválido.'),
@@ -52,7 +53,7 @@ export async function GET(
         stack: true,
         project: true,
         projectStack: true,
-        user: true,
+        user: { select: PUBLIC_USER_SELECT },
       },
     });
 

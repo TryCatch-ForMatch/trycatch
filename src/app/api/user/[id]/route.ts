@@ -23,26 +23,54 @@ const updateUserSchema = z.object({
   bio: z.string().optional(),
 });
 
+// Início comum do GET e do DELETE: sessão ativa, id válido e acesso só da
+// própria pessoa ou do ADMIN.
+async function authorizeSelfOrAdmin(rawId: string, deniedMessage: string) {
+  const { authorized, response, session } = await checkAuth({
+    allowedRoles: ROLE_GROUPS.ALL,
+  });
+  if (!authorized || !session) return { denied: response };
+
+  const idParse = idSchema.safeParse(rawId);
+  if (!idParse.success) {
+    return {
+      denied: buildResponse({
+        success: false,
+        message: MESSAGES.GENERAL.INVALID_ID,
+        status: 400,
+      }),
+    };
+  }
+
+  const id = idParse.data;
+  if (session.user.id !== id && session.user.role !== 'ADMIN') {
+    return {
+      denied: buildResponse({
+        success: false,
+        message: MESSAGES.AUTH.UNAUTHORIZED,
+        status: 403,
+        errors: [deniedMessage],
+      }),
+    };
+  }
+
+  return { id };
+}
+
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const params = await context.params;
-  const { authorized, response, session } = await checkAuth({
-    allowedRoles: ROLE_GROUPS.ALL,
-  });
-  if (!authorized || !session) return response;
+  // O cadastro completo tem e-mail, papel e preferências: só a própria pessoa
+  // e o ADMIN veem. Para outras pessoas, o perfil público é o portfólio.
+  const access = await authorizeSelfOrAdmin(
+    params.id,
+    'Acesso negado. Você só pode ver o seu próprio cadastro.'
+  );
+  if ('denied' in access) return access.denied;
+  const { id } = access;
 
-  const idParse = idSchema.safeParse(params.id);
-  if (!idParse.success) {
-    return buildResponse({
-      success: false,
-      message: MESSAGES.GENERAL.INVALID_ID,
-      status: 400,
-    });
-  }
-
-  const id = idParse.data;
   try {
     const user = await prisma.user.findUnique({
       where: { id },
@@ -190,30 +218,12 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> }
 ) {
   const params = await context.params;
-  const { authorized, response, session } = await checkAuth({
-    allowedRoles: ROLE_GROUPS.ALL,
-  });
-  if (!authorized || !session) return response;
-
-  const idParse = idSchema.safeParse(params.id);
-  if (!idParse.success) {
-    return buildResponse({
-      success: false,
-      message: MESSAGES.GENERAL.INVALID_ID,
-      status: 400,
-    });
-  }
-
-  const id = idParse.data;
-
-  if (session.user.id !== id && session.user.role !== 'ADMIN') {
-    return buildResponse({
-      success: false,
-      message: MESSAGES.AUTH.UNAUTHORIZED,
-      status: 403,
-      errors: ['Acesso negado. Você só pode excluir seu próprio perfil.'],
-    });
-  }
+  const access = await authorizeSelfOrAdmin(
+    params.id,
+    'Acesso negado. Você só pode excluir seu próprio perfil.'
+  );
+  if ('denied' in access) return access.denied;
+  const { id } = access;
 
   try {
     const userExists = await prisma.user.findUnique({ where: { id } });
