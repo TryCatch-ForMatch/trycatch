@@ -311,8 +311,10 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 ## 13. Status e Próximos Passos
 
 - **Status:** planejado.
-- **Acompanhamento:** épico no GitHub Projects, com uma issue por etapa,
-  mais os modelos, o projeto de exemplo e a área pública.
+- **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
+  - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
+  - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;
+  - [#1040](https://github.com/TryCatch-ForMatch/trycatch/issues/1040) — área pública `/guia` na plataforma.
 - **Evoluções futuras** (fora deste escopo):
   - link para a etapa certa no cadastro de projeto;
   - checklist das etapas na página do projeto;
