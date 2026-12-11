@@ -5,6 +5,7 @@ import { NextResponse, NextRequest } from 'next/server';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
+import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
 import { userAvailabilityUpdateSchema } from '@/lib/validations/availability.schema';
 
 const idSchema = z.string().min(25, 'ID inválido').max(36, 'ID inválido');
@@ -37,16 +38,11 @@ export async function GET(
     const availability = await prisma.userAvailability.findUnique({
       where: { id: availabilityId },
       include: {
+        // Sem e-mail, redes e bio: eles só aparecem por escolha da pessoa, no
+        // portfólio (`showEmail`, `showGithub`, `showLinkedin`).
         user: {
           select: {
-            name: true,
-            email: true,
-            avatar: true,
-            linkedin: true,
-            github: true,
-            bio: true,
-          },
-          include: {
+            ...PUBLIC_USER_SELECT,
             skills: {
               select: {
                 skill: {

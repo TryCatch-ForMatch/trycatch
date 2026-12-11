@@ -230,7 +230,7 @@ Encontradas na revisão de outubro e corrigidas antes de serem documentadas.
 
 | Documento | Divergência | Resolução |
 |---|---|---|
-| `perfis-usuario.md` (o e-mail só aparece com `showEmail`) e `governanca-dados-lgpd.md`, seção 9 | `GET /api/stack-taken/[id]`, `GET /api/user-skill` e `GET /api/user/[id]` devolviam a qualquer pessoa logada o cadastro de outras pessoas, com e-mail, papel e preferências. `GET /api/user-skill/[id]` fazia o mesmo **sem exigir login** | Pessoas citadas saem só com `id`, nome e avatar (`PUBLIC_USER_SELECT`). `GET /api/user/[id]` só para a própria pessoa e o ADMIN. `GET /api/user-skill/[id]` passa a exigir login |
+| `perfis-usuario.md` (o e-mail só aparece com `showEmail`) e `governanca-dados-lgpd.md`, seção 9 | `GET /api/stack-taken/[id]`, `GET /api/user-skill` e `GET /api/user/[id]` devolviam a qualquer pessoa logada o cadastro de outras pessoas, com e-mail, papel e preferências. `GET /api/user-skill/[id]` fazia o mesmo **sem exigir login**. `GET /api/user-availability` e `GET /api/user-availability/[id]` devolviam e-mail, GitHub, LinkedIn e bio, ignorando `showEmail`, `showGithub` e `showLinkedin` | Pessoas citadas saem só com `id`, nome e avatar (`PUBLIC_USER_SELECT`); a disponibilidade mantém as skills. `GET /api/user/[id]` só para a própria pessoa e o ADMIN. `GET /api/user-skill/[id]` passa a exigir login |
  
 ---
  
@@ -283,8 +283,8 @@ documento de produto novo; ao descobrir divergência.
 | 01/12/2026 | Feedback: schema do ciclo v2 pronto (#911) — `rating` removido, eixos atualizados, `completedAt`, denúncias e liberações |
 | 03/12/2026 | Feedback: envio da avaliação no formato v2 (#912) e rota de pendências (#913) |
 | 04/12/2026 | Feedback: rota de registro de denúncia (#916) |
-| 11/12/2026 | Seção 6.5: rotas que expunham e-mail e cadastro de outras pessoas corrigidas |
 | 11/12/2026 | Fórum fora do menu (épico #1018); valor e percentual dos projetos fora da interface; criado `backlog-melhorias-futuras.md` |
+| 11/12/2026 | Seção 6.5: rotas que expunham e-mail e cadastro de outras pessoas corrigidas |
 | 07/12/2026 | Feedback: seção Pendentes de `/dashboard/feedbacks`, com o formulário de avaliação (#918) |
 | 07/12/2026 | Dashboard do membro: aviso de avaliações pendentes (#973) |
 | 08/12/2026 | Feedback: rotas de avaliações recebidas e de publicação de texto (#914) |

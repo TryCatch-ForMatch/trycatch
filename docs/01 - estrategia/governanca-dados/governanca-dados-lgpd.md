@@ -276,13 +276,15 @@ expectativa de privacidade que depois seja quebrada.
 > padrão em todo o projeto (`omit` global em `src/lib/prisma.ts`). Os demais
 > campos pessoais continuam exigindo `select` explícito em cada rota.
 >
-> ✅ **Correção de 11/12/2026:** quatro rotas de leitura devolviam o cadastro
-> inteiro de outras pessoas, com e-mail (ignorando o `showEmail`), papel, conta
-> ativa e preferências:
-> - `GET /api/stack-taken/[id]`;
-> - `GET /api/user-skill`;
-> - `GET /api/user-skill/[id]`, que **nem exigia login**;
-> - `GET /api/user/[id]`.
+> ✅ **Correção de 11/12/2026:** seis rotas de leitura devolviam dados de
+> outras pessoas que elas não escolheram mostrar:
+> - `GET /api/stack-taken/[id]`, `GET /api/user-skill` e `GET /api/user/[id]`:
+>   o cadastro inteiro, com e-mail (ignorando o `showEmail`), papel, conta
+>   ativa e preferências;
+> - `GET /api/user-skill/[id]`: o mesmo, e **nem exigia login**;
+> - `GET /api/user-availability` e `GET /api/user-availability/[id]`: e-mail,
+>   GitHub, LinkedIn e bio, ignorando `showEmail`, `showGithub` e
+>   `showLinkedin`.
 >
 > Quando a resposta cita uma pessoa em outro recurso, ela agora sai só com
 > `id`, nome e avatar (`PUBLIC_USER_SELECT`, em `src/lib/public-user-select.ts`).
