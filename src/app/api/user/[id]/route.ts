@@ -43,6 +43,18 @@ export async function GET(
   }
 
   const id = idParse.data;
+
+  // O cadastro completo tem e-mail, papel e preferências: só a própria pessoa
+  // e o ADMIN veem. Para outras pessoas, o perfil público é o portfólio.
+  if (session.user.id !== id && session.user.role !== 'ADMIN') {
+    return buildResponse({
+      success: false,
+      message: MESSAGES.AUTH.UNAUTHORIZED,
+      status: 403,
+      errors: ['Acesso negado. Você só pode ver o seu próprio cadastro.'],
+    });
+  }
+
   try {
     const user = await prisma.user.findUnique({
       where: { id },

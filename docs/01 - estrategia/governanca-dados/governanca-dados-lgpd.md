@@ -275,6 +275,19 @@ expectativa de privacidade que depois seja quebrada.
 > ✅ **SEC-03 resolvida (PR #719):** o hash da senha é omitido de `User` por
 > padrão em todo o projeto (`omit` global em `src/lib/prisma.ts`). Os demais
 > campos pessoais continuam exigindo `select` explícito em cada rota.
+>
+> ✅ **Correção de 11/12/2026:** quatro rotas de leitura devolviam o cadastro
+> inteiro de outras pessoas, com e-mail (ignorando o `showEmail`), papel, conta
+> ativa e preferências:
+> - `GET /api/stack-taken/[id]`;
+> - `GET /api/user-skill`;
+> - `GET /api/user-skill/[id]`, que **nem exigia login**;
+> - `GET /api/user/[id]`.
+>
+> Quando a resposta cita uma pessoa em outro recurso, ela agora sai só com
+> `id`, nome e avatar (`PUBLIC_USER_SELECT`, em `src/lib/public-user-select.ts`).
+> O cadastro completo em `GET /api/user/[id]` ficou restrito à própria pessoa
+> e ao ADMIN. Rotas novas que citem pessoas devem usar a mesma constante.
  
 ---
  
@@ -333,3 +346,4 @@ Alinhado a:
 | v2.3 | Textos públicos derivados: `politica-de-privacidade.md` e `termos-de-uso.md` (02/11/2026) |
 | v2.2 | Seção 9: conta desativada não autentica e a sessão é revalidada (PR #889); regras 6.6 a 6.8 aplicadas nas respostas de API (PR #891) (25/10/2026) |
 | v2.4 | Seção 6.8: publicação de texto passa a ser decisão só do avaliado, com aviso prévio a quem escreve (#988, 08/12/2026) |
+| v2.5 | Seção 9: rotas que expunham e-mail e cadastro de outras pessoas corrigidas; `PUBLIC_USER_SELECT` como padrão (11/12/2026) |

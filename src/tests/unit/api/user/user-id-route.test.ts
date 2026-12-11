@@ -107,6 +107,30 @@ describe('GET /api/user/[id]', () => {
     });
   });
 
+  it('não mostra o cadastro de outra pessoa a quem não é ADMIN', async () => {
+    authorizeUser(otherUserId);
+
+    // A rota só devolve undefined sem sessão; aqui sempre há uma.
+    const response = (await GET(createRequest(), createContext()))!;
+    const body = await response.json();
+
+    expect(response.status).toBe(403);
+    expect(body.errors).toContain(
+      'Acesso negado. Você só pode ver o seu próprio cadastro.'
+    );
+    expect(prisma.user.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('deixa o ADMIN ver o cadastro de outra pessoa', async () => {
+    authorizeUser(otherUserId, 'ADMIN');
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({ id: userId });
+
+    // A rota só devolve undefined sem sessão; aqui sempre há uma.
+    const response = (await GET(createRequest(), createContext()))!;
+
+    expect(response.status).toBe(200);
+  });
+
   it('retorna 400 quando id é inválido', async () => {
     const response = await GET(createRequest(), createContext('short'));
     const body = await response.json();

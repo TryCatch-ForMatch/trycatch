@@ -3,7 +3,7 @@
  */
 
 import { NextRequest } from 'next/server';
-import { DELETE, PUT } from '@/app/api/stack-taken/[id]/route';
+import { DELETE, GET, PUT } from '@/app/api/stack-taken/[id]/route';
 import { MESSAGES } from '@/constants/messages';
 import { checkAuth } from '@/lib/check-auth';
 import { checkProjectStatus } from '@/lib/check-project-status';
@@ -165,5 +165,19 @@ describe('DELETE /api/stack-taken/[id]', () => {
 
     expect(response.status).toBe(404);
     expect(deleteStackTaken).not.toHaveBeenCalled();
+  });
+});
+
+describe('GET /api/stack-taken/[id]', () => {
+  it('devolve de quem assumiu só nome e avatar, sem e-mail', async () => {
+    findStackTaken.mockResolvedValue({ id: 'taken-1' });
+
+    const response = (await GET({} as NextRequest, context)) as Response;
+
+    expect(response.status).toBe(200);
+    const { include } = findStackTaken.mock.calls[0][0];
+    expect(include.user).toEqual({
+      select: { id: true, name: true, avatar: true },
+    });
   });
 });
