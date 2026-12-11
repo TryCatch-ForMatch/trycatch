@@ -1,57 +1,48 @@
 'use client';
-import { useState, useEffect, useCallback } from 'react';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { queryKeys } from '@/hooks/api/query-keys';
 import { ISkillsProps, IUserSkills } from '@/types/interface/ISkills';
 
 export function useSkills() {
-  const [allSkills, setAllSkills] = useState<ISkillsProps[]>([]);
-  const [allUserSkills, setAllUserSkills] = useState<IUserSkills[]>([]);
-  const [loadingSkills, setLoadingSkills] = useState(false);
+  const queryClient = useQueryClient();
 
-  const fetchAllSkills = useCallback(async () => {
-    setLoadingSkills(true);
-
-    try {
+  const skillsQuery = useQuery<ISkillsProps[]>({
+    queryKey: queryKeys.skills,
+    queryFn: async () => {
       const response = await apiTryCatch.get('/skill');
-      setAllSkills(response.data);
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoadingSkills(false);
-    }
-  }, []);
+      return response.data;
+    },
+  });
 
-  const userLoggedSkills = useCallback(async () => {
-    setLoadingSkills(true);
-    try {
+  const userSkillsQuery = useQuery<IUserSkills[]>({
+    queryKey: ['user', 'me', 'skills'],
+    queryFn: async () => {
       const response = await apiTryCatch.get('/user/me');
-      setAllUserSkills(response.data.skills);
       return response.data.skills;
-    } catch (err) {
-      console.log(err);
-    } finally {
-      setLoadingSkills(false);
-    }
-  }, []);
+    },
+  });
 
-  async function registerSkills(data: ISkillsProps) {
-    const response = await apiTryCatch.post('/skill', data);
+  const registerMutation = useMutation<ISkillsProps, Error, Partial<ISkillsProps>>({
+    mutationFn: async (data) => {
+      const response = await apiTryCatch.post('/skill', data);
+      return response.data.data ?? response.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.skills });
+    },
+  });
 
-    setAllSkills((current) => [...current, response.data.data]);
-
-    return response.data.data;
-  }
-
-  useEffect(() => {
-    fetchAllSkills();
-    userLoggedSkills();
-  }, [fetchAllSkills, userLoggedSkills]);
+  const error =
+    skillsQuery.error ?? userSkillsQuery.error ?? registerMutation.error ?? null;
 
   return {
-    allSkills,
-    fetchAllSkills,
-    loadingSkills,
-    registerSkills,
-    allUserSkills,
+    allSkills: skillsQuery.data ?? [],
+    fetchAllSkills: skillsQuery.refetch,
+    loadingSkills: skillsQuery.isLoading || userSkillsQuery.isLoading,
+    registerSkills: registerMutation.mutateAsync,
+    allUserSkills: userSkillsQuery.data ?? [],
+    error,
   };
 }
