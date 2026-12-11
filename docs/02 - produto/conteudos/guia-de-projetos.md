@@ -166,13 +166,17 @@ acrescentar se o projeto crescer.
 - até 3 pessoas;
 - sem dados pessoais, pagamentos ou integração com sistemas de terceiros.
 
-Fora disso, use o **Completo**. Na dúvida, comece pelo Essencial e suba de
-nível na etapa que pedir.
+Fora disso, use o **Completo**. Um critério que ainda não se sabe conta
+como não atendido: se não está claro se o projeto vai lidar com dados
+pessoais, por exemplo, use o Completo nas etapas que tratam disso
+(requisitos, desenho e qualidade). Quando todos os critérios valem, comece
+pelo Essencial e suba de nível na etapa que pedir, se o projeto crescer.
 
 ### 5.4 O cálculo da equipe (etapa 4)
 
-É o ponto mais diferenciado do guia: quase nenhum material ensina, e é o que
-evita projetos que param no meio. O guia ensina a fórmula e as saídas:
+É o ponto mais diferenciado do guia: quase nenhum material ensina, e um
+prazo realista diminui o risco de o projeto parar no meio. O guia ensina a
+fórmula e as saídas:
 
 > - **Esforço:** 30 histórias × 6 h em média = 180 h, mais 30% de margem
 >   para imprevistos = **234 h**.
