@@ -40,7 +40,7 @@ Campos principais:
 -   name
 -   description
 -   deadline
--   totalValue
+-   totalValue (fora da interface desde 11/12/2026; ver a seção 6.1)
 -   status (BUSCANDO, EM_ANDAMENTO, CONCLUIDO)
 -   createdAt
 -   updatedAt
@@ -74,7 +74,9 @@ Define quais habilidades são desejadas no projeto.
 
 ### 5.2 ProjectStack
 
-Define stacks tecnológicas e percentual de responsabilidade.
+Define as stacks tecnológicas do projeto. Cada stack é uma vaga na equipe.
+O campo `percentage` (percentual de responsabilidade) continua no banco, mas
+saiu da interface em 11/12/2026 (seção 6.1).
 
 ### 5.3 StackTaken
 
@@ -88,7 +90,12 @@ Representa qual usuário assumiu qual parte da stack.
 
 -   Todo projeto deve possuir descrição clara.
 -   Deve possuir deadline definido.
--   Percentual total de ProjectStack deve somar 100%.
+-   ~~Percentual total de ProjectStack deve somar 100%.~~ **Suspensa em
+    11/12/2026:** o valor do projeto e o percentual das stacks saíram da
+    interface e deixaram de ser exigidos, porque não há projetos remunerados
+    no início e o percentual travava a formação das equipes. As colunas
+    continuam no banco. Motivo e condições para voltar em
+    [`backlog-melhorias-futuras.md`](../backlog-melhorias-futuras.md), seção 2.1.
 -   Apenas o owner ou o ADMIN podem alterar o status manualmente (seção 6.2).
 -   Feedback só é permitido após status CONCLUIDO.
 
@@ -116,9 +123,9 @@ trabalhar antes de estar completa.
 -   Só pode ser concluído se estiver em status EM_ANDAMENTO.
 -   Todas as stacks devem estar assumidas para permitir encerramento. Se a
     produção começou com vagas e elas não foram preenchidas, o owner remove
-    as stacks vagas na edição do projeto e redistribui o percentual entre as
-    que ficaram (a soma continua 100%, seção 6.1). Enquanto houver vaga, o
-    detalhe do projeto mostra esse aviso no lugar do botão de concluir.
+    as stacks vagas na edição do projeto. Enquanto houver vaga, o detalhe do
+    projeto mostra esse aviso no lugar do botão de concluir. (Até 11/12/2026,
+    era preciso também redistribuir o percentual; ver a seção 6.1.)
 -   Após concluído, o projeto não pode retornar para EM_ANDAMENTO (salvo
     regra futura específica).
 -   O ADMIN pode designar uma stack livre a qualquer pessoa com a conta
@@ -139,7 +146,7 @@ O owner pode editar livremente:
 -   name
 -   description
 -   deadline
--   totalValue
+-   totalValue (fora da interface desde 11/12/2026, seção 6.1)
 -   skills
 -   stacks
 
@@ -149,7 +156,7 @@ O owner NÃO pode mais alterar:
 
 -   name
 -   deadline
--   totalValue
+-   totalValue (fora da interface desde 11/12/2026, seção 6.1)
 -   skills
 -   stacks
 -   descrição original
@@ -233,7 +240,7 @@ da mudança; a notificação é o aviso ativo. As duas se complementam.
 
 ## 8. Riscos Identificados
 
--   Má distribuição percentual de stack
+-   Má distribuição percentual de stack (suspenso com o percentual; seção 6.1)
 -   Projetos criados sem equipe mínima
 -   Encerramento prematuro para gerar feedback
 -   Alterações indevidas após formação de equipe

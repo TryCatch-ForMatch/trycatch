@@ -47,7 +47,9 @@ Explicar, em poucas linhas, o que é a plataforma e qual problema ela resolve.
 #### Mensagem central:
 O TryCatch 4Match é uma rede colaborativa que conecta pessoas a projetos reais, promovendo aprendizado prático, mentoria e desenvolvimento de soluções digitais.
 
-A plataforma permite que projetos sejam desenvolvidos por times colaborativos, com ou sem remuneração, possibilitando a divisão transparente de responsabilidades e resultados.
+A plataforma permite que projetos sejam desenvolvidos por times colaborativos, com divisão transparente de responsabilidades e resultados.
+
+> **Atualização de 11/12/2026:** saiu daqui o "com ou sem remuneração". Nesta fase não há projetos remunerados, e o valor do projeto saiu da plataforma (`docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1). Os textos não devem citar remuneração até a funcionalidade voltar.
 #### Atributos de qualidade a comunicar:
 -	Propósito claro;
 -	Aprendizado estruturado;

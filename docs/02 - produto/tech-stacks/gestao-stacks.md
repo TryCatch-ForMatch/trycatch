@@ -41,7 +41,9 @@ Campos:
 
 ## 4. Entidade ProjectStack
 
-Representa a porcentagem da stack dentro do projeto.
+Representa uma stack que o projeto precisa: cada uma é uma vaga na equipe.
+O campo `percentage` (porcentagem da stack dentro do projeto) continua no
+banco, mas está fora da interface desde 11/12/2026.
 
 Campos: 
 - projectId 
@@ -49,7 +51,9 @@ Campos:
 - percentage
 
 Regras: 
-- Percentual total do projeto deve ser 100% 
+- ~~Percentual total do projeto deve ser 100%~~ — suspensa em 11/12/2026: o
+  percentual saiu da interface e não é mais exigido (ver
+  `backlog-melhorias-futuras.md`, seção 2.1)
 - Cada stack pode aparecer apenas uma vez por projeto
 
 ------------------------------------------------------------------------
@@ -88,7 +92,7 @@ Feedback pode ser vinculado a stackTakenId para avaliação contextual.
 ## 8. Riscos Identificados
 
 -   Concentração excessiva de responsabilidade em um usuário
--   Percentuais inconsistentes
+-   Percentuais inconsistentes (suspenso com o percentual, 11/12/2026)
 -   Falta de alinhamento entre skill e stack
 
 ------------------------------------------------------------------------

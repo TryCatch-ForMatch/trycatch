@@ -24,6 +24,7 @@ export async function GET() {
     name: p.name,
     description: p.description,
     deadline: p.deadline.toISOString(),
+    status: p.status,
     skills: p.skills.map((ps) => ({
       id: ps.skill.id,
       name: ps.skill.name,

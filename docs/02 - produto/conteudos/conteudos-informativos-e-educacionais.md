@@ -50,7 +50,7 @@ Temas prioritários:
   e participar como mentor;
 - Como funciona o convite de acesso;
 - Como publicar ou revisar um portfólio;
-- Como projetos são cadastrados e avaliados;
+- Como projetos são cadastrados e como a equipe se forma;
 - Como feedback e reputação são tratados;
 - Como entrar em contato em caso de dúvida.
 
@@ -62,7 +62,7 @@ Processos iniciais:
 
 - Jornada de entrada;
 - Solicitação de convite;
-- Cadastro e revisão de projeto;
+- Cadastro de projeto;
 - Formação de equipe;
 - Participação em projeto;
 - Registro de feedback;

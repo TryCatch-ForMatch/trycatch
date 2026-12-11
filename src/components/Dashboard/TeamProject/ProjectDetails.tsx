@@ -1,6 +1,6 @@
 'use client';
 
-import { Calendar, DollarSign, Github, User } from 'lucide-react';
+import { Calendar, Github, User } from 'lucide-react';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -133,15 +133,6 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
 
             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5">
-                <DollarSign className="h-4 w-4 text-emerald-600" />
-                <span className="font-medium text-foreground">
-                  {project.totalValue.toLocaleString('pt-BR', {
-                    style: 'currency',
-                    currency: 'BRL',
-                  })}
-                </span>
-              </div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1.5">
                 <Calendar className="h-4 w-4 text-muted-foreground" />
                 <span>
                   {new Date(project.deadline).toLocaleDateString('pt-BR')}
@@ -206,8 +197,8 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
               ? 'Há 1 stack vaga.'
               : `Há ${vacantStacks} stacks vagas.`}{' '}
             {isOwner
-              ? 'Para concluir, remova-as em Editar e redistribua o percentual entre as demais.'
-              : 'Para concluir, quem criou o projeto precisa removê-las em Editar e redistribuir o percentual entre as demais.'}
+              ? 'Para concluir, remova-as em Editar.'
+              : 'Para concluir, quem criou o projeto precisa removê-las em Editar.'}
           </p>
         )}
       </Card>
@@ -284,9 +275,6 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground">
                       {stack.name}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {stack.percentage}% do projeto
                     </p>
                   </div>
 

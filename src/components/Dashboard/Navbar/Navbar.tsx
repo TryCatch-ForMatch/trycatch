@@ -7,8 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   Home,
   Users,
-  MessageSquare,
-  Bolt,
+  CalendarClock,
   ChevronRight,
   ChevronLeft,
   FolderKanban,
@@ -29,9 +28,12 @@ type NavItem = {
 const mainItems: NavItem[] = [
   { href: '/dashboard', label: 'Página Inicial', icon: Home },
   { href: '/dashboard/team-projects', label: 'Projetos', icon: FolderKanban },
-  { href: '/dashboard/portfolio', label: 'Portfólio', icon: Users },
-  { href: '/dashboard/forum', label: 'Fórum', icon: MessageSquare },
-  { href: '/dashboard/user-config', label: 'Configurações', icon: Bolt },
+  { href: '/dashboard/portfolio', label: 'Meu Portfólio', icon: Users },
+  {
+    href: '/dashboard/user-config',
+    label: 'Disponibilidade',
+    icon: CalendarClock,
+  },
 ];
 
 const faqItem: NavItem = {

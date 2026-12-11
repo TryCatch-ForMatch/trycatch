@@ -20,4 +20,22 @@ describe('planProjectStackChanges', () => {
       { id: 'ps-2', stackId: 'stack-2', percentage: 20 },
     ]);
   });
+
+  it('sem percentual, mantém o gravado nas stacks que ficam e cria as novas com 0', () => {
+    const existingStacks = [
+      { id: 'ps-1', stackId: 'stack-1', percentage: 60 },
+      { id: 'ps-2', stackId: 'stack-2', percentage: 40 },
+    ];
+
+    const result = planProjectStackChanges(existingStacks, [
+      { stackId: 'stack-1' },
+      { stackId: 'stack-3' },
+    ]);
+
+    expect(result.toUpdate).toEqual([]);
+    expect(result.toCreate).toEqual([{ stackId: 'stack-3', percentage: 0 }]);
+    expect(result.toDelete).toEqual([
+      { id: 'ps-2', stackId: 'stack-2', percentage: 40 },
+    ]);
+  });
 });
