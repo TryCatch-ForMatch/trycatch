@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
     domains: ['res.cloudinary.com', 'cdn.jsdelivr.net'],
     unoptimized: true,
   },
+  // O Guia de Projetos (/dashboard/guide) lê os arquivos Markdown de
+  // conteudo/guia-de-projetos/ no servidor. Garante que eles vão junto no
+  // deploy, mesmo quando a página é gerada sob demanda.
+  outputFileTracingIncludes: {
+    '/dashboard/guide/**': ['./conteudo/guia-de-projetos/**/*'],
+  },
   // O painel administrativo mudou de /dashboard/admin-page para
   // /dashboard/admin. Mantém os endereços antigos funcionando.
   async redirects() {
