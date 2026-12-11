@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** proposta inicial, em validação
-**Status da implementação:** 🔴 não iniciada
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); faltam as etapas e a área pública
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -188,12 +188,15 @@ fórmula e as saídas:
 
 O modelo da etapa é uma planilha (ou tabela em Markdown) com essas contas.
 
-### 5.5 Projeto de exemplo
+### 5.5 Projetos de exemplo
 
-Um projeto atravessa todas as etapas, para cada uma ter um exemplo concreto.
-A proposta é usar o **próprio TryCatch** (a documentação dele já tem as
-camadas de estratégia, produto e técnica), complementado por um projeto
-pequeno, no nível Essencial, para mostrar o outro lado.
+Dois projetos atravessam todas as etapas, um para cada nível, descritos em
+[`conteudo/guia-de-projetos/exemplo.md`](../../../conteudo/guia-de-projetos/exemplo.md):
+
+- **Cardápio da Cantina** (fictício, Essencial): site com o cardápio da
+  semana e voto anônimo no prato favorito; 3 pessoas, 4 semanas.
+- **TryCatch** (real, Completo): a própria plataforma, cuja documentação em
+  `docs/` mostra como cada etapa ficou de verdade.
 
 ---
 
@@ -300,6 +303,7 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 |---|---|
 | 11/12/2026 | Criado o guia como proposta: um guia, dois níveis (Essencial e Completo), conteúdo em Markdown no repositório e área pública na plataforma |
 | 11/12/2026 | A etapa de desenho da solução vem antes da formação da equipe, porque a equipe se forma pelas stacks |
+| 11/12/2026 | Projetos de exemplo: *Cardápio da Cantina* (fictício, Essencial) e o próprio TryCatch (real, Completo) (#1029) |
 
 **Decisões pendentes:**
 
@@ -308,7 +312,6 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
   CC BY-SA 4.0.
 - **Nome e rota da área pública:** "Guia de Projetos" em `/guia` é a
   proposta.
-- **Projeto de exemplo:** confirmar o uso do próprio TryCatch.
 
 ---
 

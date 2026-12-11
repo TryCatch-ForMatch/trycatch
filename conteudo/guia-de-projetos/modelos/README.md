@@ -1,0 +1,23 @@
+# Modelos
+
+Arquivos prontos para copiar e preencher no seu projeto. Cada etapa do guia
+explica quando e como usar o seu.
+
+| Etapa | Modelo |
+|---|---|
+| 0 — Ideia e problema | Documento de visão |
+| 1 — Requisitos | Documento de requisitos e história de usuário |
+| 2 — Desenho da solução | Registro de decisão técnica e checklist da stack |
+| 3 — Planejamento | Plano do projeto e modelo de issue |
+| 4 — Formação da equipe | Cálculo da equipe e acordo da equipe |
+| 5 — Preparação do ambiente | Checklist do ambiente e README inicial |
+| 6 — Desenvolvimento | Checklist de revisão de código |
+| 7 — Qualidade e testes | Roteiro de teste manual e checklist de acessibilidade |
+| 8 — Entrega | Checklist de entrega e README de uso |
+| 9 — Encerramento | Retrospectiva |
+
+> Os modelos chegam junto com as etapas. Cada um ganha um link nesta tabela
+> quando ficar pronto.
+
+**Como usar:** copie o arquivo para o seu repositório, apague as
+instruções entre colchetes e preencha.
