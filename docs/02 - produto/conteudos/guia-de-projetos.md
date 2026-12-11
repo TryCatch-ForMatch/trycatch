@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** proposta inicial, em validação
-**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); faltam as etapas e a área pública
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); faltam as etapas
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -75,8 +75,8 @@ O guia explica o porquê do que a plataforma já pede:
 - Entrega **modelos para copiar**: documento de requisitos, cálculo da
   equipe, plano do projeto e checklist de cada etapa.
 - Mostra um **projeto de exemplo** que atravessa todas as etapas.
-- Fica disponível **no GitHub** e numa **área pública da plataforma**, a
-  partir dos mesmos arquivos.
+- Fica disponível **no GitHub** e numa **área da plataforma para quem está
+  logado** (`/dashboard/guide`), a partir dos mesmos arquivos.
 
 ### 3.2 O que o guia não faz
 
@@ -98,10 +98,11 @@ O guia explica o porquê do que a plataforma já pede:
 | Quem cadastra um projeto | Segue as etapas 0 a 4 antes e durante o cadastro |
 | Membros de uma equipe | Seguem as etapas 5 a 9 durante o projeto |
 | Mentores | Usam o guia como roteiro de acompanhamento e revisam o conteúdo |
-| Visitantes | Leem o guia sem conta; é uma porta de entrada para a comunidade |
+| Visitantes | Leem o guia no GitHub, que é público; na plataforma, a área é só para quem tem conta |
 | Contribuidores | Melhoram o guia por pull request, como qualquer documentação |
 
-- **Leitura:** pública, sem login, no GitHub e na plataforma.
+- **Leitura:** pública no GitHub; na plataforma, só com login
+  (`/dashboard/guide`, protegida pelo middleware como todo o `/dashboard`).
 - **Edição:** pelo fluxo normal de contribuição (issue → branch → PR →
   revisão da mantenedoria).
 
@@ -219,7 +220,7 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 ## 7. Impactos em Dados
 
 - O guia é conteúdo estático: não cria nem lê dados de usuários.
-- A área pública na plataforma não exige login nem registra quem leu.
+- A área na plataforma exige login, mas não registra quem leu nem o que leu.
 - Integrações futuras (seção 13) podem gravar o progresso das etapas em um
   projeto. Isso exigirá documento próprio e análise de dados.
 
@@ -243,6 +244,9 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 - **No cadastro de projeto:** link discreto para as etapas 0 a 4.
 - **No how-to-join:** citar o guia como forma de conhecer o método antes de
   pedir convite.
+- **Para quem não tem conta** (Home, Sobre, how-to-join), o link aponta para
+  o guia no GitHub, porque a área da plataforma exige login.
+- **No dashboard:** link no menu lateral, quando o guia for divulgado.
 - **Tom:** o mesmo dos textos institucionais: direto, acolhedor, sem
   promessas.
 
@@ -273,16 +277,33 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
   documentação interna do projeto.
 - Um arquivo por etapa, mais a visão geral e uma pasta de modelos.
 
-### 11.2 Área pública na plataforma
+### 11.2 Área na plataforma (`/dashboard/guide`)
 
-- Rota pública, sem login (proposta: `/guia`), com a visão geral e uma
-  página por etapa.
-- As páginas são geradas no build a partir dos mesmos arquivos Markdown.
-  Não há cópia do conteúdo no código nem no banco.
-- A escolha da biblioteca de Markdown/MDX fica para a issue técnica.
-- Precisa de: navegação entre etapas, alternância Essencial/Completo,
-  metadados para SEO e acessibilidade (títulos, contraste, leitura por
-  leitor de tela).
+- **Só para quem está logado**, dentro do dashboard. Até a divulgação, a área
+  não tem link no menu: abre só por quem souber o endereço.
+- Uma rota só, `/dashboard/guide/[[...slug]]`, atende a tudo:
+
+  | Endereço | Arquivo |
+  |---|---|
+  | `/dashboard/guide` | `README.md` |
+  | `/dashboard/guide/exemplo` | `exemplo.md` |
+  | `/dashboard/guide/modelos` | `modelos/README.md` |
+  | `/dashboard/guide/01-requisitos` | `01-requisitos.md` |
+
+- As páginas são geradas no build a partir dos arquivos Markdown, com
+  `react-markdown` e `remark-gfm` (tabelas e checklists). O HTML cru escrito
+  no Markdown é ignorado. Não há cópia do conteúdo no código nem no banco.
+- O `next.config.ts` inclui a pasta `conteudo/guia-de-projetos/` no deploy
+  (`outputFileTracingIncludes`).
+- **Links entre arquivos** viram links entre páginas (`exemplo.md` →
+  `/dashboard/guide/exemplo`). Links para fora do guia (`docs/`,
+  `CONTRIBUTING.md`) abrem o arquivo no GitHub, em nova aba.
+- **Etapa anterior / próxima** aparecem no fim de cada etapa (arquivos que
+  começam pelo número: `01-…`).
+- Endereço que não corresponde a um arquivo dá "página não encontrada";
+  segmentos fora do padrão (`..`, maiúsculas) são recusados.
+- **Ainda não tem:** alternância Essencial/Completo na tela. Depende de como
+  as etapas forem escritas.
 
 ### 11.3 Ordem de entrega
 
@@ -291,7 +312,7 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
    Planejamento e Formação da equipe.
 3. As demais etapas e os modelos.
 4. O projeto de exemplo.
-5. A área pública na plataforma.
+5. A área na plataforma (`/dashboard/guide`).
 
 As etapas já ficam legíveis no GitHub desde o passo 2.
 
@@ -304,14 +325,13 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 | 11/12/2026 | Criado o guia como proposta: um guia, dois níveis (Essencial e Completo), conteúdo em Markdown no repositório e área pública na plataforma |
 | 11/12/2026 | A etapa de desenho da solução vem antes da formação da equipe, porque a equipe se forma pelas stacks |
 | 11/12/2026 | Projetos de exemplo: *Cardápio da Cantina* (fictício, Essencial) e o próprio TryCatch (real, Completo) (#1029) |
+| 11/12/2026 | Na plataforma, o guia fica em `/dashboard/guide`, só para quem está logado, e sem link no menu até a divulgação. No GitHub continua público (#1040) |
 
 **Decisões pendentes:**
 
 - **Licença do conteúdo:** a licença MIT do repositório foi pensada para
   código. Avaliar uma licença própria para o texto, como a Creative Commons
   CC BY-SA 4.0.
-- **Nome e rota da área pública:** "Guia de Projetos" em `/guia` é a
-  proposta.
 
 ---
 
@@ -321,7 +341,7 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 - **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
   - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
   - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;
-  - [#1040](https://github.com/TryCatch-ForMatch/trycatch/issues/1040) — área pública `/guia` na plataforma.
+  - [#1040](https://github.com/TryCatch-ForMatch/trycatch/issues/1040) — área `/dashboard/guide` na plataforma.
 - **Evoluções futuras** (fora deste escopo):
   - link para a etapa certa no cadastro de projeto;
   - checklist das etapas na página do projeto;
