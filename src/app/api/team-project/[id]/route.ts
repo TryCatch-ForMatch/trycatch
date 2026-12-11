@@ -11,15 +11,20 @@ import { logger } from '@/lib/logger';
 import { planProjectStackChanges } from '@/lib/project-stack-update';
 
 const idSchema = z.string().min(25, 'ID inválido').max(36, 'ID inválido');
+// Valor e percentual saíram da interface em 11/12/2026 (melhoria futura,
+// `docs/02 - produto/backlog-melhorias-futuras.md`). A API ainda os aceita,
+// mas não exige: sem eles, a edição mantém o que já está gravado.
 const updateProjectSchema = z.object({
   name: z.string().min(1, 'O nome é obrigatório.'),
   description: z.string().min(1, 'A descrição é obrigatória.'),
   deadline: z.string().refine((val) => !Number.isNaN(Date.parse(val)), {
     message: 'Data inválida.',
   }),
-  totalValue: z.number({
-    error: 'Valor total deve ser um número.',
-  }),
+  totalValue: z
+    .number({
+      error: 'Valor total deve ser um número.',
+    })
+    .optional(),
   status: z.enum(ProjectStatus),
   skills: z.array(z.string().min(1, 'ID inválido.')),
   github: z.string().url('URL inválida').optional().or(z.literal('')),
@@ -27,7 +32,7 @@ const updateProjectSchema = z.object({
     .array(
       z.object({
         stackId: z.string().min(1, 'ID inválido.'),
-        percentage: z.number().min(0).max(100),
+        percentage: z.number().min(0).max(100).optional(),
       })
     )
     .optional(),
@@ -70,8 +75,12 @@ function hasSameStacks(
     incomingStacks.map((stack) => [stack.stackId, stack.percentage])
   );
 
+  // Percentual ausente mantém o gravado, então não conta como mudança.
   return existingStacks.every(
-    (stack) => incomingByStackId.get(stack.stackId) === stack.percentage
+    (stack) =>
+      incomingByStackId.has(stack.stackId) &&
+      (incomingByStackId.get(stack.stackId) ?? stack.percentage) ===
+        stack.percentage
   );
 }
 
@@ -84,7 +93,8 @@ function hasStructuralProjectChanges(
   return (
     existing.name !== incoming.name ||
     existing.deadline.getTime() !== new Date(incoming.deadline).getTime() ||
-    existing.totalValue !== incoming.totalValue ||
+    (incoming.totalValue !== undefined &&
+      existing.totalValue !== incoming.totalValue) ||
     !hasSameSkills(existing.skills, incoming.skills) ||
     !hasSameStacks(existing.stacks, incomingStacks)
   );

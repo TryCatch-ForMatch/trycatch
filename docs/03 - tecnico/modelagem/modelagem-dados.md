@@ -54,6 +54,11 @@ Enumeração **ProjectStatus**: `BUSCANDO`, `EM_ANDAMENTO`, `CONCLUIDO`.
 Valor **declarado** do projeto, quando houver. Não representa transação: a
 plataforma não intermedia nem processa pagamento. Ver
 `docs/01 - estrategia/visao-produto.md`, seção 7.1.
+
+> Desde 11/12/2026, `totalValue` e `ProjectStack.percentage` estão fora da
+> interface e não são exigidos pela API: projetos novos gravam `0`, e a edição
+> mantém o que já estava gravado. As colunas continuam no schema. Ver
+> `docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1.
  
 ---
  

@@ -272,4 +272,16 @@ describe('ProjectDetails — designar stack (#1010)', () => {
       userId: 'user-9',
     });
   });
+
+  describe('ProjectDetails — sem valor e sem percentual', () => {
+    it('não mostra o valor do projeto nem o percentual das stacks', () => {
+      renderAs(
+        { id: 'owner-1', role: 'USER' },
+        { ...project('BUSCANDO', [freeStack, takenStack]), totalValue: 5000 }
+      );
+
+      expect(screen.queryByText(/R\$/)).not.toBeInTheDocument();
+      expect(screen.queryByText(/% do projeto/)).not.toBeInTheDocument();
+    });
+  });
 });

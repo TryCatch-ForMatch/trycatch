@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useFormContext, Controller } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
-import { InputField } from '@/components/ui/input-field';
 import {
   Select,
   SelectContent,
@@ -23,7 +22,6 @@ interface Stack {
 
 interface StackItem {
   stackId: string;
-  percentage: number;
 }
 
 export function ProjectStackSelector({
@@ -52,12 +50,12 @@ export function ProjectStackSelector({
 
   useEffect(() => {
     if (stacks.length === 0) {
-      setValue('stacks', [{ stackId: '', percentage: 0 }]);
+      setValue('stacks', [{ stackId: '' }]);
     }
   }, [stacks, setValue]);
 
   const addStack = () => {
-    setValue('stacks', [...stacks, { stackId: '', percentage: 0 }]);
+    setValue('stacks', [...stacks, { stackId: '' }]);
   };
 
   const removeStack = (index: number) => {
@@ -65,14 +63,6 @@ export function ProjectStackSelector({
     newStacks.splice(index, 1);
     setValue('stacks', newStacks);
   };
-
-  const total = stacks.reduce((sum, s) => sum + (s.percentage || 0), 0);
-  const errorMessage =
-    total < 100
-      ? `A soma deve ser 100%. Atualmente está em ${total}% (faltam ${100 - total}%).`
-      : total > 100
-        ? `A soma deve ser 100%. Atualmente está em ${total}% (excedeu ${total - 100}%).`
-        : '';
 
   return (
     <div className="flex flex-col gap-3">
@@ -82,7 +72,7 @@ export function ProjectStackSelector({
             Stacks do projeto
           </p>
           <p className="text-xs text-muted-foreground">
-            Defina cada stack e seu percentual. A soma precisa fechar em 100%.
+            Cada stack é uma vaga na equipe do projeto.
           </p>
         </div>
         <Button type="button" onClick={addStack}>
@@ -121,36 +111,7 @@ export function ProjectStackSelector({
                 />
               </div>
 
-              <div className="flex items-center gap-2 sm:w-[162px]">
-                <Controller
-                  control={control}
-                  name={`stacks.${index}.percentage`}
-                  render={({ field }) => (
-                    <div className="flex h-10 w-full items-center rounded-xl border border-border bg-white px-3 shadow-sm">
-                      <InputField
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={field.value ?? 0}
-                        onFocus={(e) => {
-                          if (e.target.value === '0') {
-                            e.target.value = '';
-                          }
-                        }}
-                        onBlur={(e) => {
-                          if (e.target.value === '') {
-                            field.onChange(0);
-                          }
-                        }}
-                        onChange={(e) => field.onChange(Number(e.target.value))}
-                        className="mt-4 h-full w-full border-0 bg-transparent p-0 text-center text-sm shadow-none focus-visible:ring-0"
-                      />
-                      <span className="text-sm font-medium text-muted-foreground">
-                        %
-                      </span>
-                    </div>
-                  )}
-                />
+              <div className="flex items-center gap-2">
                 <Button
                   type="button"
                   variant="outline"
@@ -172,12 +133,6 @@ export function ProjectStackSelector({
           </div>
         ))}
       </div>
-
-      {errorMessage && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700">
-          {errorMessage}
-        </div>
-      )}
     </div>
   );
 }

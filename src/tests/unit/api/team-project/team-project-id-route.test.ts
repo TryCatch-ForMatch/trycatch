@@ -216,4 +216,25 @@ describe('PUT /api/team-project/[id]', () => {
     expect(response.status).toBe(403);
     expect(prisma.project.update).not.toHaveBeenCalled();
   });
+
+  it('edita sem valor e sem percentual, mantendo o que já está gravado', async () => {
+    const semValor: Partial<typeof validPayload> = { ...validPayload };
+    delete semValor.totalValue;
+
+    // A rota só devolve undefined sem sessão; aqui sempre há uma.
+    const response = (await PUT(
+      createRequest({
+        ...semValor,
+        stacks: [{ stackId: 'stack-1' }, { stackId: 'stack-2' }],
+      }),
+      createContext()
+    ))!;
+
+    expect(response.status).toBe(200);
+    const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+    expect(data.totalValue).toBeUndefined();
+    expect(prisma.projectStack.update).not.toHaveBeenCalled();
+    expect(prisma.projectStack.create).not.toHaveBeenCalled();
+    expect(prisma.projectStack.delete).not.toHaveBeenCalled();
+  });
 });
