@@ -235,4 +235,24 @@ describe('POST /api/team-project', () => {
     expect(response.status).toBe(401);
     expect(prisma.project.create).not.toHaveBeenCalled();
   });
+
+  it('cria o projeto sem valor e sem percentual, gravando 0 nos dois', async () => {
+    (prisma.project.create as jest.Mock).mockResolvedValue({ id: 'project-1' });
+    const semValor: Partial<typeof validPayload> = { ...validPayload };
+    delete semValor.totalValue;
+
+    const response = (await POST(
+      createRequest({
+        ...semValor,
+        stacks: [{ stackId: 'stack-1' }, { stackId: 'stack-2' }],
+      })
+    )) as Response;
+
+    expect(response.status).toBe(201);
+    const { data } = (prisma.project.create as jest.Mock).mock.calls[0][0];
+    expect(data.totalValue).toBe(0);
+    expect(
+      data.stacks.create.map((s: { percentage: number }) => s.percentage)
+    ).toEqual([0, 0]);
+  });
 });

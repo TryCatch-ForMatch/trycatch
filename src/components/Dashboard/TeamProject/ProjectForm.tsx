@@ -23,7 +23,6 @@ import { useWatch } from 'react-hook-form';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 import { toast } from 'sonner';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
-import { MoneyInput } from '@/components/form/MoneyInput/MoneyInput';
 import { getStackAssignmentLabel } from '@/lib/stack-assignment';
 import { isAxiosError } from 'axios';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
@@ -42,19 +41,14 @@ const projectSchema = z.object({
     },
     { message: 'Data deve ser válida e futura' }
   ),
-  totalValue: z.number().min(0, 'Valor total deve ser maior ou igual a 0'),
   github: z.string().url('URL inválida').optional().or(z.literal('')),
   stacks: z
     .array(
       z.object({
         stackId: z.string().min(1, 'Selecione uma stack'),
-        percentage: z.number().min(1).max(100),
       })
     )
-    .min(1, 'Selecione pelo menos uma stack')
-    .refine((arr) => arr.reduce((sum, s) => sum + s.percentage, 0) === 100, {
-      message: 'A soma dos percentuais deve ser 100%',
-    }),
+    .min(1, 'Selecione pelo menos uma stack'),
   skills: z
     .array(z.string().min(1, 'Selecione ao menos uma skill'))
     .min(1, 'Selecione ao menos uma skill'),
@@ -79,9 +73,8 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
       name: '',
       description: '',
       deadline: '',
-      totalValue: 0,
       github: '',
-      stacks: [{ stackId: '', percentage: 0 }],
+      stacks: [{ stackId: '' }],
       skills: [],
     },
   });
@@ -109,7 +102,6 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
         name: data.name,
         description: data.description,
         deadline: data.deadline,
-        totalValue: data.totalValue,
         github: data.github,
         status: editingProject ? editingProject.status : 'BUSCANDO',
         skills: data.skills,
@@ -165,12 +157,8 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
           name: data.name || '',
           description: data.description || '',
           deadline: data.deadline ? data.deadline.split('T')[0] : '',
-          totalValue: data.totalValue ?? 0,
           github: data.github ?? '',
-          stacks: (data.stacks || []).map((s) => ({
-            stackId: s.stackId,
-            percentage: s.percentage,
-          })),
+          stacks: (data.stacks || []).map((s) => ({ stackId: s.stackId })),
           skills: (data.skills || []).map((s) => s.id),
         });
       } catch (error) {
@@ -191,7 +179,6 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
       name: 'Nome',
       description: 'Descrição',
       deadline: 'Prazo',
-      totalValue: 'Valor total',
       github: 'GitHub',
       stacks: 'Stacks',
       skills: 'Skills',
@@ -336,25 +323,6 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
               {errors.deadline && (
                 <p className="text-sm text-destructive">
                   {errors.deadline.message}
-                </p>
-              )}
-            </div>
-
-            <div className="flex-1">
-              <Label htmlFor="project-total-value" className="mb-1">
-                Valor (R$)
-              </Label>
-              <MoneyInput
-                id="project-total-value"
-                name="totalValue"
-                control={methods.control}
-              />
-
-              {errors.totalValue && (
-                <p className="text-sm text-destructive">
-                  {'message' in errors.totalValue
-                    ? errors.totalValue.message
-                    : ''}
                 </p>
               )}
             </div>

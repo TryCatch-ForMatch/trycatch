@@ -7,6 +7,9 @@ import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
 import { ROLE_GROUPS } from '@/lib/roles';
 
+// Valor e percentual saíram da interface em 11/12/2026 (melhoria futura,
+// `docs/02 - produto/backlog-melhorias-futuras.md`). A API ainda os aceita,
+// mas não exige: sem eles, o projeto é criado com 0.
 const createProjectSchema = z.object({
   name: z.string().min(1, 'O nome é obrigatório'),
   description: z.string().min(1, 'A descrição é obrigatória'),
@@ -15,14 +18,15 @@ const createProjectSchema = z.object({
     .refine((val) => !isNaN(Date.parse(val)), 'Data inválida'),
   totalValue: z
     .number()
-    .nonnegative('O valor total deve ser um número positivo'),
+    .nonnegative('O valor total deve ser um número positivo')
+    .default(0),
   status: z.enum(ProjectStatus),
   skills: z.array(z.string().min(1, 'ID inválido.')).optional(),
   stacks: z
     .array(
       z.object({
         stackId: z.string().min(1, 'ID inválido.'),
-        percentage: z.number().min(0).max(100),
+        percentage: z.number().min(0).max(100).default(0),
       })
     )
     .optional(),

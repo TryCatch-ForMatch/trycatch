@@ -52,7 +52,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
-| Fórum | ⚪ | Tudo. Fora do menu desde 11/12/2026; melhoria futura com o escopo no épico #1018 | — |
+| Fórum | ⚪ | Tudo. Fora do menu desde 11/12/2026; melhoria futura com o escopo no épico #1018 | [backlog-melhorias-futuras.md](backlog-melhorias-futuras.md) |
  
 ---
  
@@ -161,6 +161,10 @@ igual para a exclusão feita por ADMIN. Falta implementar.
 Criar, listar, detalhar, editar, assumir stack e concluir funcionam. Do épico
 #553 restam as validações de encerramento (#555), a observação automática na
 descrição (#557), a tela de edição controlada (#559) e os testes (#560).
+
+Desde 11/12/2026, o valor do projeto e o percentual das stacks estão fora da
+interface e não são exigidos. As colunas continuam no banco (motivo e condições
+para voltar em [`backlog-melhorias-futuras.md`](backlog-melhorias-futuras.md)).
  
 > ⚠️ **A regra de bloqueio de edição após formação de equipe está desativada** por
 > defeito na comparação de datas. A direção acordada é notificar em vez de
@@ -273,6 +277,7 @@ documento de produto novo; ao descobrir divergência.
 | 01/12/2026 | Feedback: schema do ciclo v2 pronto (#911) — `rating` removido, eixos atualizados, `completedAt`, denúncias e liberações |
 | 03/12/2026 | Feedback: envio da avaliação no formato v2 (#912) e rota de pendências (#913) |
 | 04/12/2026 | Feedback: rota de registro de denúncia (#916) |
+| 11/12/2026 | Fórum fora do menu (épico #1018); valor e percentual dos projetos fora da interface; criado `backlog-melhorias-futuras.md` |
 | 07/12/2026 | Feedback: seção Pendentes de `/dashboard/feedbacks`, com o formulário de avaliação (#918) |
 | 07/12/2026 | Dashboard do membro: aviso de avaliações pendentes (#973) |
 | 08/12/2026 | Feedback: rotas de avaliações recebidas e de publicação de texto (#914) |

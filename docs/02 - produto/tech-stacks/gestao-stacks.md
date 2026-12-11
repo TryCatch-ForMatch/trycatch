@@ -49,7 +49,9 @@ Campos:
 - percentage
 
 Regras: 
-- Percentual total do projeto deve ser 100% 
+- ~~Percentual total do projeto deve ser 100%~~ — suspensa em 11/12/2026: o
+  percentual saiu da interface e não é mais exigido (ver
+  `backlog-melhorias-futuras.md`, seção 2.1)
 - Cada stack pode aparecer apenas uma vez por projeto
 
 ------------------------------------------------------------------------
