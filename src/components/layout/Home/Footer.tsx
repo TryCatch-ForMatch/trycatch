@@ -54,7 +54,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-gray-100 pt-8 md:flex-row md:items-center md:justify-between">
           <p className="text-[14px] text-gray-300 md:text-[16px]">
-            © 2025 TryCatch® 4Match. Todos os direitos reservados.
+            © 2025 TryCatch®. Todos os direitos reservados.
           </p>
 
           <Link

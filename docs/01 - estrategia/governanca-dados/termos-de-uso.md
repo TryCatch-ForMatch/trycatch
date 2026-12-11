@@ -35,9 +35,10 @@ você declara que leu e concorda com eles e com a
 
 ## 1. O que é o TryCatch
 
-O TryCatch é uma plataforma colaborativa, mantida por Karina Peres,
-pessoa física, em que pessoas desenvolvedoras participam de projetos reais em
-equipe, constroem um portfólio e recebem retorno sobre a sua atuação.
+O TryCatch é uma comunidade gratuita, mantida por Karina Peres, pessoa
+física, com o objetivo de contribuir com o desenvolvimento de cada pessoa:
+quem faz parte participa de projetos reais em equipe, constrói um portfólio e
+recebe retorno sobre a sua atuação.
 
 O TryCatch **não é** uma plataforma de freelance, um marketplace de vagas, uma
 rede social genérica nem um curso formal. O uso da plataforma é **gratuito**.
@@ -45,7 +46,7 @@ rede social genérica nem um curso formal. O uso da plataforma é **gratuito**.
 ## 2. Quem pode participar
 
 - O acesso é feito **por convite**. Quem não tem convite pode pedir um pela
-  página [Como participar](/how-to-join).
+  página [Como fazer parte](/how-to-join).
 - É preciso ter **18 anos ou mais**. Pessoas com 16 ou 17 anos só podem
   participar com autorização do responsável legal, enviada por e-mail para
   [contato@trycatch.app.br](mailto:contato@trycatch.app.br) antes do cadastro.
@@ -81,10 +82,9 @@ usar a plataforma, você se compromete a:
 
 - Projetos são cadastrados por membros da plataforma, que passam a ser
   responsáveis por eles (*owners*).
-- Quando um projeto informa que é remunerado, o TryCatch apenas **registra essa
-  informação**. A plataforma **não intermedeia pagamentos**, não garante
-  remuneração, contratação ou vaga, e não é empregadora de nenhuma das partes.
-  Qualquer acordo é feito diretamente entre as pessoas envolvidas.
+- A plataforma **não intermedeia pagamentos**, não garante remuneração,
+  contratação ou vaga, e não é empregadora de nenhuma das partes. Qualquer
+  acordo entre as pessoas envolvidas é feito diretamente entre elas.
 - Os direitos sobre o código e os materiais produzidos em um projeto são
   definidos pela equipe e pela licença do próprio projeto. O TryCatch não se
   torna dono do que as equipes produzem.

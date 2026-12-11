@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { LucideIcon } from 'lucide-react';
 import {
   Home,
+  LayoutDashboard,
   Users,
   CalendarClock,
   ChevronRight,
@@ -26,7 +27,8 @@ type NavItem = {
 };
 
 const mainItems: NavItem[] = [
-  { href: '/dashboard', label: 'Página Inicial', icon: Home },
+  { href: '/', label: 'Página Inicial', icon: Home },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/team-projects', label: 'Projetos', icon: FolderKanban },
   { href: '/dashboard/portfolio', label: 'Meu Portfólio', icon: Users },
   {

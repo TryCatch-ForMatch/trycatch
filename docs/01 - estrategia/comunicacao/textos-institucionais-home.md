@@ -5,9 +5,9 @@
 #### Documento de origem: Documento Estratégico — Plano Geral de Comunicação
 ________________________________________
 ### 1. Objetivo do Documento
-Este documento define a estrutura, os objetivos e as mensagens-chave da página inicial (Home) do projeto TryCatch 4Match.
+Este documento define a estrutura, os objetivos e as mensagens-chave da página inicial (Home) do projeto TryCatch.
 #### A Home não tem função explicativa profunda. Seu papel é:
--	Apresentar claramente o que é o TryCatch 4Match;
+-	Apresentar claramente o que é o TryCatch;
 -	Diferenciar a plataforma de soluções genéricas;
 -	Transmitir confiança, organização e maturidade do produto;
 -	Direcionar o usuário para conteúdos mais detalhados da plataforma.
@@ -31,13 +31,13 @@ Apresentar a proposta de valor principal da plataforma de forma direta, verific�
 -	Empresas interessadas em conhecer, acompanhar e recrutar talentos em formação por meio de projetos reais;
 -	Profissionais experientes interessados em atuar como mentores.
 #### Mensagem central:
-Conectar pessoas a projetos reais por meio de uma estrutura organizada, colaborativa e orientada à qualidade.
+Uma comunidade gratuita, com o objetivo de contribuir com o desenvolvimento de cada pessoa, que conecta pessoas a projetos reais por meio de uma estrutura organizada, colaborativa e orientada à qualidade.
 #### Atributos de qualidade a comunicar:
 -	Organização;
 -	Colaboração estruturada;
 -	Projetos reais.
 ________________________________________
-#### 3.2 O que é o TryCatch 4Match
+#### 3.2 O que é o TryCatch
 #### Objetivo da seção:
 Explicar, em poucas linhas, o que é a plataforma e qual problema ela resolve.
 #### Público principal:
@@ -45,11 +45,11 @@ Explicar, em poucas linhas, o que é a plataforma e qual problema ela resolve.
 -	Profissionais experientes interessados em mentorar e compartilhar conhecimento;
 -	Empresas que buscam acompanhar e identificar talentos em formação.
 #### Mensagem central:
-O TryCatch 4Match é uma rede colaborativa que conecta pessoas a projetos reais, promovendo aprendizado prático, mentoria e desenvolvimento de soluções digitais.
+O TryCatch é uma comunidade gratuita, com o objetivo de contribuir com o desenvolvimento de cada pessoa. Conecta pessoas a projetos reais, promovendo aprendizado prático, mentoria e desenvolvimento de soluções digitais.
 
 A plataforma permite que projetos sejam desenvolvidos por times colaborativos, com divisão transparente de responsabilidades e resultados.
 
-> **Atualização de 11/12/2026:** saiu daqui o "com ou sem remuneração". Nesta fase não há projetos remunerados, e o valor do projeto saiu da plataforma (`docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1). Os textos não devem citar remuneração até a funcionalidade voltar.
+> **Atualização de 11/12/2026:** saiu daqui o "com ou sem remuneração". O TryCatch se apresenta como uma **comunidade gratuita, com o objetivo de contribuir com o desenvolvimento de cada pessoa**, e o valor do projeto saiu da plataforma (`docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1). Os textos não falam de remuneração, nem para dizer que os projetos não são remunerados: falam da comunidade, do aprendizado e do feedback que enriquece o portfólio.
 #### Atributos de qualidade a comunicar:
 -	Propósito claro;
 -	Aprendizado estruturado;
@@ -84,7 +84,7 @@ Os projetos passam por etapas claras, desde a definição até a entrega, com ac
 ________________________________________
 #### 3.5 Proposta de Valor
 #### Objetivo da seção:
-Consolidar o diferencial do TryCatch 4Match.
+Consolidar o diferencial do TryCatch.
 #### Público principal:
 -	Todos os perfis de usuário.
 #### Mensagem central:
@@ -102,7 +102,7 @@ Direcionar o usuário para o próximo passo adequado, de forma clara e acessíve
 #### Mensagem central:
 Cadastre um projeto ou faça parte da comunidade e participe de iniciativas reais.
 
-Quando a Home utilizar uma CTA ampla como "Começar", o destino recomendado é a página /how-to-join, onde o usuário pode escolher entre contribuir com a plataforma, cadastrar um projeto, participar como membro ou atuar como mentor.
+As CTAs amplas da Home (no topo e na seção "Faça parte da nossa rede") usam o texto **"Como fazer parte"**, o mesmo título da página de destino, /how-to-join, onde o usuário escolhe entre contribuir com a plataforma, cadastrar um projeto, participar como membro ou atuar como mentor. O texto e o destino são os mesmos para quem está logado ou não: quem está logado chega ao dashboard pelo menu. *(Atualizado em 11/12/2026; antes, "Começar", que para quem estava logado virava "Acesse o Dashboard".)*
 #### Atributos de qualidade a comunicar:
 -	Acessibilidade;
 -	Clareza de próximo passo.

@@ -1,6 +1,6 @@
 # 🧑‍💻 Contribuidores do projeto
 
-O **TryCatch For Match** é um projeto open source construído de forma colaborativa.  
+O **TryCatch** é um projeto open source construído de forma colaborativa.  
 Agradecemos a cada pessoa que dedicou tempo, código, testes e ideias para melhorar esta aplicação.
 
 ## 👥 Lista de contribuidores

@@ -1,4 +1,4 @@
-# TryCatch 4Match - Collaborative Project Organization Platform
+# TryCatch - Collaborative Project Organization Platform
 
 ---
 #### 🌐 **Idiomas / Languages:** [Português](./README.md) | [English](./README.en.md)

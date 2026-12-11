@@ -12,17 +12,17 @@ export default function FAQ() {
     {
       pergunta: 'Como posso cadastrar meu projeto na plataforma?',
       resposta:
-        'Depois de entrar na plataforma, você cadastra o projeto informando objetivos, prazos, tecnologias e as stacks de que ele precisa. O projeto fica aberto para que outras pessoas da comunidade assumam as stacks e formem a equipe.',
+        'Quem faz parte da comunidade cadastra o projeto no painel, com objetivo, prazo, tecnologias e as stacks de que ele precisa. Cada stack é uma vaga: outras pessoas assumem as vagas, a equipe se forma e o projeto entra em produção.',
     },
     {
       pergunta: 'Preciso pagar para participar ou cadastrar um projeto?',
       resposta:
-        'Não. A participação na plataforma é aberta. Existem projetos educacionais e projetos profissionais, e as condições de cada iniciativa são definidas de forma transparente.',
+        'Não. O TryCatch é uma comunidade gratuita, com o objetivo de contribuir com o desenvolvimento de cada pessoa. Ao fim de cada projeto, a equipe troca feedbacks, e o que reconhecem em você pode enriquecer o seu portfólio.',
     },
     {
       pergunta: 'Quem pode participar?',
       resposta:
-        'Qualquer pessoa interessada em colaborar pode participar, seja para aprender, contribuir tecnicamente ou atuar como mentor. A participação ocorre de acordo com habilidades, interesses e disponibilidade.',
+        'Pessoas que querem aprender e ganhar experiência em projetos reais, e profissionais que querem mentorar. A entrada é por convite: peça o seu, e a equipe do TryCatch analisa o pedido e responde por e-mail.',
       link: {
         label: 'Fazer parte da comunidade',
         href: '/invite-request',
@@ -31,7 +31,7 @@ export default function FAQ() {
     {
       pergunta: 'Os projetos contam com acompanhamento ou mentoria?',
       resposta:
-        'Sim. Os projetos podem contar com o apoio de mentores que auxiliam no planejamento, organização e desenvolvimento das soluções, promovendo uma experiência colaborativa e orientada.',
+        'Podem contar. Mentores são profissionais experientes que orientam a equipe no planejamento, na organização e nas decisões técnicas. A mentoria depende de haver mentor disponível, então nem todo projeto conta com ela.',
       link: {
         label: 'Fazer parte da comunidade',
         href: '/invite-request',

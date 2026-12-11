@@ -5,7 +5,7 @@
 #### Documento de origem: Documento Estratégico — Plano Geral de Comunicação
 ________________________________________
 ### 1. Objetivo do Documento
-Este documento define a estrutura, os objetivos e as mensagens-chave das páginas institucionais relacionadas a qualidade, avaliação e feedback no projeto TryCatch 4Match.
+Este documento define a estrutura, os objetivos e as mensagens-chave das páginas institucionais relacionadas a qualidade, avaliação e feedback no projeto TryCatch.
 #### Seu objetivo é comunicar, de forma clara e responsável, como a plataforma:
 -	Trata qualidade de software;
 -	Realiza avaliações entre participantes;

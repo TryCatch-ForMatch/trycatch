@@ -1,4 +1,4 @@
-# Guia de trabalho com IA — TryCatch For Match
+# Guia de trabalho com IA — TryCatch
 
 > **Leia antes:** [`IA-REGRAS.md`](IA-REGRAS.md) — tem precedência sobre este arquivo.
 > **Leia depois:** `MINHAS-PREFERENCIAS.md`, se existir na pasta.

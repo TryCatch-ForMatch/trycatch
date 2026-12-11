@@ -73,6 +73,8 @@ ________________________________________
 O nome TryCatch funciona como a marca-mãe do produto.
 ________________________________________
 #### 6.2 Nome Estendido / Assinatura da Marca
+> **Decisão de 11/12/2026:** o nome estendido deixou de ser usado. A plataforma, os metadados, os textos institucionais e a documentação usam só **TryCatch**. O motivo é a consistência: as duas formas do nome estendido (*for Match* e *4Match*) circulavam ao lado do nome principal e confundiam a identidade. Abaixo fica o texto da decisão anterior, como registro. O nome da organização no GitHub (`TryCatch-ForMatch`) não muda, porque está nas URLs do repositório.
+
 #### Nome estendido: TryCatch for Match / TryCatch 4Match
 #### Função estratégica:
 O nome estendido não substitui a marca principal. Ele atua como:
@@ -128,12 +130,12 @@ ________________________________________
     -	Redes sociais;
     -	Materiais institucionais.
 #### 7.2 Uso da Assinatura
-A assinatura TryCatch 4Match deve ser utilizada apenas quando houver necessidade de contextualização do propósito, nunca como substituição da marca principal.
+~~A assinatura TryCatch 4Match deve ser utilizada apenas quando houver necessidade de contextualização do propósito, nunca como substituição da marca principal.~~ Desde 11/12/2026, a assinatura não é mais usada (seção 6.2). O propósito é explicado pelos próprios textos, sem nome estendido.
 
 As aplicações da marca devem considerar princípios de acessibilidade visual, evitando combinações que comprometam leitura, contraste ou compreensão, conforme diretrizes de acessibilidade adotadas pelo projeto.
 ________________________________________
 ### 8. Antipadrões Estratégicos
--	Uso do nome estendido como marca principal;
+-	Uso do nome estendido (*TryCatch for Match* / *TryCatch 4Match*), retirado em 11/12/2026;
 -	Logos excessivamente ilustrativas ou infantilizadas;
 -	Dependência de mascotes como elemento institucional;
 -	Mudanças visuais sem justificativa estratégica documentada.

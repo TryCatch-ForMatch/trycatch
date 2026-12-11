@@ -52,6 +52,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
+| Guia de Projetos | 🔴 | Tudo: conteúdo, modelos e área pública | [guia-de-projetos.md](conteudos/guia-de-projetos.md) |
 | Fórum | ⚪ | Tudo. Fora do menu desde 11/12/2026; melhoria futura com o escopo no épico #1018 | [backlog-melhorias-futuras.md](backlog-melhorias-futuras.md) |
  
 ---
@@ -196,7 +197,7 @@ O Documento 0, seção 4, trata divergência como falha de qualidade.
 |---|---|---|
 | `conteudos-informativos-e-educacionais.md` | "consolidado", FAQ é placeholder | Ajustar header |
 | `jornada-de-entrada-how-to-join-ux.md` | "proposta para validação", página existe | Ajustar header |
-| Nome da marca | *TryCatch*, *TryCatch For Match*, *TryCatch 4Match* circulando | Padronizar conforme `decisao-marca.md` |
+| Nome da marca | ~~*TryCatch*, *TryCatch For Match*, *TryCatch 4Match* circulando~~ | **Resolvido em 11/12/2026:** só *TryCatch* (`decisao-marca.md`, seção 6.2) |
 | Vários | Skills gerenciadas dentro da rota de disponibilidade | Avaliar separação |
 | `governanca-dados-lgpd.md` × código | Exclusão de conta não anonimiza | Regra decidida em 17/10/2026; implementação pendente |
  
@@ -295,3 +296,5 @@ documento de produto novo; ao descobrir divergência.
 | 10/12/2026 | Certificados: a tela de cadastro já existia (#848, PR #857); no portfólio público, ordem por data de conclusão e link com o nome do certificado (#1001); falta a edição pela tela (#899) |
 | 10/12/2026 | Certificados: edição pela tela, na mesma modal do cadastro (#899) |
 | 10/12/2026 | Meu portfólio: novo layout, com o conteúdo à esquerda e a visibilidade à direita (#1006) |
+| 11/12/2026 | Marca: o nome estendido *TryCatch For Match* / *4Match* saiu dos textos, dos metadados e da documentação; fica só *TryCatch* |
+| 11/12/2026 | Guia de Projetos: proposta registrada em `conteudos/guia-de-projetos.md` |

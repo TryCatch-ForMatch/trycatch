@@ -8,7 +8,7 @@ describe('HowToJoinPage', () => {
 
     expect(
       screen.getByRole('heading', {
-        name: 'Como participar do TryCatch',
+        name: 'Como fazer parte do TryCatch',
         level: 1,
       })
     ).toBeInTheDocument();

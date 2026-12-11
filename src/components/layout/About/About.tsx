@@ -13,17 +13,14 @@ export default function About() {
             id="about-intro-title"
             className="text-[26px] leading-[120%] font-medium text-gray-400 md:text-[44px] xxl:text-[64px]"
           >
-            Sobre nossa rede colaborativa
+            Sobre o TryCatch
           </h1>
 
           <p className="mt-6 max-w-[720px] text-[14px] leading-[140%] text-gray-300 md:text-[16px] xxl:text-[18px]">
-            O TryCatch 4Match é uma rede colaborativa criada para conectar
-            desenvolvedores a projetos reais, promovendo aprendizado prático,
-            troca de conhecimento e desenvolvimento de soluções digitais em
-            equipe. A plataforma reúne projetos de diferentes naturezas,
-            desenvolvedores em diversos níveis de experiência e profissionais
-            que atuam como mentores, criando um ambiente estruturado para
-            colaboração, evolução técnica e participação em iniciativas reais.
+            O TryCatch é uma comunidade gratuita que existe para contribuir com
+            o desenvolvimento de cada pessoa. Aqui, quem está aprendendo e quem
+            já tem experiência trabalham juntos em projetos reais, trocam
+            conhecimento e crescem a cada entrega.
           </p>
         </div>
       </section>
@@ -43,13 +40,10 @@ export default function About() {
           </h2>
 
           <p className="mt-6 max-w-[860px] text-[14px] leading-[140%] text-gray-300 md:text-[16px] xxl:text-[18px]">
-            O TryCatch 4Match recebe projetos de diferentes naturezas, desde
-            iniciativas educacionais até projetos profissionais. Quem faz parte
-            da comunidade cadastra projetos informando objetivos, prazos,
-            tecnologias e as stacks de que eles precisam. O projeto fica aberto
-            na plataforma e as equipes se formam conforme as pessoas assumem as
-            stacks, para desenvolver as soluções de forma organizada e
-            transparente.
+            Quem faz parte da comunidade cadastra um projeto com objetivo,
+            prazo, tecnologias e as stacks de que ele precisa. Cada stack é uma
+            vaga: conforme as pessoas assumem as vagas, a equipe se forma e o
+            projeto entra em produção.
           </p>
           <br />
 
@@ -86,17 +80,12 @@ export default function About() {
           </h2>
 
           <p className="mt-6 max-w-[860px] text-[14px] leading-[140%] text-gray-300 md:text-[16px] xxl:text-[18px]">
-            Os desenvolvedores podem se candidatar a projetos de acordo com suas
-            habilidades, interesses e disponibilidade. As equipes se formam
-            considerando as necessidades do projeto e as skills declaradas pelos
-            participantes. A plataforma incentiva a colaboração entre
-            desenvolvedores em diferentes níveis de experiência, com o apoio de
-            mentores que acompanham o desenvolvimento técnico e organizacional
-            dos projetos. Tecnologias, habilidades e papéis são definidos de
-            forma clara para facilitar a colaboração e o aprendizado prático. A
-            comunidade é aberta tanto para pessoas em desenvolvimento e
-            aprendizado quanto para profissionais experientes que desejam atuar
-            como mentores e compartilhar conhecimento.
+            Cada pessoa escolhe as vagas que combinam com as suas habilidades,
+            os seus interesses e a sua disponibilidade. As equipes reúnem
+            pessoas em diferentes níveis de experiência, com papéis e
+            tecnologias definidos desde o início. Profissionais experientes
+            também fazem parte da comunidade como mentores. A entrada é por
+            convite.
           </p>
           <br />
 
@@ -136,15 +125,11 @@ export default function About() {
           </h2>
 
           <p className="mt-6 max-w-[860px] text-[14px] leading-[140%] text-gray-300 md:text-[16px] xxl:text-[18px]">
-            Os projetos no TryCatch 4Match seguem etapas de planejamento,
-            execução e entrega adequadas ao seu contexto. Cada iniciativa é
-            organizada para garantir clareza de objetivos, divisão de
-            responsabilidades e acompanhamento ao longo do desenvolvimento.
-            Mentores com experiência em diferentes áreas, como produto,
-            desenvolvimento e qualidade, apoiam os times durante o processo,
-            contribuindo para decisões mais conscientes e entregas consistentes.
-            O foco é proporcionar uma experiência real de trabalho em equipe, do
-            início à conclusão do projeto.
+            Cada projeto passa por planejamento, desenvolvimento e entrega, com
+            objetivos claros e responsabilidades divididas. Quando há mentor
+            disponível, ele orienta a equipe nas decisões de produto,
+            desenvolvimento e qualidade. No fim, a equipe troca feedbacks, e o
+            que reconhecem em você pode enriquecer o seu portfólio.
           </p>
           <br />
 

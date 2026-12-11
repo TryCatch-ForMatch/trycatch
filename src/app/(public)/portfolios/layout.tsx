@@ -5,7 +5,7 @@ import QueryProvider from '@/providers/query.provider';
 export const metadata: Metadata = {
   title: 'Portfólios',
   description:
-    'Conheça os portfólios de desenvolvedores e mentores da comunidade TryCatch For Match.',
+    'Conheça os portfólios de desenvolvedores e mentores da comunidade TryCatch.',
 };
 
 export default function PortfoliosLayout({

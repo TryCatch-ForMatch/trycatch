@@ -10,7 +10,7 @@ ________________________________________
 ### 1. Objetivo do Documento
 
 Este documento define o texto institucional completo da página
-/how-to-join do TryCatch 4Match.
+/how-to-join do TryCatch.
 
 A página tem como função orientar novos visitantes sobre as formas de
 participação na plataforma, com linguagem clara, institucional e

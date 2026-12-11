@@ -4,7 +4,7 @@ import UserSignupForm from '@/components/form/RegisterForm/UserSignupForm';
 
 export const metadata: Metadata = {
   title: 'Criar conta',
-  description: 'Crie sua conta no TryCatch For Match.',
+  description: 'Crie sua conta no TryCatch.',
 };
 
 export default function SignupPage() {
