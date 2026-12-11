@@ -19,7 +19,7 @@ const updateStatusSchema = z.object({
 // Mudanças manuais de status (gestão de projetos, seção 6.2). O owner ou o
 // ADMIN iniciam a produção com a equipe incompleta, desde que alguém já tenha
 // assumido uma stack. Para concluir, não pode sobrar stack vaga: as que
-// ninguém assumiu saem do projeto na edição, com o percentual redistribuído.
+// ninguém assumiu saem do projeto na edição.
 const MANUAL_TRANSITIONS = {
   [ProjectStatus.EM_ANDAMENTO]: {
     from: ProjectStatus.BUSCANDO,

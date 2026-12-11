@@ -126,6 +126,12 @@ Links e anexos:
 
 ## 9. Modelo de Remuneração ou Apoio
 
+> **Desde 11/12/2026**, a plataforma não registra nem exibe o valor dos
+> projetos: nesta fase, não há projetos remunerados (ver
+> `docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1). As perguntas
+> sobre remuneração continuam aqui para a análise do projeto, mas a resposta
+> não aparece na plataforma.
+
 -   O projeto é remunerado?
 -   Valor total disponível, se houver:
 -   Forma prevista de pagamento, se houver:

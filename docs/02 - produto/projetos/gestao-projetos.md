@@ -146,7 +146,7 @@ O owner pode editar livremente:
 -   name
 -   description
 -   deadline
--   totalValue
+-   totalValue (fora da interface desde 11/12/2026, seção 6.1)
 -   skills
 -   stacks
 
@@ -156,7 +156,7 @@ O owner NÃO pode mais alterar:
 
 -   name
 -   deadline
--   totalValue
+-   totalValue (fora da interface desde 11/12/2026, seção 6.1)
 -   skills
 -   stacks
 -   descrição original

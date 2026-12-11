@@ -44,12 +44,12 @@ export default function About() {
 
           <p className="mt-6 max-w-[860px] text-[14px] leading-[140%] text-gray-300 md:text-[16px] xxl:text-[18px]">
             O TryCatch 4Match recebe projetos de diferentes naturezas, desde
-            iniciativas educacionais até projetos profissionais. Pessoas ou
-            empresas podem cadastrar projetos informando objetivos, prazos,
-            tecnologias envolvidas e se o projeto é remunerado ou não. Os
-            projetos são analisados para garantir alinhamento com a proposta da
-            plataforma e, a partir disso, equipes colaborativas são formadas
-            para desenvolver as soluções de forma organizada e transparente.
+            iniciativas educacionais até projetos profissionais. Quem faz parte
+            da comunidade cadastra projetos informando objetivos, prazos,
+            tecnologias e as stacks de que eles precisam. O projeto fica aberto
+            na plataforma e as equipes se formam conforme as pessoas assumem as
+            stacks, para desenvolver as soluções de forma organizada e
+            transparente.
           </p>
           <br />
 
