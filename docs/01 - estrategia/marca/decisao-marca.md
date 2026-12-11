@@ -73,7 +73,7 @@ ________________________________________
 O nome TryCatch funciona como a marca-mãe do produto.
 ________________________________________
 #### 6.2 Nome Estendido / Assinatura da Marca
-> **Decisão de 11/12/2026:** o nome estendido deixou de ser usado. A plataforma, os metadados, os textos institucionais e a documentação usam só **TryCatch**. O motivo é a consistência: as duas formas do nome estendido (*for Match* e *4Match*) circulavam junto com o nome principal e confundiam a identidade. O texto abaixo fica como registro da decisão anterior. O nome da organização no GitHub (`TryCatch-ForMatch`) não muda, porque está nas URLs do repositório.
+> **Decisão de 11/12/2026:** o nome estendido deixou de ser usado. A plataforma, os metadados, os textos institucionais e a documentação usam só **TryCatch**. O motivo é a consistência: as duas formas do nome estendido (*for Match* e *4Match*) circulavam ao lado do nome principal e confundiam a identidade. Abaixo fica o texto da decisão anterior, como registro. O nome da organização no GitHub (`TryCatch-ForMatch`) não muda, porque está nas URLs do repositório.
 
 #### Nome estendido: TryCatch for Match / TryCatch 4Match
 #### Função estratégica:
