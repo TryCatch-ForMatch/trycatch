@@ -4,7 +4,7 @@ import About from '@/components/layout/About/About';
 export const metadata: Metadata = {
   title: 'Sobre',
   description:
-    'Conheça a proposta do TryCatch For Match: projetos reais, equipes multidisciplinares e entregas acompanhadas por mentores.',
+    'Conheça o TryCatch: uma comunidade gratuita em que pessoas desenvolvedoras aprendem na prática, em projetos reais e em equipe.',
 };
 
 export default function AboutPage() {

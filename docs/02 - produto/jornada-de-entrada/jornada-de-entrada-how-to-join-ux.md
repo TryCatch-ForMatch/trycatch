@@ -82,7 +82,7 @@ mais de uma forma de participação.
 
 ### 5.2 Conteúdo Obrigatório
 
--   Título: "Como participar do TryCatch"
+-   Título: "Como fazer parte do TryCatch" *(até 11/12/2026, "Como participar do TryCatch"; trocado para cobrir os quatro caminhos, não só a participação em projeto)*
 -   Subtítulo institucional explicando que o usuário pode escolher como
     deseja contribuir;
 -   Texto curto contextualizando as formas de participação na comunidade

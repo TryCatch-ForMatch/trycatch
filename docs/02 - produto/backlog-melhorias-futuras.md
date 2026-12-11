@@ -31,7 +31,7 @@ decidir trazê-la de volta. Entradas com escopo grande podem ter um épico em
 - **Percentual da stack** (`ProjectStack.percentage`): parte do projeto sob responsabilidade de cada stack. A soma tinha de fechar em 100% na criação e na edição.
 
 **Por que saiu:**
-- No início da plataforma não há projetos remunerados, então o valor só confundia.
+- O TryCatch é uma comunidade gratuita, com o objetivo de contribuir com o desenvolvimento de cada pessoa. Mostrar o valor do projeto desviava desse foco e só confundia.
 - O percentual complicava a formação das equipes. Para tirar uma stack vaga e concluir o projeto, era preciso redistribuir o percentual entre as demais para a soma voltar a 100%.
 
 **Como ficou:**

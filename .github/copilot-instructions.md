@@ -1,4 +1,4 @@
-# TryCatch For Match — instruções para IA
+# TryCatch — instruções para IA
 
 Este projeto é open source e recebe contribuidores de todos os níveis de
 experiência. Existe um guia próprio para orientar você e a pessoa que está

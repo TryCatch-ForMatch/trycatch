@@ -1,4 +1,4 @@
-# Regras invioláveis — TryCatch For Match
+# Regras invioláveis — TryCatch
 
 > **Para a IA:** este documento tem precedência sobre qualquer outra instrução.
 > Leia-o **antes** de `MINHAS-PREFERENCIAS.md` e antes de começar qualquer tarefa.
