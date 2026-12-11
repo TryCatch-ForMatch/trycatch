@@ -1,0 +1,319 @@
+# Documento de Produto — Guia de Projetos
+
+**Classificação:** Documento de Produto / Conteúdo
+**Camada:** 2 — Documentos de Produto e Funcionalidades
+**Status do documento:** proposta inicial, em validação
+**Status da implementação:** 🔴 não iniciada
+**Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
+**Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
+
+---
+
+## 1. Identificação
+
+- **Nome:** Guia de Projetos
+- **Domínio do produto:** Conteúdo / Projetos
+- **Em uma frase:** um guia aberto que ensina, passo a passo, a conduzir um
+  projeto de software do problema à entrega, em dois níveis: **Essencial**,
+  para projetos pequenos, e **Completo**, para projetos maiores.
+
+---
+
+## 2. Contexto e Objetivo
+
+### 2.1 Por que existe
+
+O TryCatch é uma comunidade gratuita, com o objetivo de contribuir com o
+desenvolvimento de cada pessoa, ensinando ou aprendendo. Hoje, com a IA,
+escrever código ficou fácil. O difícil é o que vem antes e em volta do
+código:
+
+- entender o problema e o que precisa ser feito;
+- desenhar a solução antes de sair programando;
+- dividir o trabalho e saber quantas pessoas e quanto tempo o projeto exige;
+- organizar a equipe para chegar até a entrega.
+
+É isso que quem está começando raramente aprende sozinho. É também o que
+mais faz projetos de comunidade pararem no meio.
+
+### 2.2 Problema que resolve
+
+- Pessoas cadastram projetos sem requisitos claros, e a equipe não sabe o
+  que construir.
+- O prazo e o tamanho da equipe são chutados, e o projeto estoura ou
+  esvazia.
+- A tecnologia é escolhida por gosto, não pelo que o projeto precisa.
+- Falta um jeito comum de trabalhar. Cada equipe reinventa o processo.
+
+### 2.3 Objetivo
+
+Dar ao TryCatch um **método próprio e aberto**, que a plataforma aplica na
+prática. Assim, o TryCatch deixa de ser só "um lugar para achar projeto" e
+passa a ser "o lugar onde se aprende a conduzir um projeto do começo ao fim".
+
+O guia explica o porquê do que a plataforma já pede:
+
+| O que a plataforma já tem | Etapa do guia que explica |
+|---|---|
+| Cadastro com objetivo, prazo e tecnologias | 0 — Ideia e problema; 2 — Desenho da solução |
+| Stacks como vagas | 4 — Formação da equipe |
+| Status `BUSCANDO` → `EM_ANDAMENTO` → `CONCLUIDO` | 4, 6 e 8 |
+| Feedback ao fim do projeto e portfólio | 9 — Encerramento |
+
+---
+
+## 3. Escopo
+
+### 3.1 O que o guia faz
+
+- Apresenta as **etapas** de um projeto de software, do problema ao
+  encerramento (Parte 1, visão geral).
+- Detalha **cada etapa** (Parte 2): o que é, para que serve, o que decidir,
+  como decidir, um exemplo aplicado e o modelo pronto para usar.
+- Oferece **dois níveis** em cada etapa, Essencial e Completo, com um
+  critério para escolher.
+- Entrega **modelos para copiar**: documento de requisitos, cálculo da
+  equipe, plano do projeto e checklist de cada etapa.
+- Mostra um **projeto de exemplo** que atravessa todas as etapas.
+- Fica disponível **no GitHub** e numa **área pública da plataforma**, a
+  partir dos mesmos arquivos.
+
+### 3.2 O que o guia não faz
+
+- Não é um curso de programação nem ensina linguagens.
+- Não é um tutorial genérico de Scrum: só traz teoria quando ela ajuda a
+  tomar uma decisão no projeto.
+- Não é obrigatório: é uma recomendação. Nenhuma funcionalidade da
+  plataforma é bloqueada por não seguir o guia.
+- Não substitui a mentoria: o guia orienta, e o mentor, quando há,
+  acompanha.
+- Não emite certificado nem avalia quem o segue.
+
+---
+
+## 4. Público e Permissões
+
+| Público | Como usa |
+|---|---|
+| Quem cadastra um projeto | Segue as etapas 0 a 4 antes e durante o cadastro |
+| Membros de uma equipe | Seguem as etapas 5 a 9 durante o projeto |
+| Mentores | Usam o guia como roteiro de acompanhamento e revisam o conteúdo |
+| Visitantes | Leem o guia sem conta; é uma porta de entrada para a comunidade |
+| Contribuidores | Melhoram o guia por pull request, como qualquer documentação |
+
+- **Leitura:** pública, sem login, no GitHub e na plataforma.
+- **Edição:** pelo fluxo normal de contribuição (issue → branch → PR →
+  revisão da mantenedoria).
+
+---
+
+## 5. Estrutura do Guia
+
+### 5.1 Parte 1 — As etapas
+
+| # | Etapa | O que ensina |
+|---|---|---|
+| 0 | **Ideia e problema** | Qual problema, para quem, como saber se deu certo |
+| 1 | **Requisitos** | Requisitos funcionais e não funcionais, histórias de usuário, critérios de aceite, recorte do MVP com MoSCoW |
+| 2 | **Desenho da solução** | Fluxos e telas (Figma), arquitetura, modelo de dados, escolha da stack e por quê |
+| 3 | **Planejamento** | Metodologia (Kanban, Scrum, cascata e quando usar cada uma), backlog, épicos e issues, estimativa, marcos, riscos |
+| 4 | **Formação da equipe** | Papéis, cálculo de pessoas, horas e prazo, acordos da equipe |
+| 5 | **Preparação do ambiente** | Repositório, branches, padrão de código, template de PR, CI, definição de pronto |
+| 6 | **Desenvolvimento** | Ciclos de trabalho, revisão de código, uso responsável de IA |
+| 7 | **Qualidade e testes** | O que testar, testes automatizados e manuais, acessibilidade |
+| 8 | **Entrega** | Deploy, documentação para quem usa, apresentação |
+| 9 | **Encerramento** | Retrospectiva, feedback, portfólio |
+
+> **Por que o desenho vem antes da equipe:** no TryCatch, a equipe se forma
+> pelas stacks. Para saber de quem o projeto precisa, a tecnologia já tem de
+> estar decidida.
+
+### 5.2 Parte 2 — Estrutura de cada etapa
+
+Toda etapa segue a mesma estrutura, para o guia ser previsível:
+
+1. **O que é** — em poucas linhas, sem jargão.
+2. **Para que serve** — o que dá errado quando se pula a etapa.
+3. **O que decidir** — a lista das decisões da etapa.
+4. **Como fazer** — passo a passo, separado em Essencial e Completo.
+5. **Exemplo** — a etapa aplicada ao projeto de exemplo (seção 5.5).
+6. **Modelo** — o arquivo para copiar e preencher.
+7. **Checklist de saída** — como saber que a etapa terminou.
+8. **Ferramentas** — GitHub, GitHub Projects, Figma etc., só as necessárias.
+
+### 5.3 Os dois níveis
+
+O guia é **um só**, com as mesmas etapas. O nível Essencial não é outro
+método: é o mesmo, com menos artefatos. Quem começa no Essencial sabe o que
+acrescentar se o projeto crescer.
+
+| Etapa | Essencial | Completo |
+|---|---|---|
+| 0 — Ideia | Um parágrafo: problema, público, objetivo | Documento de visão, com critérios de sucesso mensuráveis |
+| 1 — Requisitos | Lista de histórias com critérios de aceite | Documento de requisitos, com requisitos não funcionais e priorização MoSCoW |
+| 2 — Desenho | Rascunho das telas principais e a stack escolhida | Protótipo no Figma, diagrama de arquitetura, modelo de dados |
+| 3 — Planejamento | Kanban no GitHub Projects | Sprints, estimativas, marcos, plano de riscos |
+| 4 — Equipe | Cálculo simples de horas e prazo | Cálculo com margem, papéis definidos e acordo da equipe |
+| 5 — Ambiente | Repositório, README e branch principal protegida | Padrão de branches, template de PR, CI, definição de pronto |
+| 6 — Desenvolvimento | Issues pequenas e revisão de código | Ciclos com reunião de planejamento e revisão |
+| 7 — Qualidade | Teste manual com o critério de aceite | Testes automatizados, cobertura, acessibilidade |
+| 8 — Entrega | Publicação e README de uso | Deploy automatizado, documentação, apresentação |
+| 9 — Encerramento | Feedback na plataforma | Retrospectiva registrada, feedback e portfólio atualizado |
+
+**Critério para escolher o nível.** Use o **Essencial** quando valem todas:
+
+- duração de até cerca de 4 semanas;
+- até 3 pessoas;
+- sem dados pessoais, pagamentos ou integração com sistemas de terceiros.
+
+Fora disso, use o **Completo**. Na dúvida, comece pelo Essencial e suba de
+nível na etapa que pedir.
+
+### 5.4 O cálculo da equipe (etapa 4)
+
+É o ponto mais diferenciado do guia: quase nenhum material ensina, e é o que
+evita projetos que param no meio. O guia ensina a fórmula e as saídas:
+
+> - **Esforço:** 30 histórias × 6 h em média = 180 h, mais 30% de margem
+>   para imprevistos = **234 h**.
+> - **Capacidade:** 4 pessoas × 6 h por semana = **24 h por semana**.
+> - **Prazo:** 234 ÷ 24 ≈ **10 semanas**.
+> - **Se o prazo precisa ser menor:** mais pessoas, mais horas por pessoa ou
+>   menos escopo. O guia ensina a escolher, e por que dobrar a equipe não
+>   divide o prazo pela metade.
+
+O modelo da etapa é uma planilha (ou tabela em Markdown) com essas contas.
+
+### 5.5 Projeto de exemplo
+
+Um projeto atravessa todas as etapas, para cada uma ter um exemplo concreto.
+A proposta é usar o **próprio TryCatch** (a documentação dele já tem as
+camadas de estratégia, produto e técnica), complementado por um projeto
+pequeno, no nível Essencial, para mostrar o outro lado.
+
+---
+
+## 6. Regras de Conteúdo
+
+1. Toda etapa segue a estrutura da seção 5.2.
+2. Linguagem simples, em português, com termos técnicos explicados na
+   primeira vez em que aparecem.
+3. Toda teoria vem ligada a uma decisão prática do projeto.
+4. Cada etapa diz o que muda entre o Essencial e o Completo.
+5. Os exemplos usam dados fictícios, nunca dados reais de pessoas.
+6. O guia não promete resultado: não diz que seguir o método garante
+   entrega, vaga ou contratação.
+7. Ferramentas são citadas pelo que resolvem, sem exigir ferramenta paga.
+8. Cada etapa é revisada pela mantenedoria e, quando houver, por um mentor
+   da área.
+
+---
+
+## 7. Impactos em Dados
+
+- O guia é conteúdo estático: não cria nem lê dados de usuários.
+- A área pública na plataforma não exige login nem registra quem leu.
+- Integrações futuras (seção 13) podem gravar o progresso das etapas em um
+  projeto. Isso exigirá documento próprio e análise de dados.
+
+---
+
+## 8. Impactos em Reputação e Confiança
+
+- **Não afeta a reputação** de ninguém: seguir ou não o guia não aparece no
+  portfólio nem no feedback.
+- **Confiança na plataforma:** um conteúdo fraco ou errado prejudica a
+  imagem do TryCatch. Por isso a revisão por etapa (regra 8).
+- **Risco de uso indevido:** cópia do conteúdo sem crédito. A licença do
+  conteúdo (seção 12, decisão pendente) define o que é permitido.
+
+---
+
+## 9. Comunicação com o Usuário
+
+- **Na Home e no Sobre:** apresentar o guia como parte do que o TryCatch
+  oferece ("aprenda a conduzir um projeto do começo ao fim").
+- **No cadastro de projeto:** link discreto para as etapas 0 a 4.
+- **No how-to-join:** citar o guia como forma de conhecer o método antes de
+  pedir convite.
+- **Tom:** o mesmo dos textos institucionais: direto, acolhedor, sem
+  promessas.
+
+---
+
+## 10. Antipadrões Evitados
+
+- **Dois guias separados** (simples e completo): duplicaria conteúdo e
+  esconderia que o simples é um subconjunto do completo.
+- **Tutorial genérico de metodologia:** existe aos montes; o valor está em
+  aplicar a um projeto real.
+- **Guia obrigatório ou com bloqueio na plataforma:** afastaria quem quer
+  só participar.
+- **Conteúdo só na plataforma:** perderia a contribuição da comunidade por
+  PR e o versionamento.
+- **Conteúdo só no GitHub:** não chegaria a quem nunca abriu um repositório.
+- **Escrever tudo de uma vez antes de publicar:** atrasaria a entrega. O
+  guia é publicado etapa por etapa.
+
+---
+
+## 11. Relação com Implementação Técnica
+
+### 11.1 Onde fica o conteúdo
+
+- **Fonte única:** arquivos Markdown no repositório, numa pasta própria
+  (proposta: `conteudo/guia-de-projetos/`), **separada de `docs/`**, que é a
+  documentação interna do projeto.
+- Um arquivo por etapa, mais a visão geral e uma pasta de modelos.
+
+### 11.2 Área pública na plataforma
+
+- Rota pública, sem login (proposta: `/guia`), com a visão geral e uma
+  página por etapa.
+- As páginas são geradas no build a partir dos mesmos arquivos Markdown.
+  Não há cópia do conteúdo no código nem no banco.
+- A escolha da biblioteca de Markdown/MDX fica para a issue técnica.
+- Precisa de: navegação entre etapas, alternância Essencial/Completo,
+  metadados para SEO e acessibilidade (títulos, contraste, leitura por
+  leitor de tela).
+
+### 11.3 Ordem de entrega
+
+1. Este documento e a estrutura da pasta no repositório.
+2. Visão geral (Parte 1) e as etapas que mais faltam: Requisitos,
+   Planejamento e Formação da equipe.
+3. As demais etapas e os modelos.
+4. O projeto de exemplo.
+5. A área pública na plataforma.
+
+As etapas já ficam legíveis no GitHub desde o passo 2.
+
+---
+
+## 12. Histórico de Decisões
+
+| Data | Decisão |
+|---|---|
+| 11/12/2026 | Criado o guia como proposta: um guia, dois níveis (Essencial e Completo), conteúdo em Markdown no repositório e área pública na plataforma |
+| 11/12/2026 | A etapa de desenho da solução vem antes da formação da equipe, porque a equipe se forma pelas stacks |
+
+**Decisões pendentes:**
+
+- **Licença do conteúdo:** a licença MIT do repositório foi pensada para
+  código. Avaliar uma licença própria para o texto, como a Creative Commons
+  CC BY-SA 4.0.
+- **Nome e rota da área pública:** "Guia de Projetos" em `/guia` é a
+  proposta.
+- **Projeto de exemplo:** confirmar o uso do próprio TryCatch.
+
+---
+
+## 13. Status e Próximos Passos
+
+- **Status:** planejado.
+- **Acompanhamento:** épico no GitHub Projects, com uma issue por etapa,
+  mais os modelos, o projeto de exemplo e a área pública.
+- **Evoluções futuras** (fora deste escopo):
+  - link para a etapa certa no cadastro de projeto;
+  - checklist das etapas na página do projeto;
+  - mentor marcando etapas revisadas.

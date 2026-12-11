@@ -56,6 +56,10 @@ Temas prioritários:
 
 ### 3.2 Explicações sobre processos internos
 
+> Para o processo de conduzir um projeto de software do começo ao fim
+> (requisitos, planejamento, equipe, desenvolvimento e entrega), ver o
+> [Guia de Projetos](guia-de-projetos.md).
+
 Devem explicar fluxos da plataforma em etapas simples.
 
 Processos iniciais:
