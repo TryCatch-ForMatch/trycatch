@@ -51,7 +51,8 @@ Leva uns 30 minutos, com a equipe junta.
 5. **Liste duas ou três coisas que ficam de fora.** Elas vão segurar o
    projeto quando surgir a vontade de "só acrescentar mais uma coisa".
 
-Junte tudo num parágrafo no `README.md` do projeto. Pronto.
+Junte as cinco respostas no `README.md` do projeto, uma frase para cada.
+Pronto.
 
 ### Completo
 
@@ -112,8 +113,8 @@ Repare em três partes:
 
 ## Modelo
 
-Copie o [documento de visão](modelos/00-documento-de-visao.md). Ele tem a
-versão de um parágrafo, para o Essencial, e a completa.
+Copie o [documento de visão](modelos/00-documento-de-visao.md). A parte 1
+tem as cinco frases do Essencial; a parte 2, o que o Completo acrescenta.
 
 ## Checklist de saída
 
