@@ -17,7 +17,7 @@ em equipe.
 
 | # | Etapa | A pergunta que ela responde |
 |---|---|---|
-| 0 | Ideia e problema | Que problema vamos resolver, e para quem? |
+| 0 | [Ideia e problema](00-ideia-e-problema.md) | Que problema vamos resolver, e para quem? |
 | 1 | Requisitos | O que o sistema precisa fazer? |
 | 2 | Desenho da solução | Como vai ser: telas, dados e tecnologia? |
 | 3 | Planejamento | Em que ordem vamos fazer, e como acompanhar? |

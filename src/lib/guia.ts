@@ -118,6 +118,14 @@ export function listarArquivosDoGuia(dir: string = GUIA_DIR): string[] {
     .sort((a, b) => a.localeCompare(b));
 }
 
+function decodificar(texto: string): string {
+  try {
+    return decodeURI(texto);
+  } catch {
+    return texto;
+  }
+}
+
 /**
  * Reescreve um link escrito no Markdown para funcionar na plataforma.
  *
@@ -134,7 +142,10 @@ export function resolverLinkDoGuia(
   }
   if (href.startsWith('#')) return { href, externo: false };
 
-  const [caminho, ancora] = href.split('#');
+  const [caminhoCodificado, ancora] = href.split('#');
+  // Links para pastas com espaço vêm codificados ("01%20-%20estrategia").
+  // Decodifica antes de resolver, para não codificar de novo no fim.
+  const caminho = decodificar(caminhoCodificado);
   const sufixo = ancora ? `#${ancora}` : '';
   const pastaAtual = path.posix.dirname(`${GUIA_NO_REPO}/${arquivoAtual}`);
   const destino = path.posix

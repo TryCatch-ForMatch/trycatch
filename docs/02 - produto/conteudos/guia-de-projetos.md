@@ -150,7 +150,7 @@ acrescentar se o projeto crescer.
 
 | Etapa | Essencial | Completo |
 |---|---|---|
-| 0 — Ideia | Um parágrafo: problema, público, objetivo | Documento de visão, com critérios de sucesso mensuráveis |
+| 0 — Ideia | Cinco frases: problema, público, objetivo, sinal de sucesso e o que fica de fora | Documento de visão, com conversas, sucesso com número e prazo, e premissas |
 | 1 — Requisitos | Lista de histórias com critérios de aceite | Documento de requisitos, com requisitos não funcionais e priorização MoSCoW |
 | 2 — Desenho | Rascunho das telas principais e a stack escolhida | Protótipo no Figma, diagrama de arquitetura, modelo de dados |
 | 3 — Planejamento | Kanban no GitHub Projects | Sprints, estimativas, marcos, plano de riscos |
