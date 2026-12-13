@@ -161,6 +161,24 @@ describe('resolverLinkDoGuia', () => {
     });
   });
 
+  it('não codifica duas vezes o caminho que já vem com %20', () => {
+    expect(
+      resolverLinkDoGuia(
+        '../../docs/01%20-%20estrategia/visao/visao-produto.md',
+        '00-ideia-e-problema.md'
+      )
+    ).toEqual({
+      href: `${GITHUB}/blob/develop/docs/01%20-%20estrategia/visao/visao-produto.md`,
+      externo: true,
+    });
+  });
+
+  it('usa o caminho como está quando a codificação é inválida', () => {
+    expect(resolverLinkDoGuia('../../docs/100%.md', 'README.md').href).toBe(
+      `${GITHUB}/blob/develop/docs/100%25.md`
+    );
+  });
+
   it('mantém links externos e âncoras', () => {
     expect(resolverLinkDoGuia('https://figma.com', 'README.md')).toEqual({
       href: 'https://figma.com',
