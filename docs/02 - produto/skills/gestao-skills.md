@@ -3,7 +3,7 @@
 Classificação: Documento de Produto / Funcionalidade\
 Camada: 2 --- Produto\
 **Status do documento:** Versão consolidada baseada no schema.prisma  
-**Status da implementação:** 🟢 completa — CRUD no painel e vínculo com usuários e projetos  
+**Status da implementação:** 🟡 parcial — CRUD no painel e vínculo com usuários e projetos prontos; bug aberto nas skills do perfil: o cadastro grava para qualquer pessoa e a exclusão recusa todo pedido (#1048)  
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 
 ------------------------------------------------------------------------
@@ -76,3 +76,9 @@ Permite:
 -   Skills mais utilizadas em projetos.
 -   Correlação entre skill declarada e feedback recebido.
 -   Taxa de match skill ↔ projeto.
+
+------------------------------------------------------------------------
+
+## 8. Histórico
+
+14/12/2026: status passa a 🟡 pelo bug #1048 nas skills do perfil.

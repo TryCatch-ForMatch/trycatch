@@ -2,8 +2,8 @@
 
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
-**Status do documento:** proposta inicial, em validação
-**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); faltam as etapas
+**Status do documento:** aprovado, em implementação
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 e 1 publicadas (#1030, #1031); faltam as etapas 2 a 9
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -74,7 +74,8 @@ O guia explica o porquê do que a plataforma já pede:
   critério para escolher.
 - Entrega **modelos para copiar**: documento de requisitos, cálculo da
   equipe, plano do projeto e checklist de cada etapa.
-- Mostra um **projeto de exemplo** que atravessa todas as etapas.
+- Mostra **dois projetos de exemplo** que atravessam todas as etapas: um
+  simples, no nível Essencial, e um real, no nível Completo (seção 5.5).
 - Fica disponível **no GitHub** e numa **área da plataforma para quem está
   logado** (`/dashboard/guide`), a partir dos mesmos arquivos.
 
@@ -137,7 +138,7 @@ Toda etapa segue a mesma estrutura, para o guia ser previsível:
 2. **Para que serve** — o que dá errado quando se pula a etapa.
 3. **O que decidir** — a lista das decisões da etapa.
 4. **Como fazer** — passo a passo, separado em Essencial e Completo.
-5. **Exemplo** — a etapa aplicada ao projeto de exemplo (seção 5.5).
+5. **Exemplo** — a etapa aplicada aos projetos de exemplo (seção 5.5).
 6. **Modelo** — o arquivo para copiar e preencher.
 7. **Checklist de saída** — como saber que a etapa terminou.
 8. **Ferramentas** — GitHub, GitHub Projects, Figma etc., só as necessárias.
@@ -151,7 +152,7 @@ acrescentar se o projeto crescer.
 | Etapa | Essencial | Completo |
 |---|---|---|
 | 0 — Ideia | Cinco frases: problema, público, objetivo, sinal de sucesso e o que fica de fora | Documento de visão, com conversas, sucesso com número e prazo, e premissas |
-| 1 — Requisitos | Lista de histórias com critérios de aceite | Documento de requisitos, com requisitos não funcionais e priorização MoSCoW |
+| 1 — Requisitos | Lista de histórias com critérios de aceite, priorizada com MoSCoW | Documento de requisitos, com validação com usuários, requisitos não funcionais e regras de negócio |
 | 2 — Desenho | Rascunho das telas principais e a stack escolhida | Protótipo no Figma, diagrama de arquitetura, modelo de dados |
 | 3 — Planejamento | Kanban no GitHub Projects | Sprints, estimativas, marcos, plano de riscos |
 | 4 — Equipe | Cálculo simples de horas e prazo | Cálculo com margem, papéis definidos e acordo da equipe |
@@ -315,14 +316,15 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 
 ### 11.3 Ordem de entrega
 
-1. Este documento e a estrutura da pasta no repositório.
-2. Visão geral (Parte 1) e as etapas que mais faltam: Requisitos,
-   Planejamento e Formação da equipe.
-3. As demais etapas e os modelos.
-4. O projeto de exemplo.
-5. A área na plataforma (`/dashboard/guide`).
+1. ✅ Este documento e a estrutura da pasta no repositório.
+2. ✅ Visão geral (Parte 1) e os projetos de exemplo (#1029).
+3. ✅ A área na plataforma (`/dashboard/guide`) (#1040), para ver o
+   conteúdo na tela desde a primeira etapa.
+4. 🟡 As etapas, **em ordem, da 0 à 9**, cada uma com o seu modelo
+   (#1030 a #1039). Prontas: 0 e 1.
+5. O link no menu e a divulgação, quando as 10 etapas estiverem prontas.
 
-As etapas já ficam legíveis no GitHub desde o passo 2.
+As etapas ficam legíveis no GitHub assim que entram na `develop`.
 
 ---
 
@@ -334,6 +336,9 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 | 11/12/2026 | A etapa de desenho da solução vem antes da formação da equipe, porque a equipe se forma pelas stacks |
 | 11/12/2026 | Projetos de exemplo: *Cardápio da Cantina* (fictício, Essencial) e o próprio TryCatch (real, Completo) (#1029) |
 | 11/12/2026 | Na plataforma, o guia fica em `/dashboard/guide`, só para quem está logado, e sem link no menu até a divulgação. No GitHub continua público (#1040) |
+| 11/12/2026 | As etapas são escritas em ordem, da 0 à 9, e a área na plataforma vem antes delas, para conferir cada etapa na tela |
+| 13/12/2026 | Etapa 0: o Essencial fica com cinco itens (problema, público, objetivo, sinal de sucesso e o que fica de fora), não com um parágrafo só (#1030) |
+| 14/12/2026 | Etapa 1: a priorização MoSCoW entra no Essencial, porque é ela que define o MVP. O Completo acrescenta validação com usuários, requisitos não funcionais e regras de negócio (#1031) |
 
 **Decisões pendentes:**
 
@@ -345,7 +350,7 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 
 ## 13. Status e Próximos Passos
 
-- **Status:** planejado.
+- **Status:** em implementação — etapas 0 e 1 publicadas.
 - **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
   - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
   - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;

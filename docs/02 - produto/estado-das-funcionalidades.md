@@ -4,7 +4,7 @@
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** consolidado
 **Última verificação contra o código:** 17/10/2026
-**Última revisão documental:** 01/12/2026
+**Última revisão documental:** 14/12/2026
  
 ---
  
@@ -39,20 +39,20 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Autenticação e sessão | 🟢 | — | [permissoes.md](permissoes-papeis/permissoes.md) |
 | Convites | 🟢 | — | [invite.md](convite/invite.md) |
 | Solicitação de convite | 🟢 | — | [invite-request.md](convite/invite-request.md) |
-| Skills | 🟢 | — | [gestao-skills.md](skills/gestao-skills.md) |
+| Skills | 🟡 | Bug nas skills do perfil: o cadastro grava para qualquer pessoa e a exclusão recusa todo pedido (#1048) | [gestao-skills.md](skills/gestao-skills.md) |
 | Tech stacks | 🟢 | — | [gestao-stacks.md](tech-stacks/gestao-stacks.md) |
 | Painel administrativo | 🟢 | Moderação de feedback (escopo novo) | [painel-administrativo.md](adminstrativo/painel-administrativo.md) |
 | Perfil de usuário | 🟢 | — | [perfis-usuario.md](usuario/perfis-usuario.md) |
 | Portfólio público | 🟡 | Geração e edição de `username` | [portfolio.md](portfolio/portfolio.md) |
 | Encerramento de projeto | 🟡 | Validações, observação automática, tela de edição controlada e testes (#553) | [gestao-projetos.md](projetos/gestao-projetos.md) |
-| Projetos em equipe (resto) | 🟡 | Notificação da equipe | [gestao-projetos.md](projetos/gestao-projetos.md) |
+| Projetos em equipe (resto) | 🟡 | Notificação da equipe; bugs abertos (seção 5, "Projetos em equipe") | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Certificados | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
 | Jornada de entrada | 🟡 | Onboarding pós-cadastro | [how-to-join.md](jornada-de-entrada/jornada-de-entrada-how-to-join.md) |
 | **Feedback e reputação** | 🔴 | Rotas v2 + tela de avaliação | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
-| Guia de Projetos | 🟡 | As 10 etapas e os modelos; o link no menu, na divulgação (a área `/dashboard/guide` já existe) | [guia-de-projetos.md](conteudos/guia-de-projetos.md) |
+| Guia de Projetos | 🟡 | Etapas 2 a 9 e os seus modelos; o link no menu, na divulgação (a área `/dashboard/guide` e as etapas 0 e 1 já existem) | [guia-de-projetos.md](conteudos/guia-de-projetos.md) |
 | Fórum | ⚪ | Tudo. Fora do menu desde 11/12/2026; melhoria futura com o escopo no épico #1018 | [backlog-melhorias-futuras.md](backlog-melhorias-futuras.md) |
  
 ---
@@ -162,6 +162,16 @@ igual para a exclusão feita por ADMIN. Falta implementar.
 Criar, listar, detalhar, editar, assumir stack e concluir funcionam. Do épico
 #553 restam as validações de encerramento (#555), a observação automática na
 descrição (#557), a tela de edição controlada (#559) e os testes (#560).
+
+**Bugs e ajustes abertos:**
+
+- #979 — esconder "Entrar" e "Sair" das stacks em projeto concluído;
+- #985 — projeto concluído ainda muda de equipe e pode ser excluído pela
+  rota do projeto;
+- #1021 — as rotas de `/api/project-stack` não conferem o owner do projeto;
+- #1022 — criar e editar projeto aceitam o status enviado e contornam as
+  regras de mudança de status;
+- #1047 — assumir uma vaga aceita vaga de outro projeto ou de stack diferente.
 
 Desde 11/12/2026, o valor do projeto e o percentual das stacks estão fora da
 interface e não são exigidos. As colunas continuam no banco (motivo e condições
@@ -298,3 +308,8 @@ documento de produto novo; ao descobrir divergência.
 | 10/12/2026 | Meu portfólio: novo layout, com o conteúdo à esquerda e a visibilidade à direita (#1006) |
 | 11/12/2026 | Marca: o nome estendido *TryCatch For Match* / *4Match* saiu dos textos, dos metadados e da documentação; fica só *TryCatch* |
 | 11/12/2026 | Guia de Projetos: proposta registrada em `conteudos/guia-de-projetos.md` |
+| 11/12/2026 | Guia de Projetos: visão geral e projetos de exemplo (#1029) e área `/dashboard/guide`, só para quem está logado (#1040) |
+| 13/12/2026 | Guia de Projetos: etapa 0 — Ideia e problema (#1030) |
+| 14/12/2026 | Guia de Projetos: etapa 1 — Requisitos (#1031) |
+| 14/12/2026 | Skills: `useSkills` reescrito com TanStack Query (#861, PR #1045); Skills passa a 🟡 pelo bug #1048 |
+| 14/12/2026 | Projetos em equipe: bugs abertos listados na seção 5 (#979, #985, #1021, #1022, #1047) |

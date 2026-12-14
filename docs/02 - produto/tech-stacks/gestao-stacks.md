@@ -77,7 +77,11 @@ Permite:
 
 ## 6. Regras de Negócio
 
--   Apenas participantes do projeto podem assumir stack
+-   Qualquer pessoa com a conta ativa pode assumir uma stack livre, em
+    projeto não concluído; é assim que ela entra na equipe
+    (`gestao-projetos.md`, seção 6.2)
+-   O ADMIN também pode designar uma stack livre a outra pessoa (#1010)
+-   Após a conclusão do projeto, ninguém assume, troca ou deixa stack
 -   Um usuário pode assumir múltiplas stacks
 -   StackTaken depende de ProjectStack existente
 
