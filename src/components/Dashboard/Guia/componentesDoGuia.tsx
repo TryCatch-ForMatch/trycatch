@@ -104,6 +104,13 @@ export function criarComponentesDoGuia(arquivoAtual: string): Components {
       <td className="border-b px-4 py-2 align-top">{children}</td>
     ),
     hr: () => <hr className="my-10 border-border" />,
+    // Bloco de código (```): moldura própria, rolagem na horizontal, e o
+    // <code> de dentro perde o fundo e o espaçamento do código curto.
+    pre: ({ children }) => (
+      <pre className="my-4 overflow-x-auto rounded-md border bg-muted/60 p-4 text-sm leading-6 [&>code]:bg-transparent [&>code]:p-0">
+        {children}
+      </pre>
+    ),
     code: ({ children }) => (
       <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm">
         {children}

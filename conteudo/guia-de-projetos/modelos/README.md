@@ -6,7 +6,7 @@ explica quando e como usar o seu.
 | Etapa | Modelo |
 |---|---|
 | 0 — Ideia e problema | [Documento de visão](00-documento-de-visao.md) |
-| 1 — Requisitos | Documento de requisitos e história de usuário |
+| 1 — Requisitos | [Documento de requisitos](01-documento-de-requisitos.md) e [história de usuário](01-historia-de-usuario.md) |
 | 2 — Desenho da solução | Registro de decisão técnica e checklist da stack |
 | 3 — Planejamento | Plano do projeto e modelo de issue |
 | 4 — Formação da equipe | Cálculo da equipe e acordo da equipe |
