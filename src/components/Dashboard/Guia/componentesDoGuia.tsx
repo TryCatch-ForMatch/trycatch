@@ -35,7 +35,7 @@ export function criarComponentesDoGuia(arquivoAtual: string): Components {
     h1: ({ children }) => (
       <h1
         id={idUnico(children)}
-        className="mb-6 scroll-mt-24 text-3xl font-bold text-foreground"
+        className="mb-6 text-3xl font-bold text-foreground"
       >
         {children}
       </h1>
@@ -43,7 +43,7 @@ export function criarComponentesDoGuia(arquivoAtual: string): Components {
     h2: ({ children }) => (
       <h2
         id={idUnico(children)}
-        className="mt-10 mb-4 scroll-mt-24 border-b pb-2 text-2xl font-semibold text-foreground"
+        className="mt-10 mb-4 border-b pb-2 text-2xl font-semibold text-foreground"
       >
         {children}
       </h2>
@@ -51,7 +51,7 @@ export function criarComponentesDoGuia(arquivoAtual: string): Components {
     h3: ({ children }) => (
       <h3
         id={idUnico(children)}
-        className="mt-8 mb-3 scroll-mt-24 text-xl font-semibold text-foreground"
+        className="mt-8 mb-3 text-xl font-semibold text-foreground"
       >
         {children}
       </h3>

@@ -10,7 +10,7 @@ export default async function DashboardLayout({
 }) {
   return (
     <DashboardProviders>
-      <section className="flex min-h-screen">
+      <section data-cabecalho-fixo className="flex min-h-screen">
         <Navbar />
         {/* min-w-0: sem ele, a área de conteúdo não fica mais estreita que a
             linha mais longa da página (um bloco de código, uma tabela) e a
