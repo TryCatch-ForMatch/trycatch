@@ -119,6 +119,15 @@ describe('criarComponentesDoGuia', () => {
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
+  it('mostra bloco de código com moldura e rolagem', () => {
+    const Pre = pegar('pre');
+    render(<Pre>## História</Pre>);
+
+    const bloco = screen.getByText('## História');
+    expect(bloco.tagName).toBe('PRE');
+    expect(bloco).toHaveClass('overflow-x-auto', '[&>code]:bg-transparent');
+  });
+
   it('estiliza tabela, citação e separador', () => {
     const Table = pegar('table');
     const Thead = pegar('thead');
