@@ -28,7 +28,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR" className={poppins.variable} suppressHydrationWarning>
+    // data-scroll-behavior: o globals.css liga a rolagem suave. Com este
+    // atributo, o Next.js a desliga ao trocar de página; sem ele, a página
+    // nova abre com o topo escondido embaixo do cabeçalho fixo.
+    <html
+      lang="pt-BR"
+      className={poppins.variable}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body suppressHydrationWarning>
         <Toaster position="top-center" />
         {children}
