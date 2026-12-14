@@ -52,7 +52,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
-| Guia de Projetos | 🟡 | Etapas 2 a 9 e os seus modelos; o link no menu, na divulgação (a área `/dashboard/guide` e as etapas 0 e 1 já existem) | [guia-de-projetos.md](conteudos/guia-de-projetos.md) |
+| Guia de Projetos | 🟡 | Etapas 4 a 9 e os seus modelos; o link no menu, na divulgação (a área `/dashboard/guide` e as etapas 0 a 3 já existem) | [guia-de-projetos.md](conteudos/guia-de-projetos.md) |
 | Fórum | ⚪ | Tudo. Fora do menu desde 11/12/2026; melhoria futura com o escopo no épico #1018 | [backlog-melhorias-futuras.md](backlog-melhorias-futuras.md) |
  
 ---
@@ -311,5 +311,7 @@ documento de produto novo; ao descobrir divergência.
 | 11/12/2026 | Guia de Projetos: visão geral e projetos de exemplo (#1029) e área `/dashboard/guide`, só para quem está logado (#1040) |
 | 13/12/2026 | Guia de Projetos: etapa 0 — Ideia e problema (#1030) |
 | 14/12/2026 | Guia de Projetos: etapa 1 — Requisitos (#1031) |
+| 14/12/2026 | Guia de Projetos: etapa 2 — Desenho da solução (#1032) |
+| 14/12/2026 | Guia de Projetos: etapa 3 — Planejamento (#1033) |
 | 14/12/2026 | Skills: `useSkills` reescrito com TanStack Query (#861, PR #1045); Skills passa a 🟡 pelo bug #1048 |
 | 14/12/2026 | Projetos em equipe: bugs abertos listados na seção 5 (#979, #985, #1021, #1022, #1047) |

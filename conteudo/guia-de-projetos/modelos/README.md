@@ -7,8 +7,8 @@ explica quando e como usar o seu.
 |---|---|
 | 0 — Ideia e problema | [Documento de visão](00-documento-de-visao.md) |
 | 1 — Requisitos | [Documento de requisitos](01-documento-de-requisitos.md) e [história de usuário](01-historia-de-usuario.md) |
-| 2 — Desenho da solução | Registro de decisão técnica e checklist da stack |
-| 3 — Planejamento | Plano do projeto e modelo de issue |
+| 2 — Desenho da solução | [Checklist da stack](02-checklist-da-stack.md) e [registro de decisão técnica](02-registro-de-decisao.md) |
+| 3 — Planejamento | [Plano do projeto](03-plano-do-projeto.md) e [issue](03-issue.md) |
 | 4 — Formação da equipe | Cálculo da equipe e acordo da equipe |
 | 5 — Preparação do ambiente | Checklist do ambiente e README inicial |
 | 6 — Desenvolvimento | Checklist de revisão de código |

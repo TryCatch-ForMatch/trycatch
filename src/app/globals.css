@@ -12,6 +12,13 @@ html{
     scroll-behavior: auto;
   }
 }
+/* No painel, o cabeçalho fixo cobre o topo da tela (a mesma altura do pt-20
+   do <main>). Com o scroll-padding-top, o Next.js sabe que o começo da página
+   está escondido e sobe a tela ao trocar de página; os links para seções
+   (#...) também param abaixo do cabeçalho. */
+html:has([data-cabecalho-fixo]) {
+  scroll-padding-top: 5rem;
+}
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
