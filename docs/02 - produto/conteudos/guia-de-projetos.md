@@ -2,8 +2,8 @@
 
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
-**Status do documento:** proposta inicial, em validação
-**Status da implementação:** 🔴 não iniciada
+**Status do documento:** aprovado, em implementação
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 e 1 publicadas (#1030, #1031); faltam as etapas 2 a 9
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -74,9 +74,10 @@ O guia explica o porquê do que a plataforma já pede:
   critério para escolher.
 - Entrega **modelos para copiar**: documento de requisitos, cálculo da
   equipe, plano do projeto e checklist de cada etapa.
-- Mostra um **projeto de exemplo** que atravessa todas as etapas.
-- Fica disponível **no GitHub** e numa **área pública da plataforma**, a
-  partir dos mesmos arquivos.
+- Mostra **dois projetos de exemplo** que atravessam todas as etapas: um
+  simples, no nível Essencial, e um real, no nível Completo (seção 5.5).
+- Fica disponível **no GitHub** e numa **área da plataforma para quem está
+  logado** (`/dashboard/guide`), a partir dos mesmos arquivos.
 
 ### 3.2 O que o guia não faz
 
@@ -98,10 +99,11 @@ O guia explica o porquê do que a plataforma já pede:
 | Quem cadastra um projeto | Segue as etapas 0 a 4 antes e durante o cadastro |
 | Membros de uma equipe | Seguem as etapas 5 a 9 durante o projeto |
 | Mentores | Usam o guia como roteiro de acompanhamento e revisam o conteúdo |
-| Visitantes | Leem o guia sem conta; é uma porta de entrada para a comunidade |
+| Visitantes | Leem o guia no GitHub, que é público; na plataforma, a área é só para quem tem conta |
 | Contribuidores | Melhoram o guia por pull request, como qualquer documentação |
 
-- **Leitura:** pública, sem login, no GitHub e na plataforma.
+- **Leitura:** pública no GitHub; na plataforma, só com login
+  (`/dashboard/guide`, protegida pelo middleware como todo o `/dashboard`).
 - **Edição:** pelo fluxo normal de contribuição (issue → branch → PR →
   revisão da mantenedoria).
 
@@ -136,7 +138,7 @@ Toda etapa segue a mesma estrutura, para o guia ser previsível:
 2. **Para que serve** — o que dá errado quando se pula a etapa.
 3. **O que decidir** — a lista das decisões da etapa.
 4. **Como fazer** — passo a passo, separado em Essencial e Completo.
-5. **Exemplo** — a etapa aplicada ao projeto de exemplo (seção 5.5).
+5. **Exemplo** — a etapa aplicada aos projetos de exemplo (seção 5.5).
 6. **Modelo** — o arquivo para copiar e preencher.
 7. **Checklist de saída** — como saber que a etapa terminou.
 8. **Ferramentas** — GitHub, GitHub Projects, Figma etc., só as necessárias.
@@ -149,8 +151,8 @@ acrescentar se o projeto crescer.
 
 | Etapa | Essencial | Completo |
 |---|---|---|
-| 0 — Ideia | Um parágrafo: problema, público, objetivo | Documento de visão, com critérios de sucesso mensuráveis |
-| 1 — Requisitos | Lista de histórias com critérios de aceite | Documento de requisitos, com requisitos não funcionais e priorização MoSCoW |
+| 0 — Ideia | Cinco frases: problema, público, objetivo, sinal de sucesso e o que fica de fora | Documento de visão, com conversas, sucesso com número e prazo, e premissas |
+| 1 — Requisitos | Lista de histórias com critérios de aceite, priorizada com MoSCoW | Documento de requisitos, com validação com usuários, requisitos não funcionais e regras de negócio |
 | 2 — Desenho | Rascunho das telas principais e a stack escolhida | Protótipo no Figma, diagrama de arquitetura, modelo de dados |
 | 3 — Planejamento | Kanban no GitHub Projects | Sprints, estimativas, marcos, plano de riscos |
 | 4 — Equipe | Cálculo simples de horas e prazo | Cálculo com margem, papéis definidos e acordo da equipe |
@@ -188,12 +190,15 @@ fórmula e as saídas:
 
 O modelo da etapa é uma planilha (ou tabela em Markdown) com essas contas.
 
-### 5.5 Projeto de exemplo
+### 5.5 Projetos de exemplo
 
-Um projeto atravessa todas as etapas, para cada uma ter um exemplo concreto.
-A proposta é usar o **próprio TryCatch** (a documentação dele já tem as
-camadas de estratégia, produto e técnica), complementado por um projeto
-pequeno, no nível Essencial, para mostrar o outro lado.
+Dois projetos atravessam todas as etapas, um para cada nível, descritos em
+[`conteudo/guia-de-projetos/exemplo.md`](../../../conteudo/guia-de-projetos/exemplo.md):
+
+- **Cardápio da Cantina** (fictício, Essencial): site com o cardápio da
+  semana e voto anônimo no prato favorito; 3 pessoas, 4 semanas.
+- **TryCatch** (real, Completo): a própria plataforma, cuja documentação em
+  `docs/` mostra como cada etapa ficou de verdade.
 
 ---
 
@@ -216,7 +221,7 @@ pequeno, no nível Essencial, para mostrar o outro lado.
 ## 7. Impactos em Dados
 
 - O guia é conteúdo estático: não cria nem lê dados de usuários.
-- A área pública na plataforma não exige login nem registra quem leu.
+- A área na plataforma exige login, mas não registra quem leu nem o que leu.
 - Integrações futuras (seção 13) podem gravar o progresso das etapas em um
   projeto. Isso exigirá documento próprio e análise de dados.
 
@@ -240,6 +245,9 @@ pequeno, no nível Essencial, para mostrar o outro lado.
 - **No cadastro de projeto:** link discreto para as etapas 0 a 4.
 - **No how-to-join:** citar o guia como forma de conhecer o método antes de
   pedir convite.
+- **Para quem não tem conta** (Home, Sobre, how-to-join), o link aponta para
+  o guia no GitHub, porque a área da plataforma exige login.
+- **No dashboard:** link no menu lateral, quando o guia for divulgado.
 - **Tom:** o mesmo dos textos institucionais: direto, acolhedor, sem
   promessas.
 
@@ -270,27 +278,53 @@ pequeno, no nível Essencial, para mostrar o outro lado.
   documentação interna do projeto.
 - Um arquivo por etapa, mais a visão geral e uma pasta de modelos.
 
-### 11.2 Área pública na plataforma
+### 11.2 Área na plataforma (`/dashboard/guide`)
 
-- Rota pública, sem login (proposta: `/guia`), com a visão geral e uma
-  página por etapa.
-- As páginas são geradas no build a partir dos mesmos arquivos Markdown.
-  Não há cópia do conteúdo no código nem no banco.
-- A escolha da biblioteca de Markdown/MDX fica para a issue técnica.
-- Precisa de: navegação entre etapas, alternância Essencial/Completo,
-  metadados para SEO e acessibilidade (títulos, contraste, leitura por
-  leitor de tela).
+- **Só para quem está logado**, dentro do dashboard. Até a divulgação, a área
+  não tem link no menu: abre só por quem souber o endereço.
+- Uma rota só, `/dashboard/guide/[[...slug]]`, atende a tudo:
+
+  | Endereço | Arquivo |
+  |---|---|
+  | `/dashboard/guide` | `README.md` |
+  | `/dashboard/guide/exemplo` | `exemplo.md` |
+  | `/dashboard/guide/modelos` | `modelos/README.md` |
+  | `/dashboard/guide/01-requisitos` | `01-requisitos.md` |
+
+- As páginas são geradas no build a partir dos arquivos Markdown, com
+  `react-markdown` e `remark-gfm` (tabelas e checklists). O HTML cru escrito
+  no Markdown é ignorado. Não há cópia do conteúdo no código nem no banco.
+- O `next.config.ts` inclui a pasta `conteudo/guia-de-projetos/` no deploy
+  (`outputFileTracingIncludes`).
+- **Links entre arquivos** viram links entre páginas (`exemplo.md` →
+  `/dashboard/guide/exemplo`). Links para fora do guia (`docs/`,
+  `CONTRIBUTING.md`) abrem o arquivo no GitHub, em nova aba.
+- **Etapa anterior / próxima** aparecem no fim de cada etapa, entre as que
+  já existem. A ordem e os nomes dos arquivos são fixos, na lista
+  `ETAPAS_DO_GUIA` de `src/lib/guia.ts`: `00-ideia-e-problema.md`,
+  `01-requisitos.md`, `02-desenho-da-solucao.md`, `03-planejamento.md`,
+  `04-formacao-da-equipe.md`, `05-preparacao-do-ambiente.md`,
+  `06-desenvolvimento.md`, `07-qualidade-e-testes.md`, `08-entrega.md` e
+  `09-encerramento.md`. Arquivo com outro nome vira página, mas fica fora da
+  navegação.
+- **Âncoras:** os títulos ganham o mesmo `id` que o GitHub gera, então um
+  link como `#as-etapas` funciona nos dois lugares.
+- Endereço que não corresponde a um arquivo dá "página não encontrada";
+  segmentos fora do padrão (`..`, maiúsculas) são recusados.
+- **Ainda não tem:** alternância Essencial/Completo na tela. Depende de como
+  as etapas forem escritas.
 
 ### 11.3 Ordem de entrega
 
-1. Este documento e a estrutura da pasta no repositório.
-2. Visão geral (Parte 1) e as etapas que mais faltam: Requisitos,
-   Planejamento e Formação da equipe.
-3. As demais etapas e os modelos.
-4. O projeto de exemplo.
-5. A área pública na plataforma.
+1. ✅ Este documento e a estrutura da pasta no repositório.
+2. ✅ Visão geral (Parte 1) e os projetos de exemplo (#1029).
+3. ✅ A área na plataforma (`/dashboard/guide`) (#1040), para ver o
+   conteúdo na tela desde a primeira etapa.
+4. 🟡 As etapas, **em ordem, da 0 à 9**, cada uma com o seu modelo
+   (#1030 a #1039). Prontas: 0 e 1.
+5. O link no menu e a divulgação, quando as 10 etapas estiverem prontas.
 
-As etapas já ficam legíveis no GitHub desde o passo 2.
+As etapas ficam legíveis no GitHub assim que entram na `develop`.
 
 ---
 
@@ -300,25 +334,27 @@ As etapas já ficam legíveis no GitHub desde o passo 2.
 |---|---|
 | 11/12/2026 | Criado o guia como proposta: um guia, dois níveis (Essencial e Completo), conteúdo em Markdown no repositório e área pública na plataforma |
 | 11/12/2026 | A etapa de desenho da solução vem antes da formação da equipe, porque a equipe se forma pelas stacks |
+| 11/12/2026 | Projetos de exemplo: *Cardápio da Cantina* (fictício, Essencial) e o próprio TryCatch (real, Completo) (#1029) |
+| 11/12/2026 | Na plataforma, o guia fica em `/dashboard/guide`, só para quem está logado, e sem link no menu até a divulgação. No GitHub continua público (#1040) |
+| 11/12/2026 | As etapas são escritas em ordem, da 0 à 9, e a área na plataforma vem antes delas, para conferir cada etapa na tela |
+| 13/12/2026 | Etapa 0: o Essencial fica com cinco itens (problema, público, objetivo, sinal de sucesso e o que fica de fora), não com um parágrafo só (#1030) |
+| 14/12/2026 | Etapa 1: a priorização MoSCoW entra no Essencial, porque é ela que define o MVP. O Completo acrescenta validação com usuários, requisitos não funcionais e regras de negócio (#1031) |
 
 **Decisões pendentes:**
 
 - **Licença do conteúdo:** a licença MIT do repositório foi pensada para
   código. Avaliar uma licença própria para o texto, como a Creative Commons
   CC BY-SA 4.0.
-- **Nome e rota da área pública:** "Guia de Projetos" em `/guia` é a
-  proposta.
-- **Projeto de exemplo:** confirmar o uso do próprio TryCatch.
 
 ---
 
 ## 13. Status e Próximos Passos
 
-- **Status:** planejado.
+- **Status:** em implementação — etapas 0 e 1 publicadas.
 - **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
   - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
   - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;
-  - [#1040](https://github.com/TryCatch-ForMatch/trycatch/issues/1040) — área pública `/guia` na plataforma.
+  - [#1040](https://github.com/TryCatch-ForMatch/trycatch/issues/1040) — área `/dashboard/guide` na plataforma.
 - **Evoluções futuras** (fora deste escopo):
   - link para a etapa certa no cadastro de projeto;
   - checklist das etapas na página do projeto;

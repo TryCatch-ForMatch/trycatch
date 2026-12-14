@@ -3,9 +3,8 @@
 Classificação: Documento de Produto / Funcionalidade\
 Camada: 2 --- Produto\
 **Status do documento:** Versão atualizada com regra de edição controlada e encerramento  
-**Status da implementação:** 🟡 parcial — falta encerramento manual e notificação da equipe  
+**Status da implementação:** 🟡 parcial — encerramento manual pronto (owner e ADMIN); faltam as validações e a tela de edição controlada (#553) e a notificação da equipe; os bugs abertos estão no estado consolidado  
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
-manual
 
 ------------------------------------------------------------------------
 
@@ -278,3 +277,7 @@ do projeto.
 10/12/2026: seção 6.2 — o ADMIN também conclui, com as mesmas regras do owner (#945).
 
 10/12/2026: seção 6.2 — o ADMIN designa stack livre a outra pessoa, em projeto não concluído (#1010).
+
+10/12/2026: seções 4 e 6.2 — o owner ou o ADMIN iniciam a produção com pelo menos uma stack assumida, pelo botão "Iniciar produção"; o status só avança (PR #1016).
+
+11/12/2026: seções 5.2 e 6.1 — o valor do projeto e o percentual das stacks saem da interface e deixam de ser exigidos (PR #1020).
