@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** aprovado, em implementação
-**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 e 1 publicadas (#1030, #1031); faltam as etapas 2 a 9
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 a 2 publicadas (#1030 a #1032); faltam as etapas 3 a 9
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -321,7 +321,7 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 3. ✅ A área na plataforma (`/dashboard/guide`) (#1040), para ver o
    conteúdo na tela desde a primeira etapa.
 4. 🟡 As etapas, **em ordem, da 0 à 9**, cada uma com o seu modelo
-   (#1030 a #1039). Prontas: 0 e 1.
+   (#1030 a #1039). Prontas: 0, 1 e 2.
 5. O link no menu e a divulgação, quando as 10 etapas estiverem prontas.
 
 As etapas ficam legíveis no GitHub assim que entram na `develop`.
@@ -350,7 +350,7 @@ As etapas ficam legíveis no GitHub assim que entram na `develop`.
 
 ## 13. Status e Próximos Passos
 
-- **Status:** em implementação — etapas 0 e 1 publicadas.
+- **Status:** em implementação — etapas 0 a 2 publicadas.
 - **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
   - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
   - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;
