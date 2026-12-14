@@ -81,7 +81,9 @@ Permite:
     projeto não concluído; é assim que ela entra na equipe
     (`gestao-projetos.md`, seção 6.2)
 -   O ADMIN também pode designar uma stack livre a outra pessoa (#1010)
--   Após a conclusão do projeto, ninguém assume, troca ou deixa stack
+-   Após a conclusão do projeto, ninguém assume, troca ou deixa stack.
+    *Exceção conhecida:* a edição do projeto ainda remove stacks e as
+    pessoas alocadas nelas (bug #985)
 -   Um usuário pode assumir múltiplas stacks
 -   StackTaken depende de ProjectStack existente
 
