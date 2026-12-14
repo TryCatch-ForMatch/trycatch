@@ -111,9 +111,10 @@ Tudo do Essencial, e mais:
 | 1 | **Como** estudante, **quero** ver o cardápio da semana, **para** saber o que vai ter sem ir até a cantina. | Mostra os cinco dias úteis. Cada dia mostra o prato principal e a sobremesa. Abre no celular sem precisar dar zoom. | Must |
 | 2 | **Como** equipe da cantina, **quero** atualizar o cardápio, **para** que ele esteja sempre certo. | A cantina troca o cardápio sem pedir ajuda à equipe de desenvolvimento. A mudança aparece no site no mesmo dia. | Must |
 | 3 | **Como** estudante, **quero** votar no prato favorito da semana, **para** a cantina saber do que gostamos. | Um voto por semana em cada navegador. Votar não exige conta. | Must |
-| 4 | **Como** equipe da cantina, **quero** ver o resultado da votação, **para** planejar os próximos cardápios. | Mostra os votos de cada prato na semana. | Should |
-| 5 | **Como** estudante, **quero** ver a foto dos pratos. | — | Could |
-| 6 | Pedidos, pagamentos e login. | — | Won't |
+| 4 | **Como** equipe da cantina, **quero** ver o resultado da votação, **para** planejar os próximos cardápios. | Mostra quantos votos cada prato teve na semana. | Must |
+| 5 | **Como** estudante, **quero** ver o cardápio da semana seguinte, **para** me planejar com antecedência. | A partir de sexta-feira, mostra também a próxima semana, quando a cantina já tiver preenchido. | Should |
+| 6 | **Como** estudante, **quero** ver a foto dos pratos, **para** decidir com mais facilidade. | Cada prato mostra uma foto. A página continua abrindo sem demora no celular. | Could |
+| — | Pedidos, pagamentos e login. | — | Won't |
 
 **Repare na história 2.** A cantina precisa atualizar o cardápio, mas o
 login ficou de fora na etapa 0. Os requisitos trouxeram à tona um conflito.

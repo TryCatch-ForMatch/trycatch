@@ -12,7 +12,10 @@ export default async function DashboardLayout({
     <DashboardProviders>
       <section className="flex min-h-screen">
         <Navbar />
-        <div className="flex flex-1 flex-col">
+        {/* min-w-0: sem ele, a área de conteúdo não fica mais estreita que a
+            linha mais longa da página (um bloco de código, uma tabela) e a
+            página inteira rola para o lado no celular. */}
+        <div className="flex min-w-0 flex-1 flex-col">
           <DashboardHeader />
           <main className="flex-1 p-6 pt-20">{children}</main>
         </div>
