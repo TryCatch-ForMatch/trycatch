@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** aprovado, em implementação
-**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 a 7 publicadas (#1030 a #1037); faltam as etapas 8 e 9
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 a 8 publicadas (#1030 a #1038); falta a etapa 9
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -159,7 +159,7 @@ acrescentar se o projeto crescer.
 | 5 — Ambiente | Repositório, README, `.gitignore` e branch principal protegida | Organização das branches, lint e formatação, padrão de commits, modelos de PR e issue, CI e definição de pronto |
 | 6 — Desenvolvimento | Issues e PRs pequenos, revisão em todo PR, reunião curta semanal e regras de uso de IA | Ciclos com planejamento e revisão, reuniões mais frequentes, acompanhamento do quadro e revisão automática como apoio |
 | 7 — Qualidade | Roteiro de teste manual a partir dos critérios de aceite, no celular e no computador, e bugs registrados como issue | Testes unitários e de integração na CI, meta de cobertura, ponta a ponta no caminho principal e checklist de acessibilidade |
-| 8 — Entrega | Publicação e README de uso | Deploy automatizado, documentação, apresentação |
+| 8 — Entrega | Publicação com os segredos fora do repositório, teste no ar, README de uso e canal para bugs | Deploy automático, endereço de teste por PR, documentação de manutenção, apresentação e próximos passos |
 | 9 — Encerramento | Feedback na plataforma | Retrospectiva registrada, feedback e portfólio atualizado |
 
 **Critério para escolher o nível.** Use o **Essencial** quando valem todas:
@@ -323,7 +323,7 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 3. ✅ A área na plataforma (`/dashboard/guide`) (#1040), para ver o
    conteúdo na tela desde a primeira etapa.
 4. 🟡 As etapas, **em ordem, da 0 à 9**, cada uma com o seu modelo
-   (#1030 a #1039). Prontas: 0 a 7.
+   (#1030 a #1039). Prontas: 0 a 8.
 5. O link no menu e a divulgação, quando as 10 etapas estiverem prontas.
 
 As etapas ficam legíveis no GitHub assim que entram na `develop`.
@@ -354,7 +354,7 @@ As etapas ficam legíveis no GitHub assim que entram na `develop`.
 
 ## 13. Status e Próximos Passos
 
-- **Status:** em implementação — etapas 0 a 7 publicadas.
+- **Status:** em implementação — etapas 0 a 8 publicadas.
 - **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
   - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
   - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;
