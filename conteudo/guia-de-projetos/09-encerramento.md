@@ -22,8 +22,9 @@ como **concluído**. Para isso, todas as stacks precisam ter alguém. Depois
 da conclusão, a equipe não muda mais.
 
 Com o projeto concluído, cada pessoa da equipe tem **14 dias** para avaliar
-os colegas, na página **Feedbacks** do painel (aba **Pendentes**). O aviso
-aparece no painel e no detalhe do projeto. Para cada colega:
+os colegas, na página **Feedbacks** (aba **Pendentes**). Para chegar lá,
+use o botão **Avaliar a equipe**, no aviso que aparece no painel. Para
+cada colega:
 
 1. **Marque até 3 comportamentos** que você viu durante o projeto, ou
    nenhum. São sete:
