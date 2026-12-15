@@ -81,3 +81,17 @@ um pequeno e um grande. Conheça os dois em [exemplo.md](exemplo.md).
 O guia é aberto e melhora com quem usa. Achou algo confuso, errado ou
 faltando? Abra uma issue ou envie um pull request, seguindo o
 [Guia de Contribuição](../../CONTRIBUTING.md).
+
+## Licença
+
+O texto do guia está sob a licença
+[Creative Commons Atribuição 4.0 (CC BY 4.0)](LICENSE.txt). Você pode copiar,
+adaptar e usar o guia, inclusive em cursos e materiais seus, desde que dê
+o crédito e diga se mudou algo. Por exemplo:
+
+> Baseado no [Guia de Projetos](https://github.com/TryCatch-ForMatch/trycatch/tree/develop/conteudo/guia-de-projetos)
+> do TryCatch, sob a licença
+> [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+
+Os [modelos](modelos/) estão em domínio público (CC0): copie e use sem
+precisar dar crédito.
