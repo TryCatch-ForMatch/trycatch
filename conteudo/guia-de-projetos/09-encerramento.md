@@ -51,8 +51,9 @@ cada colega:
 - Quem recebe **não vê o seu nome**. A plataforma registra quem escreveu,
   para apurar denúncias de desrespeito.
 - As avaliações que **você** recebeu só aparecem depois que você avaliar a
-  equipe. Se o prazo de 14 dias passar, é preciso pedir a liberação pelo
-  e-mail contato@trycatch.app.br, explicando o motivo.
+  equipe: todos os colegas ou, se forem 6 ou mais, pelo menos 5. Se os 14
+  dias passarem antes disso, é preciso pedir a liberação pelo e-mail
+  contato@trycatch.app.br, explicando o motivo.
 - Quem recebe um texto escolhe se ele aparece no portfólio, sempre sem o
   nome de quem escreveu.
 
@@ -142,7 +143,8 @@ Quando se pula esta etapa:
 3. **Avalie cada colega** em até 14 dias: os comportamentos e, se quiser,
    um texto.
 4. **Leia o que recebeu** e escolha uma coisa para trabalhar no próximo
-   projeto.
+   projeto. Se ninguém avaliou você, escolha a partir do que você mesmo
+   percebeu no projeto.
 
 ### Completo
 
@@ -196,7 +198,8 @@ A etapa terminou quando:
 
 - [ ] o projeto está concluído na plataforma;
 - [ ] você avaliou cada colega dentro dos 14 dias;
-- [ ] você leu o que recebeu e escolheu uma coisa para melhorar.
+- [ ] você leu o que recebeu (se recebeu) e escolheu uma coisa para
+      melhorar.
 
 No **Completo**, também:
 
