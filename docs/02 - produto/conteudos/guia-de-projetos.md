@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Conteúdo
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** aprovado, em implementação
-**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 a 3 publicadas (#1030 a #1033); faltam as etapas 4 a 9
+**Status da implementação:** 🟡 parcial — visão geral e projetos de exemplo publicados em [`conteudo/guia-de-projetos/`](../../../conteudo/guia-de-projetos/) (#1029); área `/dashboard/guide` criada (#1040); etapas 0 a 4 publicadas (#1030 a #1034); faltam as etapas 5 a 9
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 **Documento relacionado:** [conteudos-informativos-e-educacionais.md](conteudos-informativos-e-educacionais.md), seção 3.2
 
@@ -155,7 +155,7 @@ acrescentar se o projeto crescer.
 | 1 — Requisitos | Lista de histórias com critérios de aceite, priorizada com MoSCoW | Documento de requisitos, com validação com usuários, requisitos não funcionais e regras de negócio |
 | 2 — Desenho | Rascunho das telas principais e a stack escolhida | Protótipo no Figma, diagrama de arquitetura, modelo de dados |
 | 3 — Planejamento | Kanban no GitHub Projects, com as issues do MVP e um tamanho (P, M ou G) para cada | Épicos, estimativas em horas ou pontos, marcos, sprints (se couber) e plano de riscos |
-| 4 — Equipe | Cálculo simples de horas e prazo | Cálculo com margem, papéis definidos e acordo da equipe |
+| 4 — Equipe | Esforço com 30% de margem, capacidade e prazo, e as vagas no TryCatch | Capacidade pessoa a pessoa, margem ajustada ao risco, papéis definidos e acordo da equipe |
 | 5 — Ambiente | Repositório, README e branch principal protegida | Padrão de branches, template de PR, CI, definição de pronto |
 | 6 — Desenvolvimento | Issues pequenas e revisão de código | Ciclos com reunião de planejamento e revisão |
 | 7 — Qualidade | Teste manual com o critério de aceite | Testes automatizados, cobertura, acessibilidade |
@@ -180,10 +180,12 @@ pelo Essencial e suba de nível na etapa que pedir, se o projeto crescer.
 prazo realista diminui o risco de o projeto parar no meio. O guia ensina a
 fórmula e as saídas:
 
-> - **Esforço:** 30 histórias × 6 h em média = 180 h, mais 30% de margem
->   para imprevistos = **234 h**.
+> - **Esforço:** a soma das issues da etapa 3 (P = 3 h, M = 6 h, G = 12 h),
+>   mais 30% de margem para imprevistos. Ex.: 180 h × 1,3 = **234 h**.
 > - **Capacidade:** 4 pessoas × 6 h por semana = **24 h por semana**.
-> - **Prazo:** 234 ÷ 24 ≈ **10 semanas**.
+> - **Prazo:** 234 ÷ 24 ≈ **10 semanas**. A mesma conta é feita para cada
+>   pessoa, porque o prazo do projeto é o da pessoa mais carregada. No
+>   cadastro do TryCatch, o prazo entra como data: o início mais as semanas.
 > - **Se o prazo precisa ser menor:** mais pessoas, mais horas por pessoa ou
 >   menos escopo. O guia ensina a escolher, e por que dobrar a equipe não
 >   divide o prazo pela metade.
@@ -321,7 +323,7 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
 3. ✅ A área na plataforma (`/dashboard/guide`) (#1040), para ver o
    conteúdo na tela desde a primeira etapa.
 4. 🟡 As etapas, **em ordem, da 0 à 9**, cada uma com o seu modelo
-   (#1030 a #1039). Prontas: 0 a 3.
+   (#1030 a #1039). Prontas: 0 a 4.
 5. O link no menu e a divulgação, quando as 10 etapas estiverem prontas.
 
 As etapas ficam legíveis no GitHub assim que entram na `develop`.
@@ -340,6 +342,7 @@ As etapas ficam legíveis no GitHub assim que entram na `develop`.
 | 13/12/2026 | Etapa 0: o Essencial fica com cinco itens (problema, público, objetivo, sinal de sucesso e o que fica de fora), não com um parágrafo só (#1030) |
 | 14/12/2026 | Etapa 1: a priorização MoSCoW entra no Essencial, porque é ela que define o MVP. O Completo acrescenta validação com usuários, requisitos não funcionais e regras de negócio (#1031) |
 | 14/12/2026 | Etapa 3: o Essencial dá um tamanho (P, M ou G) a cada issue, para alimentar a conta de prazo da etapa 4; estimativa em horas ou pontos fica no Completo (#1033) |
+| 15/12/2026 | Etapa 4: a margem de 30% entra já no Essencial, porque a etapa 3 ensina que as estimativas erram; o Completo ajusta a margem ao risco (até 50%). Tamanhos em horas: P = 3 h, M = 6 h, G = 12 h, e o G passa a ser "até dois dias" (#1034) |
 
 **Decisões pendentes:**
 
@@ -351,7 +354,7 @@ As etapas ficam legíveis no GitHub assim que entram na `develop`.
 
 ## 13. Status e Próximos Passos
 
-- **Status:** em implementação — etapas 0 a 3 publicadas.
+- **Status:** em implementação — etapas 0 a 4 publicadas.
 - **Acompanhamento:** épico [#1028](https://github.com/TryCatch-ForMatch/trycatch/issues/1028):
   - [#1029](https://github.com/TryCatch-ForMatch/trycatch/issues/1029) — visão geral, estrutura da pasta e projeto de exemplo;
   - [#1030](https://github.com/TryCatch-ForMatch/trycatch/issues/1030) a [#1039](https://github.com/TryCatch-ForMatch/trycatch/issues/1039) — uma issue por etapa, cada uma com o seu modelo;
