@@ -51,14 +51,14 @@ Enumeração **ProjectStatus**: `BUSCANDO`, `EM_ANDAMENTO`, `CONCLUIDO`.
 - `BUSCANDO` e `EM_ANDAMENTO` não são elegíveis.
 #### Campo `totalValue`
  
-Valor **declarado** do projeto, quando houver. Não representa transação: a
-plataforma não intermedia nem processa pagamento. Ver
-`docs/01 - estrategia/visao-produto.md`, seção 7.1.
+Coluna legada, fora do produto: o TryCatch não tem projetos remunerados
+(`docs/01 - estrategia/visao/visao-produto.md`, seção 7), e a plataforma não
+intermedeia nem processa pagamento.
 
-> Desde 11/12/2026, `totalValue` e `ProjectStack.percentage` estão fora da
-> interface e não são exigidos pela API: projetos novos gravam `0`, e a edição
-> mantém o que já estava gravado. As colunas continuam no schema. Ver
-> `docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1.
+`totalValue` e `ProjectStack.percentage` ficam fora da interface e não são
+exigidos pela API: projetos novos gravam `0`, e a edição mantém o que já estava
+gravado. As colunas continuam no schema. O percentual pode voltar: ver
+`docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1.
  
 ---
  
@@ -260,3 +260,4 @@ garantindo consistência da coleção.
 | Registrada a regra de anonimização assimétrica na exclusão de conta |
 | Registrada a dívida SEC-03 como contradição ativa com os princípios |
 | SEC-03 marcada como resolvida pelo `omit` global do PR #719 (17/10/2026) |
+| `totalValue` e `ProjectStack.percentage` fora da interface (11/12/2026); `totalValue` descrito como coluna legada, porque o TryCatch não tem projetos remunerados (15/12/2026) |
