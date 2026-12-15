@@ -26,10 +26,7 @@ em equipe.
 | 6 | [Desenvolvimento](06-desenvolvimento.md) | Como a equipe trabalha no dia a dia? |
 | 7 | [Qualidade e testes](07-qualidade-e-testes.md) | Como saber que funciona? |
 | 8 | [Entrega](08-entrega.md) | Como colocar no ar e entregar? |
-| 9 | Encerramento | O que levamos deste projeto? |
-
-> As etapas estão sendo escritas. Cada uma ganha um link nesta tabela
-> quando ficar pronta.
+| 9 | [Encerramento](09-encerramento.md) | O que levamos deste projeto? |
 
 **Por que o desenho vem antes da equipe?** No TryCatch, a equipe se forma
 pelas stacks (front-end, back-end, design…). Para saber de quem o projeto
