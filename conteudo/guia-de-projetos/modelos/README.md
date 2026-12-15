@@ -13,7 +13,7 @@ explica quando e como usar o seu.
 | 5 — Preparação do ambiente | [Checklist do ambiente](05-checklist-do-ambiente.md), [README inicial](05-readme-inicial.md) e [definição de pronto](05-definicao-de-pronto.md) |
 | 6 — Desenvolvimento | [Checklist de revisão de código](06-checklist-de-revisao.md) e [uso de IA no projeto](06-uso-de-ia.md) |
 | 7 — Qualidade e testes | [Roteiro de teste](07-roteiro-de-teste.md) e [checklist de acessibilidade](07-checklist-de-acessibilidade.md) |
-| 8 — Entrega | Checklist de entrega e README de uso |
+| 8 — Entrega | [Checklist de entrega](08-checklist-de-entrega.md) e [README de uso](08-readme-de-uso.md) |
 | 9 — Encerramento | Retrospectiva |
 
 > Os modelos chegam junto com as etapas. Cada um ganha um link nesta tabela
