@@ -25,7 +25,7 @@ atende nenhuma, como "criar o repositório", escreva "—".]
 
 ## Tamanho
 
-[P (até meio dia), M (um dia) ou G (dois ou três dias). No Completo, as
+[P (até meio dia), M (um dia) ou G (até dois dias). No Completo, as
 horas ou os pontos.]
 
 ## Depende de
