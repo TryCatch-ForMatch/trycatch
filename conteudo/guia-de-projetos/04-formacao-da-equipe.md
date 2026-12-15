@@ -24,6 +24,11 @@ Capacidade = pessoas × horas por semana
 Prazo      = esforço ÷ capacidade (arredonde para cima)
 ```
 
+**A conta também vale para cada pessoa.** A soma da equipe pode caber e,
+mesmo assim, uma pessoa ficar com o dobro do trabalho das outras. Faça a
+mesma conta com as issues e as horas de cada pessoa: o prazo do projeto é
+o da pessoa mais carregada.
+
 **Por que a margem.** Como a etapa 3 explicou, as estimativas quase
 sempre ficam abaixo do real. A margem cobre os imprevistos e o trabalho
 que não vira issue: reuniões, revisões, dúvidas, uma semana corrida.
@@ -108,16 +113,24 @@ Meia hora com a equipe, depois do planejamento.
    dedicar, de verdade. Some: essa é a capacidade.
 4. **Divida o esforço pela capacidade** e arredonde para cima. Esse é o
    prazo, em semanas.
-5. **Se não couber,** escolha uma das três saídas e refaça a conta.
-6. **Cadastre o projeto no TryCatch:** as vagas no campo **Stacks** e o
-   resultado da conta no campo **Prazo**.
+5. **Confira a carga de cada pessoa:** separe as issues por pessoa e faça
+   a mesma conta para cada uma. Se alguém passa do prazo, redistribua as
+   issues.
+6. **Se não couber,** escolha uma das três saídas e refaça a conta.
+7. **Transforme as semanas numa data:** some o prazo à data de início do
+   projeto.
+8. **Cadastre o projeto no TryCatch:** as vagas no campo **Stacks** e a
+   data no campo **Prazo**.
 
 ### Completo
 
 Tudo do Essencial, e mais:
 
-1. **Calcule a capacidade pessoa por pessoa.** As horas nem sempre são
-   iguais, e semanas de prova, férias ou viagem entram como horas a menos.
+1. **Calcule a capacidade semana a semana.** As horas nem sempre são
+   iguais: semanas de prova, férias ou viagem têm horas a menos. Nesse
+   caso, a divisão não serve. Some a capacidade de cada semana, uma por
+   uma, até a soma chegar ao esforço: o prazo é a semana em que isso
+   acontece.
 2. **Ajuste a margem ao risco.** Use 30% como base e suba até 50% se o
    projeto usa uma tecnologia que a equipe não conhece, guarda dados
    pessoais ou depende de serviços externos.
@@ -146,15 +159,41 @@ Com 30% de margem: 48 h × 1,3 ≈ **63 h**.
 
 **Capacidade.** 3 pessoas × 6 h por semana = **18 h por semana**.
 
-**Prazo.** 63 ÷ 18 = 3,5, arredondado para **4 semanas**. Cabe no prazo
-que a cantina pediu.
+**Prazo da equipe.** 63 ÷ 18 = 3,5, arredondado para **4 semanas**. Parece
+caber no prazo que a cantina pediu.
+
+**A carga de cada pessoa.** Separando as issues por papel, a conta muda:
+
+| Pessoa | Issues | Horas | Com margem | Semanas |
+|---|---|---|---|---|
+| Ana (front-end) | 1, 3, 4, 6 e 8 | 24 h | 31 h | 5,2 → 6 |
+| Bruno (back-end) | 2, 5 e 7 | 24 h | 31 h | 5,2 → 6 |
+| Carla (design e testes) | — | 0 h | — | — |
+
+A equipe cabe em 4 semanas, mas a Ana e o Bruno precisariam de 6. A
+equipe fez dois ajustes:
+
+- **Redistribuiu:** a Carla, que desenhou as telas, assume a issue 4
+  (deixar legível no celular) e a 8 (tela de resultado).
+- **Simplificou:** o serviço do banco escolhido na etapa 2 já oferece uma
+  API pronta para gravar e ler os votos. A issue 5 caiu de G para M.
+
+| Pessoa | Issues | Horas | Com margem | Semanas |
+|---|---|---|---|---|
+| Ana (front-end) | 1, 3 e 6 | 15 h | 19,5 h | 3,3 → 4 |
+| Bruno (back-end) | 2, 5 e 7 | 18 h | 23,4 h | 3,9 → 4 |
+| Carla (design e testes) | 4 e 8 | 9 h | 11,7 h | 2, e o resto do tempo para design e testes |
+
+Agora todo mundo cabe em **4 semanas**.
 
 **E a história Should?** A história 5 (ver o cardápio da semana seguinte)
-seria mais uma issue M. Com ela, a conta dá 71 h e 3,9 semanas: cabe, mas
-sem folga nenhuma. A equipe decidiu deixá-la por último e só começar se o
-MVP estiver pronto no fim da semana 3.
+seria mais uma issue M. Ninguém tem 6 h livres sem tirar tempo do MVP. A
+equipe decidiu deixá-la para depois, se sobrar tempo.
 
-**As vagas no TryCatch:** React e Node.js, com Prazo de 4 semanas. Quem
+**O prazo como data.** O projeto começa na segunda-feira, 01/03. Quatro
+semanas depois, o prazo é a sexta-feira, **26/03**.
+
+**No TryCatch:** as stacks React e Node.js, e 26/03 no campo Prazo. Quem
 cadastrou o projeto cuida da organização.
 
 ### TryCatch — Completo
@@ -187,12 +226,15 @@ A etapa terminou quando:
 - [ ] o esforço está calculado, com a margem;
 - [ ] cada pessoa disse quantas horas por semana consegue dedicar;
 - [ ] o prazo cabe, ou a equipe escolheu uma saída e refez a conta;
+- [ ] a carga de cada pessoa também cabe no prazo;
 - [ ] todo papel técnico tem uma vaga no TryCatch;
-- [ ] o campo Prazo do projeto no TryCatch tem o resultado da conta.
+- [ ] o campo Prazo do projeto no TryCatch tem a data: o início mais as
+      semanas da conta.
 
 No **Completo**, também:
 
-- [ ] a capacidade considera as semanas com menos horas;
+- [ ] a capacidade foi somada semana a semana, com as semanas de menos
+      horas;
 - [ ] a margem foi ajustada ao risco do projeto;
 - [ ] cada marco cabe na capacidade até a sua data;
 - [ ] todo papel tem uma pessoa, inclusive organização e testes;

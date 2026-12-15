@@ -183,7 +183,9 @@ fórmula e as saídas:
 > - **Esforço:** a soma das issues da etapa 3 (P = 3 h, M = 6 h, G = 12 h),
 >   mais 30% de margem para imprevistos. Ex.: 180 h × 1,3 = **234 h**.
 > - **Capacidade:** 4 pessoas × 6 h por semana = **24 h por semana**.
-> - **Prazo:** 234 ÷ 24 ≈ **10 semanas**.
+> - **Prazo:** 234 ÷ 24 ≈ **10 semanas**. A mesma conta é feita para cada
+>   pessoa, porque o prazo do projeto é o da pessoa mais carregada. No
+>   cadastro do TryCatch, o prazo entra como data: o início mais as semanas.
 > - **Se o prazo precisa ser menor:** mais pessoas, mais horas por pessoa ou
 >   menos escopo. O guia ensina a escolher, e por que dobrar a equipe não
 >   divide o prazo pela metade.
