@@ -235,8 +235,12 @@ Dois projetos atravessam todas as etapas, um para cada nível, descritos em
   portfólio nem no feedback.
 - **Confiança na plataforma:** um conteúdo fraco ou errado prejudica a
   imagem do TryCatch. Por isso a revisão por etapa (regra 8).
-- **Risco de uso indevido:** cópia do conteúdo sem crédito. A licença do
-  conteúdo (seção 12, decisão pendente) define o que é permitido.
+- **Uso por outras pessoas:** o texto do guia está sob a licença
+  [CC BY 4.0](../../../conteudo/guia-de-projetos/LICENSE.txt): qualquer pessoa
+  pode copiar e adaptar, desde que dê o crédito ao TryCatch. Os modelos
+  estão sob a [CC0 1.0](../../../conteudo/guia-de-projetos/modelos/LICENSE.txt),
+  em domínio público, porque são feitos para serem copiados para outros
+  repositórios. O código do repositório continua sob a MIT.
 
 ---
 
@@ -343,12 +347,7 @@ As etapas ficam legíveis no GitHub assim que entram na `develop`.
 | 14/12/2026 | Etapa 1: a priorização MoSCoW entra no Essencial, porque é ela que define o MVP. O Completo acrescenta validação com usuários, requisitos não funcionais e regras de negócio (#1031) |
 | 14/12/2026 | Etapa 3: o Essencial dá um tamanho (P, M ou G) a cada issue, para alimentar a conta de prazo da etapa 4; estimativa em horas ou pontos fica no Completo (#1033) |
 | 15/12/2026 | Etapa 4: a margem de 30% entra já no Essencial, porque a etapa 3 ensina que as estimativas erram; o Completo ajusta a margem ao risco (até 50%). Tamanhos em horas: P = 3 h, M = 6 h, G = 12 h, e o G passa a ser "até dois dias" (#1034) |
-
-**Decisões pendentes:**
-
-- **Licença do conteúdo:** a licença MIT do repositório foi pensada para
-  código. Avaliar uma licença própria para o texto, como a Creative Commons
-  CC BY-SA 4.0.
+| 15/12/2026 | Licença do conteúdo: o texto do guia sob CC BY 4.0, que exige crédito, e os modelos sob CC0, sem crédito, porque são feitos para copiar. A MIT do repositório foi pensada para código, e a CC BY-SA obrigaria quem copia um modelo a usar a mesma licença no próprio projeto |
 
 ---
 

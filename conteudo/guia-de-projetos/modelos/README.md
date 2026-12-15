@@ -18,3 +18,6 @@ explica quando e como usar o seu.
 
 **Como usar:** copie o arquivo para o seu repositório, apague as
 instruções entre colchetes e preencha.
+
+**Licença:** os modelos estão em domínio público, sob a
+[CC0 1.0](LICENSE.txt). Use, mude e distribua sem precisar dar crédito.
