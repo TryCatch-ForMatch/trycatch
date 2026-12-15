@@ -13,7 +13,11 @@
 - [ ] Equipe convidada: [nomes]
 - [ ] README inicial com o que é o projeto, como rodar e como contribuir
 - [ ] `.gitignore` da linguagem [qual], antes do primeiro código
+- [ ] Os arquivos com senhas ([ex.: `.env`]) estão no `.gitignore` e não
+      aparecem no `git status`
 - [ ] Branch principal protegida: só muda por PR, com [1] aprovação
+- [ ] Quem administra também segue a regra [ou: só uma pessoa administra
+      e a equipe sabe quando ela junta sem revisão]
 - [ ] Repositório ligado ao quadro: [link do quadro]
 - [ ] Padrão de nome das branches combinado: [ex.: `tipo/número-resumo`]
 

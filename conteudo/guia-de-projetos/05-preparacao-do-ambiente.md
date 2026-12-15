@@ -73,11 +73,24 @@ Uma hora, de uma pessoa só. Depois, ela mostra o resultado à equipe.
 1. **Crie o repositório no GitHub** e convide a equipe.
 2. **Escreva o README inicial** (veja o modelo abaixo): o que é o projeto,
    como rodar e como contribuir.
-3. **Acrescente o `.gitignore`** da linguagem escolhida, para não subir
-   arquivos que não devem ir para o repositório, como senhas e
-   dependências. O GitHub oferece um pronto ao criar o repositório.
+3. **Acrescente o `.gitignore`,** a lista de arquivos que o Git ignora e
+   que nunca vão para o repositório, como senhas e dependências. O GitHub
+   oferece um pronto para cada linguagem ao criar o repositório. Confira se
+   ele inclui os arquivos com senhas, como o `.env`; se não incluir,
+   acrescente uma linha com o nome do arquivo. Para testar, crie o `.env` e
+   rode `git status`: se ele **não** aparecer na lista, está protegido.
 4. **Proteja a branch principal:** nas configurações do repositório, exija
-   PR e a aprovação de pelo menos uma pessoa antes de juntar.
+   PR e a aprovação de pelo menos uma pessoa antes de juntar. No plano
+   gratuito do GitHub, essa proteção só funciona em repositório
+   **público**. Se o repositório for privado, torne-o público ou combine a
+   regra com a equipe, sabendo que o GitHub não vai impedir o erro.
+
+   **E quem administra?** Por padrão, a proteção não vale para quem
+   administra o repositório. Se mais de uma pessoa administra, marque
+   também a opção que impede quem administra de pular a regra: assim
+   ninguém muda a branch principal sem revisão. Se só uma pessoa administra
+   e não tem quem revise os PRs dela, deixe a opção desmarcada e combine
+   que ela só junta sem revisão quando não houver outra saída.
 5. **Ligue o repositório ao quadro** da etapa 3.
 6. **Combine o nome das branches** e conte à equipe.
 
@@ -107,8 +120,9 @@ Tudo do Essencial, e mais:
 - **`.gitignore`:** o modelo de Node do GitHub, que deixa de fora a pasta
   `node_modules` e o arquivo `.env`, onde fica o endereço do banco.
 - **Branch principal protegida:** a `main` só recebe PR, com a aprovação
-  de uma pessoa. Como a equipe é pequena, cada PR é revisado por quem não
-  o escreveu.
+  de uma pessoa, e a regra vale para todos, inclusive para quem
+  administra. Como a equipe é pequena, cada PR é revisado por quem não o
+  escreveu.
 - **Nome das branches:** `tipo/número-da-issue-resumo`. A primeira foi
   `feat/1-pagina-inicial`.
 
@@ -148,7 +162,8 @@ A etapa terminou quando:
 
 - [ ] o repositório existe e toda a equipe tem acesso;
 - [ ] o README diz o que é o projeto, como rodar e como contribuir;
-- [ ] o `.gitignore` está no repositório antes do primeiro código;
+- [ ] o `.gitignore` está no repositório antes do primeiro código, e o
+      `.env` não aparece no `git status`;
 - [ ] a branch principal só muda por PR aprovado;
 - [ ] o repositório está ligado ao quadro;
 - [ ] a equipe conhece o padrão de nome das branches.

@@ -17,10 +17,11 @@
 ## Como rodar
 
 1. [Instale: ex.: Node.js 22.]
-2. Clone o repositório:
+2. Clone o repositório e entre na pasta dele:
 
    ```bash
    git clone [endereço do repositório]
+   cd [nome-do-repositório]
    ```
 
 3. [Instale as dependências: ex.: `npm install`.]
@@ -55,10 +56,11 @@ Em desenvolvimento. MVP previsto para 26/03.
 ## Como rodar
 
 1. Instale o Node.js 22.
-2. Clone o repositório:
+2. Clone o repositório e entre na pasta dele:
 
    ```bash
    git clone https://github.com/exemplo/cardapio-cantina.git
+   cd cardapio-cantina
    ```
 
 3. Instale as dependências: `npm install`.
