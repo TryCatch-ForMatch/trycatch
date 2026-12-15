@@ -23,13 +23,10 @@ em equipe.
 | 3 | [Planejamento](03-planejamento.md) | Em que ordem vamos fazer, e como acompanhar? |
 | 4 | [Formação da equipe](04-formacao-da-equipe.md) | Quantas pessoas, quantas horas e qual prazo? |
 | 5 | [Preparação do ambiente](05-preparacao-do-ambiente.md) | O que deixar pronto antes do primeiro código? |
-| 6 | Desenvolvimento | Como a equipe trabalha no dia a dia? |
-| 7 | Qualidade e testes | Como saber que funciona? |
-| 8 | Entrega | Como colocar no ar e entregar? |
-| 9 | Encerramento | O que levamos deste projeto? |
-
-> As etapas estão sendo escritas. Cada uma ganha um link nesta tabela
-> quando ficar pronta.
+| 6 | [Desenvolvimento](06-desenvolvimento.md) | Como a equipe trabalha no dia a dia? |
+| 7 | [Qualidade e testes](07-qualidade-e-testes.md) | Como saber que funciona? |
+| 8 | [Entrega](08-entrega.md) | Como colocar no ar e entregar? |
+| 9 | [Encerramento](09-encerramento.md) | O que levamos deste projeto? |
 
 **Por que o desenho vem antes da equipe?** No TryCatch, a equipe se forma
 pelas stacks (front-end, back-end, design…). Para saber de quem o projeto

@@ -2,7 +2,7 @@
  
 **Classificação:** Documento Estratégico
 **Camada:** 1 — Documentos Estruturais
-**Status:** Versão 2 — escopo negativo esclarecido
+**Status:** Versão 3 — sem projetos remunerados
  
 ---
  
@@ -84,9 +84,6 @@ evidência prática, medido por:
 - Acúmulo de evidências de conduta colaborativa ao longo do tempo;
 - Retenção ativa na plataforma;
 - Volume e consistência de corroborações relacionadas a colaboração e entrega.
-> ⚠️ **Correção de linguagem.** A v1 falava em "evolução de reputação" e
-> "feedbacks positivos", o que sugeria escala e nota. O modelo adotado não produz
-> nota. A métrica é acúmulo de evidência, não elevação de pontuação.
  
 ---
  
@@ -102,38 +99,9 @@ evidência prática, medido por:
 - Não é uma plataforma freelance aberta;
 - Não é uma rede social genérica;
 - Não é um marketplace de vagas;
-- Não é um curso formal ou LMS tradicional.
-### 7.1 Esclarecimento sobre projetos remunerados
- 
-Havia divergência entre este documento e o produto: aqui se declarava que o
-TryCatch não é marketplace, enquanto a entidade `Project` possui `totalValue` e o
-template de cadastro externo pergunta forma de pagamento e responsabilidade por
-custos.
- 
-**Não é contradição, é falta de distinção. A distinção é esta:**
- 
-| O TryCatch faz | O TryCatch não faz |
-|---|---|
-| Registra que um projeto tem valor associado, quando tem | Intermediar pagamento |
-| Torna transparente se há remuneração, mentoria ou apoio | Garantir remuneração a participante |
-| Permite divisão transparente de responsabilidades | Processar transação financeira |
-| Deixa a negociação entre as partes, com regras visíveis | Atuar como marketplace ou empregador |
- 
-**Regras derivadas:**
- 
-1. `totalValue` é **informação declarada**, não transação;
-2. A plataforma não processa pagamento nem retém valor;
-3. Nenhuma comunicação pode prometer remuneração, contratação ou vaga;
-4. A ausência de remuneração é o caso comum e deve ser tratada como normal, nunca
-   como projeto inferior;
-5. Responsabilidade por custos externos é declarada no cadastro e é das partes.
-Isso mantém o escopo negativo válido: registrar valor não é intermediar valor.
-
-> **Atualização de 11/12/2026:** o valor do projeto saiu da interface. O
-> TryCatch se apresenta como uma comunidade gratuita, com o objetivo de
-> contribuir com o desenvolvimento de cada pessoa, e os textos não falam de
-> remuneração. A distinção acima continua valendo para quando o valor voltar. Ver `docs/02 - produto/backlog-melhorias-futuras.md`,
-> seção 2.1.
+- Não é um curso formal ou LMS tradicional;
+- Não tem projetos remunerados: é uma comunidade gratuita, e a plataforma não
+  intermedeia pagamentos.
  
 ---
  
@@ -164,3 +132,4 @@ exigem registro formal.
 | v2 | Esclarecida a relação entre `totalValue` e o escopo negativo de marketplace |
 | v2 | Registrado o agravante da erosão do código como evidência |
 | v2 | Corrigida a linguagem de métrica: acúmulo de evidência, não elevação de nota |
+| v3 | 15/12/2026: o TryCatch não tem projetos remunerados. Saiu a seção 7.1, que distinguia registrar valor de intermediar pagamento, e entrou o item no escopo negativo. Saiu também a nota sobre a linguagem da v1 na seção 5 |

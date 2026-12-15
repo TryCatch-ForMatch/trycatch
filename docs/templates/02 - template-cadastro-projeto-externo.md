@@ -124,24 +124,19 @@ Links e anexos:
 
 ------------------------------------------------------------------------
 
-## 9. Modelo de Remuneração ou Apoio
+## 9. Apoio ao Projeto
 
-> **Desde 11/12/2026**, a plataforma não registra nem exibe o valor dos
-> projetos, porque o foco do TryCatch é o desenvolvimento de cada pessoa (ver
-> `docs/02 - produto/backlog-melhorias-futuras.md`, seção 2.1). As perguntas
-> sobre remuneração continuam aqui para a análise do projeto, mas a resposta
-> não aparece na plataforma.
+> O TryCatch é uma comunidade gratuita e não tem projetos remunerados (ver
+> `docs/01 - estrategia/visao/visao-produto.md`, seção 7). Esta seção pergunta
+> só sobre apoio não financeiro e custos externos.
 
--   O projeto é remunerado?
--   Valor total disponível, se houver:
--   Forma prevista de pagamento, se houver:
 -   Existe apoio não financeiro, como mentoria, divulgação, certificação
     ou infraestrutura?
 -   Quem será responsável por eventuais custos externos, como domínio,
     hospedagem, ferramentas pagas ou serviços de terceiros?
 
 Observação: a submissão do projeto não garante aprovação, equipe
-disponível, remuneração ou prazo fechado antes da análise.
+disponível ou prazo fechado antes da análise.
 
 ------------------------------------------------------------------------
 
