@@ -88,7 +88,7 @@ Uma reunião de uma hora com a equipe.
 3. **Transforme cada história Must em issues pequenas**, com os critérios
    de aceite no texto. Use o modelo de issue abaixo.
 4. **Dê um tamanho a cada issue:** P (até meio dia de trabalho), M (um
-   dia) ou G (dois ou três dias). Uma issue maior que G deve ser
+   dia) ou G (até dois dias). Uma issue maior que G deve ser
    quebrada. Os tamanhos servem para a conta de prazo da etapa 4.
 5. **Ponha as issues na ordem** em que vão ser feitas, a mais importante
    no alto. Anote quando uma depende de outra.
