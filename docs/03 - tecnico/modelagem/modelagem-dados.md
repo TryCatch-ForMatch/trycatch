@@ -51,9 +51,9 @@ Enumeração **ProjectStatus**: `BUSCANDO`, `EM_ANDAMENTO`, `CONCLUIDO`.
 - `BUSCANDO` e `EM_ANDAMENTO` não são elegíveis.
 #### Campo `totalValue`
  
-Valor **declarado** do projeto, quando houver. Não representa transação: a
-plataforma não intermedia nem processa pagamento. Ver
-`docs/01 - estrategia/visao-produto.md`, seção 7.1.
+Coluna legada: era o valor **declarado** do projeto. O TryCatch não tem
+projetos remunerados (`docs/01 - estrategia/visao/visao-produto.md`, seção 7),
+e a plataforma não intermedeia nem processa pagamento.
 
 > Desde 11/12/2026, `totalValue` e `ProjectStack.percentage` estão fora da
 > interface e não são exigidos pela API: projetos novos gravam `0`, e a edição

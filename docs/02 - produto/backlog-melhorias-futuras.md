@@ -24,7 +24,9 @@ decidir trazê-la de volta. Entradas com escopo grande podem ter um épico em
 
 ### 2.1 Valor e percentual dos projetos
 
-**Adiado em 11/12/2026.**
+**Adiado em 11/12/2026.** **O valor não volta (decisão de 15/12/2026):** o
+TryCatch não tem projetos remunerados (`visao-produto.md`, seção 7). Só o
+percentual das stacks continua como melhoria futura.
 
 **O que era:**
 - **Valor do projeto** (`Project.totalValue`): valor declarado, em reais, mostrado no detalhe do projeto.
@@ -44,9 +46,9 @@ decidir trazê-la de volta. Entradas com escopo grande podem ter um épico em
 - A API separada `/api/project-stack`, que a interface não usa, continua com a validação antiga de percentual.
 
 **Para voltar:**
-1. Decidir se o valor volta como informação declarada (`visao-produto.md`, seção 7.1) e se o percentual volta obrigatório.
+1. Decidir se o percentual volta obrigatório. O valor do projeto não volta.
 2. Se o percentual voltar obrigatório: definir o que fazer com os projetos criados no período em que ele gravou `0`, e como redistribuir ao tirar uma stack vaga (`gestao-projetos.md`, seção 6.2).
-3. Reativar os campos no `ProjectForm`, no `ProjectStackSelector` e no `ProjectDetails`. O componente `MoneyInput` continua no projeto.
+3. Reativar o campo de percentual no `ProjectStackSelector` e no `ProjectDetails`.
 
 ### 2.2 Fórum da comunidade
 
