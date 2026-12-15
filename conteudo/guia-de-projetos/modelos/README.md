@@ -14,10 +14,7 @@ explica quando e como usar o seu.
 | 6 — Desenvolvimento | [Checklist de revisão de código](06-checklist-de-revisao.md) e [uso de IA no projeto](06-uso-de-ia.md) |
 | 7 — Qualidade e testes | [Roteiro de teste](07-roteiro-de-teste.md) e [checklist de acessibilidade](07-checklist-de-acessibilidade.md) |
 | 8 — Entrega | [Checklist de entrega](08-checklist-de-entrega.md) e [README de uso](08-readme-de-uso.md) |
-| 9 — Encerramento | Retrospectiva |
-
-> Os modelos chegam junto com as etapas. Cada um ganha um link nesta tabela
-> quando ficar pronto.
+| 9 — Encerramento | [Retrospectiva](09-retrospectiva.md) |
 
 **Como usar:** copie o arquivo para o seu repositório, apague as
 instruções entre colchetes e preencha.
