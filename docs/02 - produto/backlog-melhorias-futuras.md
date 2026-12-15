@@ -22,32 +22,24 @@ decidir trazê-la de volta. Entradas com escopo grande podem ter um épico em
 
 ## 2. Entradas
 
-### 2.1 Valor e percentual dos projetos
+### 2.1 Percentual das stacks
 
-**Adiado em 11/12/2026.** **O valor não volta (decisão de 15/12/2026):** o
-TryCatch não tem projetos remunerados (`visao-produto.md`, seção 7). Só o
-percentual das stacks continua como melhoria futura.
+**O que era:** o percentual da stack (`ProjectStack.percentage`), a parte do projeto sob responsabilidade de cada stack. A soma tinha de fechar em 100% na criação e na edição.
 
-**O que era:**
-- **Valor do projeto** (`Project.totalValue`): valor declarado, em reais, mostrado no detalhe do projeto.
-- **Percentual da stack** (`ProjectStack.percentage`): parte do projeto sob responsabilidade de cada stack. A soma tinha de fechar em 100% na criação e na edição.
-
-**Por que saiu:**
-- O TryCatch é uma comunidade gratuita, com o objetivo de contribuir com o desenvolvimento de cada pessoa. Mostrar o valor do projeto desviava desse foco e só confundia.
-- O percentual complicava a formação das equipes. Para tirar uma stack vaga e concluir o projeto, era preciso redistribuir o percentual entre as demais para a soma voltar a 100%.
+**Por que saiu:** complicava a formação das equipes. Para tirar uma stack vaga e concluir o projeto, era preciso redistribuir o percentual entre as demais para a soma voltar a 100%.
 
 **Como ficou:**
-- O formulário de projeto não pede mais valor nem percentual, e o detalhe do projeto não os mostra.
-- A soma de 100% deixou de ser exigida.
-- **As colunas continuam no banco**, sem migration:
+- O formulário de projeto não pede percentual, e o detalhe do projeto não o mostra. A soma de 100% não é exigida.
+- O valor do projeto também não aparece na plataforma: o TryCatch não tem projetos remunerados (`visao-produto.md`, seção 7).
+- **As colunas `ProjectStack.percentage` e `Project.totalValue` continuam no banco**, sem migration:
   - projetos novos gravam `0` nos dois campos;
   - projetos antigos mantêm o que tinham, e a edição não sobrescreve.
 - A API (`POST /api/team-project` e `PUT /api/team-project/[id]`) ainda aceita os dois campos, mas não os exige.
 - A API separada `/api/project-stack`, que a interface não usa, continua com a validação antiga de percentual.
 
 **Para voltar:**
-1. Decidir se o percentual volta obrigatório. O valor do projeto não volta.
-2. Se o percentual voltar obrigatório: definir o que fazer com os projetos criados no período em que ele gravou `0`, e como redistribuir ao tirar uma stack vaga (`gestao-projetos.md`, seção 6.2).
+1. Decidir se o percentual volta obrigatório.
+2. Se voltar: definir o que fazer com os projetos que gravaram `0`, e como redistribuir ao tirar uma stack vaga (`gestao-projetos.md`, seção 6.2).
 3. Reativar o campo de percentual no `ProjectStackSelector` e no `ProjectDetails`.
 
 ### 2.2 Fórum da comunidade
@@ -69,3 +61,4 @@ percentual das stacks continua como melhoria futura.
 | Data | Alteração |
 |---|---|
 | 11/12/2026 | Criação, com as entradas de valor e percentual dos projetos e do Fórum |
+| 15/12/2026 | A entrada 2.1 passa a tratar só do percentual das stacks. O valor do projeto deixou de ser melhoria futura: o TryCatch não tem projetos remunerados |
