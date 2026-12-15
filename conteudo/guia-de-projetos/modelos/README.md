@@ -12,7 +12,7 @@ explica quando e como usar o seu.
 | 4 — Formação da equipe | [Cálculo da equipe](04-calculo-da-equipe.md) e [acordo da equipe](04-acordo-da-equipe.md) |
 | 5 — Preparação do ambiente | [Checklist do ambiente](05-checklist-do-ambiente.md), [README inicial](05-readme-inicial.md) e [definição de pronto](05-definicao-de-pronto.md) |
 | 6 — Desenvolvimento | [Checklist de revisão de código](06-checklist-de-revisao.md) e [uso de IA no projeto](06-uso-de-ia.md) |
-| 7 — Qualidade e testes | Roteiro de teste manual e checklist de acessibilidade |
+| 7 — Qualidade e testes | [Roteiro de teste](07-roteiro-de-teste.md) e [checklist de acessibilidade](07-checklist-de-acessibilidade.md) |
 | 8 — Entrega | Checklist de entrega e README de uso |
 | 9 — Encerramento | Retrospectiva |
 
