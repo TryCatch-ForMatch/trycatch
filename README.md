@@ -262,6 +262,17 @@ O projeto usa Prisma para modelar o PostgreSQL.
 
 ---
 
+## 📄 Licença
+
+- **Código:** licença [MIT](./LICENSE).
+- **[Guia de Projetos](./conteudo/guia-de-projetos/):** licença
+  [CC BY 4.0](./conteudo/guia-de-projetos/LICENSE.txt). Pode copiar e adaptar,
+  dando o crédito.
+- **[Modelos do guia](./conteudo/guia-de-projetos/modelos/):** domínio
+  público, [CC0 1.0](./conteudo/guia-de-projetos/modelos/LICENSE.txt).
+
+---
+
 ## ✨ Contribuidores
 
 Este projeto existe graças a todas as pessoas que contribuem.
