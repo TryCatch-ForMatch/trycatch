@@ -483,9 +483,9 @@ enum FeedbackAttrEnum {
 >   `PATCH /api/team-project/user`. Marca o início da janela de 14 dias;
 > - `FeedbackReport`: denúncias da seção 7.1, com tipo (`RECEIVED_TEXT` ou
 >   `TEAM_MEMBER`), situação (`OPEN` ou `RESOLVED`) e quem resolveu;
-> - `FeedbackRelease`: única por pessoa e projeto, com quem liberou e o motivo.
->   Está sem uso, porque a liberação é automática ao fim da janela (seção 8), e
->   continua no schema.
+> - `FeedbackRelease`: criada para a liberação por pedido, que não existe mais
+>   (seção 8). Nenhuma tela grava nela. A consulta no código sai na #1066, e a
+>   tabela é removida em seguida (#1073).
  
 > ✅ **Decidido em 19/08/2026** pela
 > [spike de schema](../../03%20-%20tecnico/spikes/spike-schema-atributos-feedback.md):
@@ -685,5 +685,6 @@ Documentos técnicos relacionados:
 | 01/12/2026 | Detalhe do projeto passa a mostrar a quem participou as próprias pendências: aviso no topo e selo "Avaliar" no nome de cada colega ainda não avaliado (#948). Nunca mostra as avaliações de outras pessoas |
 | 08/12/2026 | Publicação do texto passa a ser decisão só de quem recebe (Privado ou Público em cada texto); quem escreve é avisado no formulário. Substitui o consentimento na origem; `publicationAllowed` perde a função (seção 14) (#988) |
 | 10/12/2026 | **N mínimo de 3 removido:** um comportamento aparece no portfólio a partir do primeiro atestado. Sem nenhum comportamento liberado, a seção de feedback do portfólio some inteira, textos incluídos (#983) |
-| 15/12/2026 | **Liberação automática ao fim da janela:** quando os 14 dias terminam, as avaliações recebidas são liberadas para toda a equipe, sem pedido por e-mail (#1066). Substitui a liberação por pedido com justificativa, que era burocrática, soava como punição e dava trabalho manual; a proteção contra retaliação continua, porque depois da janela ninguém avalia. A tela de registro da liberação (#917) foi descartada, e a tabela `FeedbackRelease` fica no schema, sem uso |
+| 15/12/2026 | **Liberação automática ao fim da janela:** quando os 14 dias terminam, as avaliações recebidas são liberadas para toda a equipe, sem pedido por e-mail (#1066). Substitui a liberação por pedido com justificativa, que era burocrática, soava como punição e dava trabalho manual; a proteção contra retaliação continua, porque depois da janela ninguém avalia. A tela de registro da liberação (#917) foi descartada |
 | 15/12/2026 | O caminho para `/dashboard/feedbacks` é o painel: o aviso de avaliações pendentes e o cartão "Feedbacks". O item no menu (#922) e o aviso com selo "Avaliar" no detalhe do projeto (#948) foram descartados por redundância |
+| 16/12/2026 | A tabela `FeedbackRelease` é removida (#1073), depois que a #1066 tirar do código a consulta a ela e estiver em produção. A ordem evita que o código no ar procure uma tabela que não existe mais |
