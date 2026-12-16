@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -25,13 +26,15 @@ export default function UIAssetList() {
       const { data } = await apiTryCatch.get('/upload/ui-assets');
 
       if (!data.success) {
-        toast.error('Erro no retorno da API');
+        toast.error('Erro ao carregar imagens.');
         return;
       }
 
       setImages(data.data);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Falha ao buscar imagens'));
+    } catch (error: unknown) {
+      toast.error(
+        getApiErrorMessage(error, 'Erro ao carregar imagens.')
+      );
     }
   }
 
