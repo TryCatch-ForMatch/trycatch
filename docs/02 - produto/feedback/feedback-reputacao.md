@@ -313,7 +313,9 @@ e-mail de contato.
 próprias avaliações, o que impede o padrão "vi que me avaliaram mal, agora avalio
 mal de volta". Depois que a janela fecha, ninguém avalia mais, então ler já não
 permite retaliar: por isso a liberação é automática, sem pedido, sem
-justificativa e sem trabalho manual para a administração. **A intenção é fazer
+justificativa e sem trabalho manual para a administração. Essa proteção depende
+de o projeto concluído não voltar a `EM_ANDAMENTO` (`gestao-projetos.md`, seção
+6.2): uma nova conclusão recomeçaria a janela. **A intenção é fazer
 com que todos se avaliem**, o que aumenta o volume de sinal para a equipe
 inteira: quem avalia vê na hora o que recebeu.
 

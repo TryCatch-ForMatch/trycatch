@@ -96,10 +96,10 @@ Ao fim de um projeto, as pessoas da equipe podem se avaliar.
 
 - Avalie com honestidade e respeito, com base no que aconteceu no projeto.
 - Você tem **14 dias**, a partir da conclusão do projeto, para avaliar a sua
-  equipe. **Quando você avalia, as avaliações que recebeu naquele projeto ficam
-  disponíveis na hora:** você pode lê-las e escolher o que exibir no seu
-  portfólio. Se não avaliar, elas ficam disponíveis 14 dias após a conclusão do
-  projeto. **[PENDENTE: #1066]**
+  equipe. Depois disso, não é mais possível avaliar.
+- Avaliou toda a equipe? Você vê na hora as avaliações que recebeu. Se não, vê
+  quando o prazo terminar. Em equipes com mais de 5 colegas, basta avaliar 5.
+  **[PENDENTE: #1066]**
 - **A sua identidade como avaliador não aparece publicamente nem para a pessoa
   avaliada**, mas **fica registrada na plataforma** e pode ser consultada pela
   administração em caso de denúncia.
