@@ -2,7 +2,7 @@
 
 **Classificação:** Documento Público (texto da página `/terms`)
 **Camada:** 1 — Documentos Estratégicos
-**Status:** Rascunho v0.1 — aguardando aprovação da mantenedoria
+**Status:** Rascunho v0.2 — aguardando aprovação da mantenedoria
 **Deriva de:** [`visao-produto.md`](../visao/visao-produto.md),
 [`governanca-dados-lgpd.md`](governanca-dados-lgpd.md) e
 [`feedback-reputacao.md`](../../02%20-%20produto/feedback/feedback-reputacao.md)
@@ -18,6 +18,7 @@
 | # | Pendência | Onde |
 |---|---|---|
 | 1 | Data de vigência | Topo do texto |
+| 2 | Liberação automática das avaliações ao fim do prazo em produção (#1066) | Seção 6 |
 
 Os trechos que dependem dessas pendências estão marcados com **[PENDENTE]**.
 
@@ -95,10 +96,10 @@ Ao fim de um projeto, as pessoas da equipe podem se avaliar.
 
 - Avalie com honestidade e respeito, com base no que aconteceu no projeto.
 - Você tem **14 dias**, a partir da conclusão do projeto, para avaliar a sua
-  equipe. **As avaliações que você recebeu naquele projeto só ficam visíveis, para
-  você e no seu portfólio, depois que você avaliar.** Se o prazo passar, elas não
-  se perdem: você pode pedir a liberação pelo e-mail de contato, explicando o
-  motivo.
+  equipe. Depois disso, não é mais possível avaliar.
+- Avaliou toda a equipe? Você vê na hora as avaliações que recebeu. Se não, vê
+  quando o prazo terminar. Em equipes com mais de 5 colegas, basta avaliar 5.
+  **[PENDENTE: #1066]**
 - **A sua identidade como avaliador não aparece publicamente nem para a pessoa
   avaliada**, mas **fica registrada na plataforma** e pode ser consultada pela
   administração em caso de denúncia.
@@ -166,3 +167,4 @@ Dúvidas, denúncias e pedidos:
 | Versão | Data | Alteração |
 |---|---|---|
 | v0.1 | 02/11/2026 | Rascunho inicial |
+| v0.2 | 16/12/2026 | Avaliações recebidas liberadas automaticamente ao fim do prazo |

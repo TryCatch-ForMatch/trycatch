@@ -48,7 +48,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Projetos em equipe (resto) | 🟡 | Notificação da equipe; bugs abertos (seção 5, "Projetos em equipe") | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Certificados | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
 | Jornada de entrada | 🟡 | Onboarding pós-cadastro | [how-to-join.md](jornada-de-entrada/jornada-de-entrada-how-to-join.md) |
-| **Feedback e reputação** | 🔴 | Rotas v2 + tela de avaliação | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
+| **Feedback e reputação** | 🟡 | Liberação automática ao fim do prazo (#1066), apuração das denúncias (#952) e e-mail de notificação | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
@@ -75,8 +75,8 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 1 | Encerramento manual de projeto (#553) | ✅ Endpoint e botão prontos; restam #555, #557, #559 e #560 |
 | 2 | Spike de schema do feedback | ✅ Concluído (PR #722) |
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
-| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam liberação (#917) e apuração das denúncias (#952) |
-| 5 | Tela `/dashboard/feedbacks` | 🟡 Abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922) |
+| 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam a liberação automática ao fim do prazo (#1066) e a apuração das denúncias (#952) |
+| 5 | Tela `/dashboard/feedbacks` | ✅ Abas Pendentes (#918) e Recebidos (#919), com acesso pelo aviso e pelo cartão "Feedbacks" do painel (#973, #974) |
 | 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994); sem mínimo de pessoas; sem comportamento liberado, a seção some inteira (#983) |
 | 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974), com os comportamentos mais reconhecidos (#983), prontos; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
@@ -86,7 +86,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
  
 ## 5. O que exige decisão agora
  
-### 🔴 Feedback e reputação
+### 🟡 Feedback e reputação
  
 O que já existe:
  
@@ -107,8 +107,7 @@ O que já existe:
 O que falta:
  
 ```
-⛔ Rotas de feedback v2                liberação (#917), apuração (#952)
-🟡 /dashboard/feedbacks                item no menu do dashboard (#922)
+⛔ Rotas de feedback v2                liberação automática ao fim do prazo (#1066), apuração (#952)
 ```
  
 **As decisões de produto que estavam pendentes foram fechadas** em
@@ -121,12 +120,11 @@ O que falta:
 | Como não desmotivar? | Não existe sinal negativo público; ausência ≠ nota baixa |
 | Anônimo é opcional ou padrão? | Público sempre anônimo; identidade registrada internamente |
  
-**Regras do ciclo decididas em 02/11/2026** (`feedback-reputacao.md` v2.1):
-janela de 14 dias que fecha, com avaliações recebidas ocultas até a pessoa avaliar
-a equipe ou, depois do prazo, pedir a liberação com justificativa; N mínimo
-de 3; `rating` eliminado; denúncia ao avaliar e em cada texto recebido; lista
-final de 7 eixos. **Ainda em aberto:** revisão jurídica do acesso às avaliações
-por quem não avaliou.
+**Regras do ciclo** (`feedback-reputacao.md`): janela de 14 dias que fecha;
+durante ela, as avaliações recebidas ficam ocultas até a pessoa avaliar a
+equipe; quando ela fecha, são liberadas para todos, sem pedido; sem N mínimo;
+`rating` eliminado; denúncia ao avaliar e em cada texto recebido; lista final de
+7 eixos.
  
 ### 🟡 Dashboard do membro
 
@@ -319,5 +317,7 @@ documento de produto novo; ao descobrir divergência.
 | 15/12/2026 | Guia de Projetos: etapa 7 — Qualidade e testes (#1037) |
 | 15/12/2026 | Guia de Projetos: etapa 8 — Entrega (#1038) |
 | 15/12/2026 | Guia de Projetos: etapa 9 — Encerramento (#1039) |
+| 15/12/2026 | Feedback: liberação automática das avaliações ao fim do prazo (#1066) no lugar da liberação por pedido (#917, descartada); acesso a `/dashboard/feedbacks` pelo painel, sem item no menu (#922) nem aviso no detalhe do projeto (#948) |
+| 16/12/2026 | Feedback e reputação passa a 🟡: avaliação, pendências, recebidas, denúncia, tela e portfólio prontos |
 | 14/12/2026 | Skills: `useSkills` reescrito com TanStack Query (#861, PR #1045); Skills passa a 🟡 pelo bug #1048 |
 | 14/12/2026 | Projetos em equipe: bugs abertos listados na seção 5 (#979, #985, #1021, #1022, #1047) |
