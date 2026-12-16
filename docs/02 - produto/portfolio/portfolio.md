@@ -130,8 +130,17 @@ celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
 ```
 🗣️  Avisa antes de travar        4 pessoas · 3 projetos
 📦  Entrega o que assume         5 pessoas · 3 projetos
-🤝  Puxa a equipe junto          3 pessoas · 2 projetos
+🤝  Ajuda a equipe a avançar     3 pessoas · 2 projetos
+─────────────────────────────────────────────────────
+[selo] Avalia a equipe               4 projetos
+       Registrado pela plataforma
 ```
+
+O selo "Avalia a equipe" (seção 8.2 de `feedback-reputacao.md`) vem abaixo dos
+comportamentos, separado por uma linha. É uma imagem
+(`public/selo-avalia-a-equipe.svg`), não um emoji, e diz "Registrado pela
+plataforma", porque não é atestado de colega: a plataforma registra os projetos
+em que a pessoa avaliou todos os colegas dentro do prazo.
  
 ### 7.2 Regras de exibição
  
@@ -140,7 +149,9 @@ celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
 3. Sempre com **duplo denominador**: pessoas **e** projetos;
 4. Ordenação por volume de atestados;
 5. Identidade do avaliador **nunca** exibida;
-6. Feedback ocultado por ADMIN não entra na agregação.
+6. Feedback ocultado por ADMIN não entra na agregação;
+7. O selo "Avalia a equipe" mostra só o total de projetos: nunca "X de Y", nem
+   quais projetos contaram. Quem não tem o selo não tem nada no lugar dele.
 ### 7.3 Proibições visuais
  
 Não usar: barra de progresso, termômetro, gauge, estrelas, percentual, nota,
@@ -183,16 +194,19 @@ Tudo só com `showFeedback = true`.
  
 ### 7.5 Estado vazio
  
-Quem ainda não tem nenhum comportamento liberado **não exibe a seção**, nem
-os textos publicados — não exibe seção vazia, nem "0 avaliações", nem mensagem
-de incompletude. Ausência de evidência não é sinal negativo. Quem explica o
+Quem ainda não tem nenhum comportamento liberado nem o selo "Avalia a equipe"
+**não exibe a seção**, nem os textos publicados — não exibe seção vazia, nem "0
+avaliações", nem mensagem de incompletude. Com o selo e sem comportamento
+liberado, a seção aparece só com o selo. Ausência de evidência não é sinal negativo. Quem explica o
 porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
  
 ### 7.6 Acessibilidade
  
 - Cada selo tem rótulo textual completo, independente do emoji;
 - O emoji é decorativo (`aria-hidden`), nunca portador único de significado;
-- Contagens legíveis por leitor de tela em frase completa.
+- Contagens legíveis por leitor de tela em frase completa;
+- O selo "Avalia a equipe" é lido como "Avalia a equipe: registrado pela
+  plataforma em 4 projetos."
 ---
  
 ## 8. Regras de Negócio
@@ -205,7 +219,8 @@ porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
 6. LinkedIn só se `showLinkedin = true`;
 7. Certificados só se `showCertificates = true`;
 8. Corroborações só se `showFeedback = true` **e** com as avaliações do projeto
-   liberadas (seção 8 de `feedback-reputacao.md`);
+   liberadas (seção 8 de `feedback-reputacao.md`); o selo "Avalia a equipe" só
+   se `showFeedback = true` (seção 8.2 de `feedback-reputacao.md`);
 9. Projetos só se `showProjects = true` **e** status `CONCLUIDO`;
 10. O resumo (`/portfolios`) nunca exibe email, certificados, projetos ou
     corroborações;
@@ -227,8 +242,9 @@ Todas aplicadas no backend e testáveis.
 |---|---|
 | Email | `showEmail`; nunca no resumo |
 | GitHub / LinkedIn | `showGithub` / `showLinkedin` |
-| Corroborações | `showFeedback` + N mínimo; avaliador sempre anônimo |
+| Corroborações | `showFeedback` + avaliações liberadas; avaliador sempre anônimo |
 | Texto de feedback | Escolha do avaliado, texto a texto; autor sempre anônimo |
+| Selo "Avalia a equipe" | `showFeedback`; só o total de projetos |
 | Senha | Nunca selecionada em query de portfólio |
 | `id` interno | Nunca exposto na URL |
  
@@ -245,7 +261,6 @@ Riscos mitigados:
 - Apenas projetos concluídos;
 - 404 uniforme impede detectar existência de conta;
 - Sem sinal negativo público;
-- N mínimo impede que uma avaliação isolada vire rótulo;
 - Duplo denominador dificulta conluio;
 - Logging para rastreabilidade.
 ---
@@ -288,7 +303,7 @@ Pontos relevantes:
 - Formulário privado usa React Hook Form + Zod com `usePortfolioSettings`;
 - Filtro `ProjectStatus.CONCLUIDO` na query Prisma;
 - Resposta pública retorna projetos já agrupados por `projectId`;
-- **Nova:** agregação de corroborações por eixo, com corte de N mínimo no backend.
+- Agregação de corroborações por eixo no backend, sem N mínimo (`getCorroborations`).
 ---
  
 ## 14. Histórico de Decisões
@@ -309,6 +324,7 @@ Pontos relevantes:
 - **Sem N mínimo de atestados; sem comportamento liberado, a seção some inteira, textos incluídos, e o porquê é explicado só no dashboard (10/12/2026, #983).**
 - **A frase da seção de feedback diz quem avaliou ("quem trabalhou com Luana nos projetos") em vez de avisar que não é identificado: nenhum nome aparece, então o anonimato fica implícito (10/12/2026).**
 - **Com a revisão do modelo de reputação, o status passou de 🟢 a 🟡, porque o bloco de feedback exibia `rating`; o bloco foi reconstruído com as corroborações (#915, #920) e o status ficou em 🟡 só pela geração e edição de `username` (15/12/2026).**
+- **Selo "Avalia a equipe" na seção de feedback, abaixo dos comportamentos, só com `showFeedback`; sozinho faz a seção aparecer (16/12/2026, #1075, #1076).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -331,6 +347,7 @@ Pontos relevantes:
  
 - 🟡 Geração automática de `username` no cadastro
 - 🟡 Edição de `username` pelo titular
+- ⚪ Selo "Avalia a equipe" na seção de feedback (#1075, #1076)
 - ⚪ Versão interna ampliada para formação de equipes
 - ⚪ Revisão de padronização visual
  

@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão 2.1 — regras do ciclo de avaliação definidas (02/11/2026)
-**Status da implementação:** 🟡 parcial — schema (#911), envio da avaliação, pendências, recebidas com publicação de texto, registro de denúncia, tela `/dashboard/feedbacks` e bloco do portfólio prontos; faltam a liberação automática ao fim do prazo (#1066), a apuração das denúncias (#952) e o e-mail de notificação
+**Status da implementação:** 🟡 parcial — schema (#911), envio da avaliação, pendências, recebidas com publicação de texto, registro de denúncia, tela `/dashboard/feedbacks` e bloco do portfólio prontos; faltam a liberação automática ao fim do prazo (#1066), a apuração das denúncias (#952), o e-mail de notificação, os incentivos para avaliar e o selo "Avalia a equipe"
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > ⚠️ **Esta versão substitui a v1.** A v1 previa `rating` numérico agregado como
@@ -119,7 +119,7 @@ Registrado para não serem repropostos sem contexto.
 |---|---|
 | **Criatividade** | Não testemunhável — como se comprova? Julgamento de criatividade carrega viés documentado: a mesma ideia é lida como criativa ou estranha conforme quem propôs |
 | **Disciplina** | Sinônimo de comprometimento no uso corrente, já coberto por *Entrega o que assume*. Carrega julgamento moral |
-| **Trabalha bem em equipe** | Já coberto por *Puxa a equipe junto*, que diz a mesma coisa como ação observada em vez de qualidade da pessoa |
+| **Trabalha bem em equipe** | Já coberto por *Ajuda a equipe a avançar*, que diz a mesma coisa como ação observada em vez de qualidade da pessoa |
 | **Comprometimento** | Idem — *Entrega o que assume* é a versão testemunhável |
 | **Domínio da stack** | "Domínio" implica escala, e escala é nível. O portfólio já exibe as stacks assumidas por projeto — isso é registro factual, não precisa de atestado |
 | **Aprende rápido** | Único eixo comparativo proposto: rápido em relação a quem? Fere o princípio 6 com mais força que qualquer outro, porque quem está começando *está aprendendo por definição*. Há ainda o efeito perverso de que "aprende rápido" costuma significar "já sabia" |
@@ -326,6 +326,67 @@ dashboard) e o topo do formulário devem dizer, de forma explícita:
 > recebeu neste projeto. Se não avaliar, as avaliações aparecem quando o prazo
 > terminar.
 
+### 8.1 Incentivos para avaliar
+
+Como as avaliações são liberadas para todos no fim do prazo, esperar os 14 dias
+parece não custar nada. Se todos esperarem, ninguém é avaliado. Os incentivos
+abaixo mostram o que a pessoa ganha ao avaliar e o que a equipe perde quando ela
+não avalia, sem punir e sem sinal negativo público.
+
+1. **Quem já avaliou você.** Durante a janela, o aviso do painel mostra quantos
+   colegas já avaliaram a pessoa naquele projeto, sem dizer quem: "2 colegas já
+   avaliaram você. Avalie a equipe para ver o que disseram." Só aparece a partir
+   da primeira avaliação recebida.
+2. **Quanto tempo leva.** O aviso e o topo do formulário dizem "Leva cerca de 2
+   minutos por colega".
+3. **Lembrete antes do prazo.** Três dias antes de a janela fechar, quem ainda
+   não avaliou toda a equipe recebe um e-mail com a data em que o prazo termina.
+4. **Registro privado depois do prazo.** Quando a janela fecha e a pessoa não
+   avaliou nenhum colega, a aba "Recebidos" mostra, naquele projeto: "Você não
+   avaliou a sua equipe neste projeto." Só a própria pessoa vê. Nada disso vai
+   para o portfólio.
+5. **Selo "Avalia a equipe"** no portfólio público (seção 8.2). O topo do
+   formulário avisa: "Avaliando toda a equipe no prazo, este projeto conta para o
+   seu selo Avalia a equipe."
+
+### 8.2 Selo "Avalia a equipe"
+
+<img src="../../../public/selo-avalia-a-equipe.svg" alt="Selo Avalia a equipe" width="64" height="64">
+
+Reconhece quem avalia todos os colegas. Diferente das corroborações, não é
+atestado de colega: **é registro da plataforma**, feito a partir das avaliações
+enviadas.
+
+**Regra:**
+
+1. Um projeto conta para o selo quando a pessoa enviou avaliação para **todos**
+   os colegas daquele projeto dentro da janela de 14 dias. Em equipes com 6 ou
+   mais colegas, o mínimo de 5 libera as avaliações (seção 8), mas não conta para
+   o selo.
+2. Avaliação sem eixo marcado conta (seção 5.6). O selo reconhece quem passou
+   pela avaliação de cada colega, não quem atestou.
+3. Colega cuja conta foi excluída antes de a janela fechar não entra na conta.
+4. A contagem só muda quando a janela do projeto fecha. Assim o selo não revela
+   nada durante a avaliação.
+5. O portfólio mostra o selo e o total de projetos: "Avalia a equipe · 4
+   projetos". Nunca mostra "X de Y", nem quais projetos contaram, nem os projetos
+   em que a pessoa não avaliou.
+6. Aparece na seção "Feedback recebido" do portfólio, só com `showFeedback =
+   true`. O selo sozinho faz a seção aparecer, mesmo sem nenhum comportamento
+   liberado (`portfolio.md`, seção 7.5).
+7. Quem nunca ganhou o selo não tem nada no lugar dele: ausência não é sinal
+   negativo.
+
+**Visual:** é um selo desenhado (`public/selo-avalia-a-equipe.svg`), não um emoji
+como os comportamentos, para ficar claro que é outra coisa. Usa só as cores da
+marca: roseta em Primária Clara (`#D9D9ED`), círculo em Primária (`#3B38A0`), três
+pessoas e um visto em branco. Abaixo do nome, "Registrado pela plataforma". Para
+leitores de tela: "Avalia a equipe: registrado pela plataforma em 4 projetos."
+
+**Por que não é badge de nível (seção 5.4):** há um selo só, sem etapas, sem
+próxima meta, sem cor que muda com o total. O número é uma contagem de fatos,
+como o "3 projetos" das corroborações, e não tem teto.
+
 ---
 
 ## 9. Usuários envolvidos e permissões
@@ -356,7 +417,8 @@ Restrições:
    com o aviso obrigatório da seção 8 (prazo de 14 dias e consequência);
 3. No painel (`/dashboard`), quem tem colegas para avaliar vê um aviso com
    quantas pessoas faltam, a data em que o prazo termina, o aviso obrigatório da
-   seção 8 e o botão "Avaliar a equipe". O painel é o caminho para a página de
+   seção 8, quantos colegas já avaliaram a pessoa e quanto tempo leva (seção
+   8.1) e o botão "Avaliar a equipe". O painel é o caminho para a página de
    feedbacks: ela não tem item no menu, e o detalhe do projeto não repete o aviso;
 4. A pessoa acessa `/dashboard/feedbacks`, aba "Pendentes";
 5. Vê a lista dos colegas daquele projeto, com a stack que cada um assumiu;
@@ -370,8 +432,8 @@ Restrições:
    com as avaliações dadas se a conta for excluída).
 
 > 🔒 **Pendências são de quem vê.** O aviso do passo 3 mostra só o
-> que **a própria pessoa** ainda deve. A interface nunca mostra se outra pessoa
-> já avaliou alguém, nem quem avaliou quem: isso quebraria o anonimato (seção 7)
+> que **a própria pessoa** ainda deve e quantos colegas já a avaliaram. A
+> interface nunca mostra se outra pessoa já avaliou alguém, nem quem avaliou quem: isso quebraria o anonimato (seção 7)
 > e a proteção contra retaliação (seção 8).
 
 ### 10.2 Receber
@@ -381,7 +443,8 @@ Restrições:
    feedbacks" do cartão "Feedbacks" do painel;
 3. Se ainda não cumpriu o mínimo da seção 8 e a janela está aberta, vê apenas a
    contagem e o que falta para liberar. Quando a janela fecha, as avaliações são
-   liberadas;
+   liberadas; se a pessoa não avaliou nenhum colega, vê também o registro
+   privado da seção 8.1;
 4. Liberado: lê os textos e vê os eixos que recebeu; cada texto tem o botão
    **"Denunciar abuso ou desrespeito"** (seção 7.1);
 5. Escolhe, em cada texto, **Privado** ou **Público** (seção 6.3);
@@ -393,7 +456,9 @@ Restrições:
 - Janela de avaliação encerrada sem o mínimo (avaliações liberadas automaticamente);
 - Feedback denunciado, em apuração;
 - Feedback liberado;
-- Projeto concluído sem nenhuma avaliação enviada.
+- Projeto concluído sem nenhuma avaliação enviada;
+- Janela encerrada com toda a equipe avaliada (o projeto conta para o selo,
+  seção 8.2).
 ---
  
 ## 11. Regras de negócio
@@ -420,7 +485,10 @@ Restrições:
     depois de liberadas: pelo mínimo de avaliações enviadas, durante a janela, ou
     pelo fim da janela de 14 dias (seção 8). A regra vale no backend.
 17. A avaliação não tem nota numérica (seção 14).
-18. Todas as regras aplicadas no backend e testáveis.
+18. Um projeto conta para o selo "Avalia a equipe" quando a pessoa avaliou todos
+    os colegas dentro da janela; a contagem só muda quando a janela fecha e o
+    portfólio mostra só o total (seção 8.2).
+19. Todas as regras aplicadas no backend e testáveis.
 ---
  
 ## 12. Impactos em dados
@@ -506,6 +574,11 @@ A consulta pública precisa devolver, por eixo:
 - filtrando `hiddenByAdmin = false`;
 - considerando só os projetos em que a pessoa teve as avaliações liberadas (seção 8);
 - sem N mínimo de atestados (removido em 10/12/2026).
+
+Para o selo "Avalia a equipe" (seção 8.2), a consulta devolve só o número de
+projetos com a janela fechada em que a pessoa avaliou todos os colegas. Sai das
+tabelas que já existem (`Project.completedAt`, `StackTaken` e `Feedback`), sem
+tabela nova.
 ---
  
 ## 13. Privacidade, LGPD e exclusão de conta
@@ -522,6 +595,7 @@ determinava que feedback é imutável e indelével.
 | Corroborações **recebidas** | Excluídas junto. |
 | Feedbacks **dados** por ela a terceiros | **Preservados**, com `fromUserId` substituído por marcador de conta removida. São dados sobre outras pessoas — a saída dela não pode apagar a reputação alheia. |
 | Contadores de outras pessoas | Recalculados: aquele atestado continua contando como "1 pessoa", agora sem vínculo. |
+| Selo "Avalia a equipe" | Some junto com o portfólio. Não é gravado: é calculado a partir das avaliações. |
  
 **Consequência a comunicar:** os textos e atestados que a pessoa deixou para
 outras permanecem. Isso deve estar explícito nos termos de uso e na FAQ, **antes**
@@ -592,6 +666,7 @@ os sustenta.
 | Conluio em grupo fechado | Duplo denominador pessoas × projetos |
 | Atestado de cortesia (marcar tudo) | Limite de 3 eixos por pessoa |
 | Desrespeito sob anonimato | Identidade registrada; denúncia nos dois momentos (seção 7.1); ocultação por ADMIN |
+| Todos esperam o fim do prazo e ninguém é avaliado | Incentivos da seção 8.1: quantos colegas já avaliaram, tempo estimado, lembrete por e-mail, registro privado depois do prazo e selo "Avalia a equipe" |
 | Avaliação apressada só para liberar a leitura | Avaliar sem marcar eixo é permitido (seção 5.6), então não há incentivo a atestado de cortesia |
 | Vitrine selecionada no texto público | Corroborações não são selecionáveis; texto é complemento, não evidência |
 | Viés inconsciente | Eixos comportamentais e observáveis, não traços de personalidade |
@@ -608,7 +683,9 @@ os sustenta.
 - Número médio de eixos marcados por avaliação (se convergir para 3, o limite
   está sendo tratado como formulário a preencher e precisa de revisão);
 - Percentual de avaliados que publicam texto;
-- Tempo entre conclusão do projeto e envio da avaliação.
+- Tempo entre conclusão do projeto e envio da avaliação;
+- Percentual de participantes que avaliam toda a equipe dentro da janela (mede
+  se os incentivos da seção 8.1 funcionam).
 Nenhuma dessas métricas deve ser exibida publicamente por usuário.
  
 ---
@@ -654,6 +731,10 @@ Documentos técnicos relacionados:
 6. ✅ ~~Bloco de corroborações no portfólio público~~ — com os textos publicados (#915, #920, #994)
 7. ✉️ E-mail de notificação (sem conteúdo)
 8. 📄 FAQ e termos: o que acontece com o feedback ao excluir a conta
+9. 🛠️ Incentivos para avaliar (seção 8.1): quantos colegas já avaliaram e tempo
+   estimado no aviso, lembrete por e-mail 3 dias antes do prazo, registro privado
+   depois do prazo (#1077, #1078, #1079)
+10. 🛠️ Selo "Avalia a equipe" no portfólio público (seção 8.2) (#1075, #1076)
 **Decisões ainda em aberto:**
  
 - N mínimo removido em 10/12/2026 — revisar com dados reais se um atestado isolado virar problema.
@@ -689,4 +770,6 @@ Documentos técnicos relacionados:
 | 10/12/2026 | **N mínimo de 3 removido:** um comportamento aparece no portfólio a partir do primeiro atestado. Sem nenhum comportamento liberado, a seção de feedback do portfólio some inteira, textos incluídos (#983) |
 | 15/12/2026 | **Liberação automática ao fim da janela:** quando os 14 dias terminam, as avaliações recebidas são liberadas para toda a equipe, sem pedido por e-mail (#1066). Substitui a liberação por pedido com justificativa, que era burocrática, soava como punição e dava trabalho manual; a proteção contra retaliação continua, porque depois da janela ninguém avalia. A tela de registro da liberação (#917) foi descartada |
 | 15/12/2026 | O caminho para `/dashboard/feedbacks` é o painel: o aviso de avaliações pendentes e o cartão "Feedbacks". O item no menu (#922) e o aviso com selo "Avaliar" no detalhe do projeto (#948) foram descartados por redundância |
+| 16/12/2026 | **Incentivos para avaliar (seção 8.1):** com a liberação automática, esperar o prazo parecia não custar nada. Entram a contagem de colegas que já avaliaram, o tempo estimado, o lembrete por e-mail 3 dias antes do prazo e o registro privado "Você não avaliou a sua equipe neste projeto". Nenhum deles é público (#1077, #1078, #1079) |
+| 16/12/2026 | **Selo "Avalia a equipe" (seção 8.2):** registro da plataforma, público no portfólio com `showFeedback`, para quem avaliou todos os colegas dentro da janela. Mostra só o total de projetos e sozinho faz a seção de feedback aparecer. Selo único, sem níveis (#1075, #1076) |
 | 16/12/2026 | A tabela `FeedbackRelease` é removida (#1073), depois que a #1066 tirar do código a consulta a ela e estiver em produção. A ordem evita que o código no ar procure uma tabela que não existe mais |

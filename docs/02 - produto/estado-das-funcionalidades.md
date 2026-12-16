@@ -48,7 +48,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Projetos em equipe (resto) | 🟡 | Notificação da equipe; bugs abertos (seção 5, "Projetos em equipe") | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Certificados | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
 | Jornada de entrada | 🟡 | Onboarding pós-cadastro | [how-to-join.md](jornada-de-entrada/jornada-de-entrada-how-to-join.md) |
-| **Feedback e reputação** | 🟡 | Liberação automática ao fim do prazo (#1066), apuração das denúncias (#952) e e-mail de notificação | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
+| **Feedback e reputação** | 🟡 | Liberação automática ao fim do prazo (#1066), apuração das denúncias (#952), e-mail de notificação, incentivos para avaliar e selo "Avalia a equipe" | [feedback-reputacao.md](feedback/feedback-reputacao.md) |
 | Dashboard do membro | 🟡 | Pendências, reputação e primeiros passos | [dashboard-membro.md](dashboard-membro/dashboard-membro.md) |
 | Exclusão de conta (LGPD) | 🟡 | Anonimização dos dados pessoais | [governanca-dados-lgpd.md](../01%20-%20estrategia/governanca-dados/governanca-dados-lgpd.md) |
 | Conteúdos informativos (FAQ) | 🔴 | A tela inteira | [conteudos-informativos-e-educacionais.md](conteudos/conteudos-informativos-e-educacionais.md) |
@@ -108,6 +108,8 @@ O que falta:
  
 ```
 ⛔ Rotas de feedback v2                liberação automática ao fim do prazo (#1066), apuração (#952)
+⛔ Incentivos para avaliar            contagem de quem já avaliou (#1077), registro privado depois do prazo (#1078), lembrete por e-mail (#1079)
+⛔ Selo "Avalia a equipe"             contagem (#1075) e exibição no portfólio público, só com showFeedback (#1076)
 ```
  
 **As decisões de produto que estavam pendentes foram fechadas** em
@@ -124,7 +126,8 @@ O que falta:
 durante ela, as avaliações recebidas ficam ocultas até a pessoa avaliar a
 equipe; quando ela fecha, são liberadas para todos, sem pedido; sem N mínimo;
 `rating` eliminado; denúncia ao avaliar e em cada texto recebido; lista final de
-7 eixos.
+7 eixos; incentivos para avaliar e selo "Avalia a equipe" para quem avalia todos
+os colegas dentro do prazo.
  
 ### 🟡 Dashboard do membro
 
@@ -319,5 +322,6 @@ documento de produto novo; ao descobrir divergência.
 | 15/12/2026 | Guia de Projetos: etapa 9 — Encerramento (#1039) |
 | 15/12/2026 | Feedback: liberação automática das avaliações ao fim do prazo (#1066) no lugar da liberação por pedido (#917, descartada); acesso a `/dashboard/feedbacks` pelo painel, sem item no menu (#922) nem aviso no detalhe do projeto (#948) |
 | 16/12/2026 | Feedback e reputação passa a 🟡: avaliação, pendências, recebidas, denúncia, tela e portfólio prontos |
+| 16/12/2026 | Feedback: incentivos para avaliar e selo "Avalia a equipe" definidos (`feedback-reputacao.md`, seções 8.1 e 8.2; #1075 a #1079) |
 | 14/12/2026 | Skills: `useSkills` reescrito com TanStack Query (#861, PR #1045); Skills passa a 🟡 pelo bug #1048 |
 | 14/12/2026 | Projetos em equipe: bugs abertos listados na seção 5 (#979, #985, #1021, #1022, #1047) |
