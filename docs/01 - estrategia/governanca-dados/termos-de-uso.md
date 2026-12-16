@@ -18,6 +18,7 @@
 | # | Pendência | Onde |
 |---|---|---|
 | 1 | Data de vigência | Topo do texto |
+| 2 | Liberação automática das avaliações ao fim do prazo em produção (#1066) | Seção 6 |
 
 Os trechos que dependem dessas pendências estão marcados com **[PENDENTE]**.
 
@@ -98,7 +99,7 @@ Ao fim de um projeto, as pessoas da equipe podem se avaliar.
   equipe. **Quando você avalia, as avaliações que recebeu naquele projeto ficam
   disponíveis na hora:** você pode lê-las e escolher o que exibir no seu
   portfólio. Se não avaliar, elas ficam disponíveis 14 dias após a conclusão do
-  projeto.
+  projeto. **[PENDENTE: #1066]**
 - **A sua identidade como avaliador não aparece publicamente nem para a pessoa
   avaliada**, mas **fica registrada na plataforma** e pode ser consultada pela
   administração em caso de denúncia.
