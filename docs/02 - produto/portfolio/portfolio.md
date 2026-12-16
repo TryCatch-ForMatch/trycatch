@@ -6,10 +6,6 @@
 **Status da implementação:** 🟡 parcial — portfólio, listagem, visibilidade e seção de feedback prontos; faltam geração e edição de `username`
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
-> 🔄 **Mudança de status.** A versão anterior marcava 🟢 completa. Com a revisão do
-> modelo de reputação, o bloco de feedback do portfólio precisa ser reconstruído —
-> a exibição atual pressupõe `rating`, que deixou de ser público.
- 
 ---
  
 ## 1. Identificação da Funcionalidade
@@ -140,7 +136,7 @@ celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
 ### 7.2 Regras de exibição
  
 1. Exibida apenas com `showFeedback = true`;
-2. Eixo aparece a partir do primeiro atestado, sem N mínimo (removido em 10/12/2026);
+2. Eixo aparece a partir do primeiro atestado, sem N mínimo;
 3. Sempre com **duplo denominador**: pessoas **e** projetos;
 4. Ordenação por volume de atestados;
 5. Identidade do avaliador **nunca** exibida;
@@ -208,7 +204,8 @@ porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
 5. GitHub só se `showGithub = true`;
 6. LinkedIn só se `showLinkedin = true`;
 7. Certificados só se `showCertificates = true`;
-8. Corroborações só se `showFeedback = true` **e** N mínimo atingido;
+8. Corroborações só se `showFeedback = true` **e** com as avaliações do projeto
+   liberadas (seção 8 de `feedback-reputacao.md`);
 9. Projetos só se `showProjects = true` **e** status `CONCLUIDO`;
 10. O resumo (`/portfolios`) nunca exibe email, certificados, projetos ou
     corroborações;
@@ -311,6 +308,7 @@ Pontos relevantes:
 - **Corroborações e textos na mesma seção, "Feedback recebido", com o significado de cada comportamento (09/12/2026, #915, #920).**
 - **Sem N mínimo de atestados; sem comportamento liberado, a seção some inteira, textos incluídos, e o porquê é explicado só no dashboard (10/12/2026, #983).**
 - **A frase da seção de feedback diz quem avaliou ("quem trabalhou com Luana nos projetos") em vez de avisar que não é identificado: nenhum nome aparece, então o anonimato fica implícito (10/12/2026).**
+- **Com a revisão do modelo de reputação, o status passou de 🟢 a 🟡, porque o bloco de feedback exibia `rating`; o bloco foi reconstruído com as corroborações (#915, #920) e o status ficou em 🟡 só pela geração e edição de `username` (15/12/2026).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -327,10 +325,10 @@ Pontos relevantes:
 - ✅ Cadastro, edição e remoção de certificados pelo próprio membro, no cartão "Certificados" de `/dashboard/portfolio` (#848, #899)
 - ✅ Novo layout da página Meu portfólio: conteúdo à esquerda, visibilidade à direita (#1006)
 - ✅ Certificados do portfólio público em ordem de conclusão, do mais recente para o mais antigo, e com link que diz de qual certificado é (#1001)
+- ✅ Bloco de corroborações (#915, #920)
+- ✅ Exibição de texto de feedback escolhido pelo avaliado (#994)
 ### Pendente
  
-- 🟢 Bloco de corroborações (#915, #920)
-- 🟢 Exibição de texto de feedback escolhido pelo avaliado (#994)
 - 🟡 Geração automática de `username` no cadastro
 - 🟡 Edição de `username` pelo titular
 - ⚪ Versão interna ampliada para formação de equipes

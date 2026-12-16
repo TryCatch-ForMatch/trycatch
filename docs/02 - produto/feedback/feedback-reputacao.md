@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão 2.1 — regras do ciclo de avaliação definidas (02/11/2026)
-**Status da implementação:** 🔴 não iniciada — schema desta versão pronto (#911): `rating` removido, eixos atualizados, `Project.completedAt`, denúncias e liberações. Faltam as rotas e as telas
+**Status da implementação:** 🟡 parcial — schema (#911), envio da avaliação, pendências, recebidas com publicação de texto, registro de denúncia, tela `/dashboard/feedbacks` e bloco do portfólio prontos; faltam a liberação automática ao fim do prazo (#1066), a apuração das denúncias (#952) e o e-mail de notificação
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > ⚠️ **Esta versão substitui a v1.** A v1 previa `rating` numérico agregado como
@@ -284,8 +284,6 @@ e-mail de contato.
  
 ## 8. Janela de avaliação e liberação (anti-retaliação)
 
-*Decidido em 02/11/2026; substitui o "blind duplo" da v2.*
-
 **Regra:**
 
 1. Quando o projeto é concluído, cada participante tem **14 dias** para avaliar
@@ -304,33 +302,27 @@ e-mail de contato.
 
 5. Enviar uma avaliação sem marcar nenhum eixo conta (seção 5.6). A regra exige
    participação, não atestado.
-6. As avaliações são liberadas **quando a pessoa cumpre o mínimo**. Antes disso, o
-   dashboard mostra apenas a contagem de avaliações recebidas e o que falta para
-   liberar.
-7. **Se a janela fechar sem o mínimo**, a liberação só acontece por pedido enviado
-   a contato@trycatch.app.br, justificando por que a pessoa não avaliou ninguém ou
-   avaliou menos colegas que o mínimo. A administração analisa o pedido e registra
-   a liberação, com o motivo.
+6. Durante a janela, as avaliações são liberadas **quando a pessoa cumpre o
+   mínimo**. Antes disso, o dashboard mostra apenas a contagem de avaliações
+   recebidas e o que falta para liberar.
+7. **Quando a janela fecha**, as avaliações recebidas são liberadas
+   automaticamente para todas as pessoas da equipe, tenham avaliado ou não. Não
+   há pedido de liberação.
 
-**Por que assim:** a janela fechando impede o padrão "vi que me avaliaram mal,
-agora avalio mal de volta" — quem lê o que recebeu já enviou as próprias
-avaliações. **A intenção é fazer com que todos se avaliem**, o que aumenta o
-volume de sinal para a equipe inteira.
+**Por que assim:** durante a janela, só lê o que recebeu quem já enviou as
+próprias avaliações, o que impede o padrão "vi que me avaliaram mal, agora avalio
+mal de volta". Depois que a janela fecha, ninguém avalia mais, então ler já não
+permite retaliar: por isso a liberação é automática, sem pedido, sem
+justificativa e sem trabalho manual para a administração. **A intenção é fazer
+com que todos se avaliem**, o que aumenta o volume de sinal para a equipe
+inteira: quem avalia vê na hora o que recebeu.
 
 **Comunicação obrigatória:** o convite para avaliar (e-mail e pendência no
 dashboard) e o topo do formulário devem dizer, de forma explícita:
 
-> Você tem 14 dias para avaliar a sua equipe. As avaliações que você recebeu neste
-> projeto só ficam visíveis, para você e no seu portfólio, depois que você avaliar.
-> Se o prazo passar, será preciso pedir a liberação pelo e-mail
-> contato@trycatch.app.br, explicando o motivo.
-
-> ⚖️ **Ponto para revisão jurídica.** As avaliações recebidas são dados pessoais
-> de quem foi avaliado, e a LGPD garante o direito de acesso (art. 18). Exibir no
-> portfólio pode depender da liberação e da justificativa; já um pedido de acesso
-> aos próprios dados provavelmente precisará ser atendido mesmo sem justificativa,
-> sempre sem identificar o autor. Por isso as avaliações ficam "ocultas", e nunca
-> "perdidas".
+> Você tem 14 dias para avaliar a sua equipe. Depois de avaliar, você já vê o que
+> recebeu neste projeto. Se não avaliar, as avaliações aparecem quando o prazo
+> terminar.
 
 ---
 
@@ -340,7 +332,7 @@ dashboard) e o topo do formulário devem dizer, de forma explícita:
 |---|---|
 | Participante confirmado de projeto `CONCLUIDO` | Avaliar os demais participantes do mesmo projeto |
 | Pessoa avaliada | Ver os próprios feedbacks (respeitada a regra de liberação da seção 8); escolher publicar textos recebidos (seção 6.3); ligar/desligar `showFeedback`; denunciar texto (seção 7.1) |
-| ADMIN | Receber e apurar denúncias (seção 7.1); analisar pedidos de liberação e registrar a liberação (seção 8); consultar autoria em caso de denúncia; ocultar feedback que viole as regras da plataforma |
+| ADMIN | Receber e apurar denúncias (seção 7.1); consultar autoria em caso de denúncia; ocultar feedback que viole as regras da plataforma |
 | Visitante | Ver corroborações agregadas e textos publicados, se `showFeedback = true` |
  
 Restrições:
@@ -360,15 +352,10 @@ Restrições:
 1. Owner marca o projeto como `CONCLUIDO`;
 2. Todos os participantes recebem notificação por e-mail e pendência no dashboard,
    com o aviso obrigatório da seção 8 (prazo de 14 dias e consequência);
-3. No detalhe do projeto (`/dashboard/team-projects/[id]`), quem participou vê:
-   - um aviso no topo, com quantas pessoas faltam avaliar, a data em que a janela
-     fecha, o aviso obrigatório da seção 8 e o botão "Avaliar a equipe";
-   - um selo **"Avaliar"** no nome de cada colega que ainda não avaliou. Se o
-     colega assumiu mais de uma stack, todas as etiquetas dele mostram o mesmo
-     estado, porque a avaliação é por pessoa.
-
-   O aviso e o selo levam à aba "Pendentes"; o formulário não é repetido nesta
-   tela;
+3. No painel (`/dashboard`), quem tem colegas para avaliar vê um aviso com
+   quantas pessoas faltam, a data em que o prazo termina, o aviso obrigatório da
+   seção 8 e o botão "Avaliar a equipe". O painel é o caminho para a página de
+   feedbacks: ela não tem item no menu, e o detalhe do projeto não repete o aviso;
 4. A pessoa acessa `/dashboard/feedbacks`, aba "Pendentes";
 5. Vê a lista dos colegas daquele projeto, com a stack que cada um assumiu;
 6. Para cada colega:
@@ -380,7 +367,7 @@ Restrições:
    junto com o aviso da seção 6.5 de `governanca-dados-lgpd.md` (o que acontece
    com as avaliações dadas se a conta for excluída).
 
-> 🔒 **Pendências são de quem vê.** O aviso e o selo do passo 3 mostram só o
+> 🔒 **Pendências são de quem vê.** O aviso do passo 3 mostra só o
 > que **a própria pessoa** ainda deve. A interface nunca mostra se outra pessoa
 > já avaliou alguém, nem quem avaliou quem: isso quebraria o anonimato (seção 7)
 > e a proteção contra retaliação (seção 8).
@@ -388,10 +375,11 @@ Restrições:
 ### 10.2 Receber
  
 1. Notificação por e-mail: existe feedback novo (sem conteúdo);
-2. Acessa `/dashboard/feedbacks`, aba "Recebidos";
-3. Se ainda não cumpriu o mínimo da seção 8, vê apenas a contagem e o que falta
-   para liberar; se a janela fechou sem cumprir, vê como pedir a liberação pelo
-   e-mail de contato;
+2. Acessa `/dashboard/feedbacks`, aba "Recebidos", pelo botão "Ver meus
+   feedbacks" do cartão "Feedbacks" do painel;
+3. Se ainda não cumpriu o mínimo da seção 8 e a janela está aberta, vê apenas a
+   contagem e o que falta para liberar. Quando a janela fecha, as avaliações são
+   liberadas;
 4. Liberado: lê os textos e vê os eixos que recebeu; cada texto tem o botão
    **"Denunciar abuso ou desrespeito"** (seção 7.1);
 5. Escolhe, em cada texto, **Privado** ou **Público** (seção 6.3);
@@ -400,7 +388,7 @@ Restrições:
  
 - Projeto concluído com avaliações pendentes;
 - Avaliações recebidas, aguardando a pessoa cumprir o mínimo para liberar;
-- Janela de avaliação encerrada sem o mínimo (avaliações ocultas, liberação por pedido);
+- Janela de avaliação encerrada sem o mínimo (avaliações liberadas automaticamente);
 - Feedback denunciado, em apuração;
 - Feedback liberado;
 - Projeto concluído sem nenhuma avaliação enviada.
@@ -427,8 +415,8 @@ Restrições:
 15. Avaliação só pode ser criada dentro da janela de 14 dias após a conclusão do
     projeto (seção 8).
 16. As avaliações recebidas em um projeto só são lidas e só contam no portfólio
-    depois de liberadas: pelo mínimo de avaliações enviadas ou por liberação
-    registrada pela administração (seção 8). A regra vale no backend.
+    depois de liberadas: pelo mínimo de avaliações enviadas, durante a janela, ou
+    pelo fim da janela de 14 dias (seção 8). A regra vale no backend.
 17. A avaliação não tem nota numérica (seção 14).
 18. Todas as regras aplicadas no backend e testáveis.
 ---
@@ -495,8 +483,9 @@ enum FeedbackAttrEnum {
 >   `PATCH /api/team-project/user`. Marca o início da janela de 14 dias;
 > - `FeedbackReport`: denúncias da seção 7.1, com tipo (`RECEIVED_TEXT` ou
 >   `TEAM_MEMBER`), situação (`OPEN` ou `RESOLVED`) e quem resolveu;
-> - `FeedbackRelease`: liberação por pedido da seção 8, única por pessoa e
->   projeto, com quem liberou e o motivo.
+> - `FeedbackRelease`: única por pessoa e projeto, com quem liberou e o motivo.
+>   Está sem uso, porque a liberação é automática ao fim da janela (seção 8), e
+>   continua no schema.
  
 > ✅ **Decidido em 19/08/2026** pela
 > [spike de schema](../../03%20-%20tecnico/spikes/spike-schema-atributos-feedback.md):
@@ -597,7 +586,7 @@ os sustenta.
  
 | Risco | Mitigação |
 |---|---|
-| Retaliação | Janela de 14 dias que fecha, com leitura só para quem avaliou (seção 8) |
+| Retaliação | Janela de 14 dias que fecha: durante ela, só lê o que recebeu quem avaliou; depois dela, ninguém avalia mais (seção 8) |
 | Conluio em grupo fechado | Duplo denominador pessoas × projetos |
 | Atestado de cortesia (marcar tudo) | Limite de 3 eixos por pessoa |
 | Desrespeito sob anonimato | Identidade registrada; denúncia nos dois momentos (seção 7.1); ocultação por ADMIN |
@@ -651,20 +640,20 @@ Documentos técnicos relacionados:
  
 ## 20. Status e próximos passos
  
-**Status:** modelo de produto e regras do ciclo definidos (02/11/2026); implementação a iniciar.
+**Status:** modelo de produto e regras do ciclo definidos; implementação em andamento, com o que falta marcado na ordem abaixo.
  
 **Ordem de execução:**
  
 1. ✅ ~~Encerramento manual de projeto~~ — disponível desde o PR #708
 2. ✅ ~~Spike de schema~~ — concluída em 19/08/2026: tabela relacional
 3. 🛠️ ~~Migration~~ (#911) + rotas (criação, agregação, publicação de texto)
-4. 🖥️ Tela `/dashboard/feedbacks`: abas Pendentes (#918) e Recebidos (#919) prontas; falta o item no menu (#922)
-5. ✅ ~~Bloco de corroborações no portfólio público~~ — com os textos publicados (#915, #920, #994)
-6. ✉️ E-mail de notificação (sem conteúdo)
-7. 📄 FAQ e termos: o que acontece com o feedback ao excluir a conta
+4. ✅ Tela `/dashboard/feedbacks`: abas Pendentes (#918) e Recebidos (#919), com acesso pelo aviso e pelo cartão do painel (#973, #974)
+5. 🛠️ Liberação automática das avaliações ao fim da janela (#1066)
+6. ✅ ~~Bloco de corroborações no portfólio público~~ — com os textos publicados (#915, #920, #994)
+7. ✉️ E-mail de notificação (sem conteúdo)
+8. 📄 FAQ e termos: o que acontece com o feedback ao excluir a conta
 **Decisões ainda em aberto:**
  
-- Revisão jurídica do acesso às avaliações por quem não avaliou e não justificou (seção 8);
 - N mínimo removido em 10/12/2026 — revisar com dados reais se um atestado isolado virar problema.
 - Prazo de 14 dias confirmado em 04/11/2026, sem avaliação atrasada, para motivar a avaliação rápida — revisar se não funcionar na prática.
 ---
@@ -696,3 +685,5 @@ Documentos técnicos relacionados:
 | 01/12/2026 | Detalhe do projeto passa a mostrar a quem participou as próprias pendências: aviso no topo e selo "Avaliar" no nome de cada colega ainda não avaliado (#948). Nunca mostra as avaliações de outras pessoas |
 | 08/12/2026 | Publicação do texto passa a ser decisão só de quem recebe (Privado ou Público em cada texto); quem escreve é avisado no formulário. Substitui o consentimento na origem; `publicationAllowed` perde a função (seção 14) (#988) |
 | 10/12/2026 | **N mínimo de 3 removido:** um comportamento aparece no portfólio a partir do primeiro atestado. Sem nenhum comportamento liberado, a seção de feedback do portfólio some inteira, textos incluídos (#983) |
+| 15/12/2026 | **Liberação automática ao fim da janela:** quando os 14 dias terminam, as avaliações recebidas são liberadas para toda a equipe, sem pedido por e-mail (#1066). Substitui a liberação por pedido com justificativa, que era burocrática, soava como punição e dava trabalho manual; a proteção contra retaliação continua, porque depois da janela ninguém avalia. A tela de registro da liberação (#917) foi descartada, e a tabela `FeedbackRelease` fica no schema, sem uso |
+| 15/12/2026 | O caminho para `/dashboard/feedbacks` é o painel: o aviso de avaliações pendentes e o cartão "Feedbacks". O item no menu (#922) e o aviso com selo "Avaliar" no detalhe do projeto (#948) foram descartados por redundância |
