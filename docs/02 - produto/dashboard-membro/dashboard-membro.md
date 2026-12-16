@@ -50,7 +50,7 @@ gamificada. Ele orienta ação.
 - Exibe pendências que dependem de ação da pessoa;
 - Lista projetos em que ela participa, com status;
 - Mostra estado de completude do perfil e do portfólio;
-- Indica feedback novo recebido (contagem, respeitado o blind duplo);
+- Indica feedback novo recebido (contagem, respeitada a regra de liberação);
 - Oferece atalhos para as áreas privadas.
 ### 3.2 O que não faz
  
@@ -95,7 +95,7 @@ link para a listagem de projetos abertos e para o cadastro de projeto próprio.
  
 ### 4.3 Bloco de reputação e portfólio
  
-- Contagem de feedbacks novos (**sem conteúdo**, respeitado o blind duplo);
+- Contagem de feedbacks novos (**sem conteúdo**, respeitada a regra de liberação);
 - Estado do portfólio: público ou privado, com link para configuração;
 - Corroborações já exibidas publicamente.
 > Este bloco **nunca** exibe nota, média ou barra de progresso. Ver
@@ -127,8 +127,9 @@ onboarding não).
 ## 6. Regras de negócio
  
 1. Nenhum bloco exibe dado de terceiro.
-2. Contagem de feedback respeita o blind duplo definido em `feedback-reputacao.md`,
-   seção 8 — antes da liberação, só o número, nunca o conteúdo.
+2. Contagem de feedback respeita a regra de liberação definida em
+   `feedback-reputacao.md`, seção 8 — antes da liberação, só o número, nunca o
+   conteúdo.
 3. Pendência de avaliação só existe para projeto com status `CONCLUIDO`.
 4. Bloco vazio não é renderizado; cada estado vazio tem texto e ação próprios.
 5. Nenhum elemento de gamificação, pontuação ou comparação.
@@ -290,4 +291,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 09/12/2026 | Cartão "Seu feedback" no bloco de reputação e portfólio (#974) |
 | 09/12/2026 | Cartão renomeado para "Feedbacks" |
 | 10/12/2026 | Cartão "Feedbacks" mostra o que as equipes mais reconhecem (#983) |
+| 15/12/2026 | Blocos e regra 2 citam a regra de liberação da seção 8 de `feedback-reputacao.md`, no lugar do blind duplo |
  
