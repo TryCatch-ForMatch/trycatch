@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="t">
+  <title id="t">Avalia a equipe</title>
+  <polygon fill="#D9D9ED" stroke="#D9D9ED" stroke-width="2" stroke-linejoin="round" points="32.00,1.50 38.05,5.48 45.23,4.52 48.96,10.73 55.85,12.98 56.51,20.20 61.74,25.21 59.20,32.00 61.74,38.79 56.51,43.80 55.85,51.02 48.96,53.27 45.23,59.48 38.05,58.52 32.00,62.50 25.95,58.52 18.77,59.48 15.04,53.27 8.15,51.02 7.49,43.80 2.26,38.79 4.80,32.00 2.26,25.21 7.49,20.20 8.15,12.98 15.04,10.73 18.77,4.52 25.95,5.48"/>
+  <circle cx="32" cy="32" r="23" fill="#3B38A0"/>
+  <circle cx="32" cy="32" r="20" fill="none" stroke="#D9D9ED" stroke-width="1" stroke-dasharray="2 2.2" opacity=".7"/>
+  <g fill="#FFFFFF">
+    <circle cx="21.5" cy="25" r="3.6"/>
+    <path d="M14.5 37.5c0-4.2 3.1-7.2 7-7.2s7 3 7 7.2z"/>
+    <circle cx="42.5" cy="25" r="3.6"/>
+    <path d="M35.5 37.5c0-4.2 3.1-7.2 7-7.2s7 3 7 7.2z"/>
+    <circle cx="32" cy="22.5" r="4.3" stroke="#3B38A0" stroke-width="1.5"/>
+    <path d="M23.5 37.5c0-5 3.8-8.6 8.5-8.6s8.5 3.6 8.5 8.6z" stroke="#3B38A0" stroke-width="1.5"/>
+  </g>
+  <circle cx="32" cy="44.5" r="5.5" fill="#FFFFFF" stroke="#3B38A0" stroke-width="1.5"/>
+  <path d="M29.4 44.6l1.8 1.8 3.6-3.7" fill="none" stroke="#3B38A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
