@@ -15,8 +15,9 @@ name: SonarCloud
 # - The PR number from the artifact is only trusted after the GitHub API
 #   confirms that this PR points to the commit CI analyzed. Branch names come
 #   from the API, not from the artifact.
-# - The Sonar configuration (host, project, organization) comes from the base
-#   repository, never from the pull request checkout.
+# - The Sonar configuration comes from the base repository, never from the
+#   pull request checkout, and host, organization and project are also fixed
+#   on the command line.
 on:
   workflow_run:
     workflows: ['CI Pipeline']
@@ -55,8 +56,12 @@ jobs:
           sparse-checkout-cone-mode: false
           persist-credentials: false
 
+      # The PR could commit these paths as symlinks, making the copy or the
+      # artifact downloads write somewhere else. Remove them first, so the
+      # trusted file and the artifacts land as regular files.
       - name: Use trusted Sonar configuration
         run: |
+          rm -rf sonar-project.properties coverage pr-meta
           cp .trusted-config/sonar-project.properties sonar-project.properties
           rm -rf .trusted-config
 
@@ -98,7 +103,7 @@ jobs:
           fi
 
           # Always analyze against SonarCloud, whatever the checkout contains.
-          common="-Dsonar.host.url=https://sonarcloud.io -Dsonar.scm.revision=$HEAD_SHA"
+          common="-Dsonar.host.url=https://sonarcloud.io -Dsonar.organization=trycatch-formatch -Dsonar.projectKey=TryCatch-ForMatch_trycatch -Dsonar.scm.revision=$HEAD_SHA"
 
           if [ "$RUN_EVENT" = "pull_request" ]; then
             pr_number="$(head -c 20 pr-meta/number | tr -d '[:space:]')"
