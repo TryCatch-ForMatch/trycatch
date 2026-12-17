@@ -70,8 +70,8 @@ const existingProject = (overrides = {}) => ({
   status: ProjectStatus.EM_ANDAMENTO,
   skills: [{ skillId: 'skill-1' }, { skillId: 'skill-2' }],
   stacks: [
-    { stackId: 'stack-1', percentage: 60 },
-    { stackId: 'stack-2', percentage: 40 },
+    { id: 'project-stack-1', stackId: 'stack-1', percentage: 60 },
+    { id: 'project-stack-2', stackId: 'stack-2', percentage: 40 },
   ],
   stacksTaken: [],
   ...overrides,
@@ -236,5 +236,40 @@ describe('PUT /api/team-project/[id]', () => {
     expect(prisma.projectStack.update).not.toHaveBeenCalled();
     expect(prisma.projectStack.create).not.toHaveBeenCalled();
     expect(prisma.projectStack.delete).not.toHaveBeenCalled();
+  });
+
+  it('cria uma segunda vaga da mesma stack sem mexer na que já existe (#1102)', async () => {
+    const response = (await PUT(
+      createRequest({
+        ...validPayload,
+        stacks: [
+          { id: null, stackId: 'stack-1' },
+          { id: 'project-stack-1', stackId: 'stack-1' },
+          { id: 'project-stack-2', stackId: 'stack-2' },
+        ],
+      }),
+      createContext()
+    ))!;
+
+    expect(response.status).toBe(200);
+    expect(prisma.projectStack.create).toHaveBeenCalledTimes(1);
+    expect(prisma.projectStack.create).toHaveBeenCalledWith({
+      data: { projectId, stackId: 'stack-1', percentage: 0 },
+    });
+    expect(prisma.projectStack.delete).not.toHaveBeenCalled();
+    expect(prisma.stackTaken.deleteMany).not.toHaveBeenCalled();
+  });
+
+  it('recusa vaga que não pertence ao projeto', async () => {
+    const response = (await PUT(
+      createRequest({
+        ...validPayload,
+        stacks: [{ id: 'vaga-de-outro-projeto', stackId: 'stack-1' }],
+      }),
+      createContext()
+    ))!;
+
+    expect(response.status).toBe(400);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 });

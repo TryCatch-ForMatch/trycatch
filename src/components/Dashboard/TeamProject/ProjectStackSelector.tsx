@@ -21,12 +21,21 @@ interface Stack {
 }
 
 interface StackItem {
+  // Vaga do projeto (`ProjectStack.id`): null quando é nova.
+  id?: string | null;
   stackId: string;
 }
 
+// Quem assumiu cada vaga, pelo id da vaga. Guarda a stack original para não
+// mostrar a pessoa se a stack da vaga for trocada (a troca libera a vaga).
+export type StackAssignments = Record<
+  string,
+  { stackId: string; label: string }
+>;
+
 export function ProjectStackSelector({
   stackAssignments = {},
-}: Readonly<{ stackAssignments?: Record<string, string> }>) {
+}: Readonly<{ stackAssignments?: StackAssignments }>) {
   const { control, setValue, watch } = useFormContext();
   const watchedStacks = watch('stacks');
   const stacks: StackItem[] = useMemo(
@@ -50,12 +59,12 @@ export function ProjectStackSelector({
 
   useEffect(() => {
     if (stacks.length === 0) {
-      setValue('stacks', [{ stackId: '' }]);
+      setValue('stacks', [{ id: null, stackId: '' }]);
     }
   }, [stacks, setValue]);
 
   const addStack = () => {
-    setValue('stacks', [...stacks, { stackId: '' }]);
+    setValue('stacks', [...stacks, { id: null, stackId: '' }]);
   };
 
   const removeStack = (index: number) => {
@@ -81,57 +90,65 @@ export function ProjectStackSelector({
       </div>
 
       <div className="flex flex-col gap-3">
-        {stacks.map((stack, index) => (
-          <div
-            key={index}
-            className="flex flex-col gap-2 rounded-xl border border-border bg-white p-3 shadow-sm"
-          >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="flex-1">
-                <Controller
-                  control={control}
-                  name={`stacks.${index}.stackId`}
-                  render={({ field }) => (
-                    <Select
-                      value={field.value}
-                      onValueChange={(val) => field.onChange(val)}
-                    >
-                      <SelectTrigger className="h-11 w-full rounded-xl border border-border bg-white shadow-sm">
-                        <SelectValue placeholder="Selecione a stack..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableStacks.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
+        {stacks.map((stack, index) => {
+          const assignment = stack.id ? stackAssignments[stack.id] : undefined;
+          const assignedLabel =
+            assignment && assignment.stackId === stack.stackId
+              ? assignment.label
+              : '';
+
+          return (
+            <div
+              key={index}
+              className="flex flex-col gap-2 rounded-xl border border-border bg-white p-3 shadow-sm"
+            >
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="flex-1">
+                  <Controller
+                    control={control}
+                    name={`stacks.${index}.stackId`}
+                    render={({ field }) => (
+                      <Select
+                        value={field.value}
+                        onValueChange={(val) => field.onChange(val)}
+                      >
+                        <SelectTrigger className="h-11 w-full rounded-xl border border-border bg-white shadow-sm">
+                          <SelectValue placeholder="Selecione a stack..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {availableStacks.map((s) => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {s.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    )}
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => removeStack(index)}
+                    aria-label="Remover stack"
+                    className="rounded-full text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
+                  >
+                    <X aria-hidden />
+                  </Button>
+                </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  onClick={() => removeStack(index)}
-                  aria-label="Remover stack"
-                  className="rounded-full text-muted-foreground hover:border-destructive/40 hover:bg-destructive/10 hover:text-destructive"
-                >
-                  <X aria-hidden />
-                </Button>
-              </div>
+              {assignedLabel ? (
+                <span className="text-[10px] leading-4 text-muted-foreground">
+                  {assignedLabel}
+                </span>
+              ) : null}
             </div>
-
-            {stack.stackId && stackAssignments[stack.stackId] ? (
-              <span className="text-[10px] leading-4 text-muted-foreground">
-                {stackAssignments[stack.stackId]}
-              </span>
-            ) : null}
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useCallback, useEffect } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -37,16 +36,11 @@ type UserAvailabilityResponse = {
 };
 
 export function UserAvailability() {
-  const router = useRouter();
-
-  const [userAvailability, setUserAvailability] =
-    useState<UserAvailabilityResponse | null>(null);
-
   const {
     control,
     register,
     handleSubmit,
-    setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm<UserAvailabilityFormData>({
     resolver: zodResolver(userAvailabilityFormSchema),
@@ -60,32 +54,31 @@ export function UserAvailability() {
     name: 'availabilities',
   });
 
-  useEffect(() => {
-    apiTryCatch
-      .get<UserAvailabilityResponse>('/user-availability/me')
-      .then(({ data }) => setUserAvailability(data))
-      .catch((error) => {
-        toast.error(
-          getApiErrorMessage(
-            error,
-            'Erro ao carregar disponibilidade do usuário'
-          )
-        );
+  // Busca os horários salvos e preenche o formulário. Roda ao abrir a página e
+  // depois de salvar, para a tela mostrar o que ficou gravado.
+  const loadAvailability = useCallback(async () => {
+    try {
+      const { data } = await apiTryCatch.get<UserAvailabilityResponse>(
+        '/user-availability/me'
+      );
+
+      reset({
+        availabilities: (data.availability ?? []).map((availability) => ({
+          weekday: availability.weekday,
+          startTime: availability.startTime,
+          endTime: availability.endTime,
+        })),
       });
-  }, []);
+    } catch (error) {
+      toast.error(
+        getApiErrorMessage(error, 'Erro ao carregar disponibilidade do usuário')
+      );
+    }
+  }, [reset]);
 
   useEffect(() => {
-    if (!userAvailability?.availability?.length) return;
-
-    setValue(
-      'availabilities',
-      userAvailability.availability.map((availability) => ({
-        weekday: availability.weekday,
-        startTime: availability.startTime,
-        endTime: availability.endTime,
-      }))
-    );
-  }, [userAvailability, setValue]);
+    loadAvailability();
+  }, [loadAvailability]);
 
   const onToggleWeekday = (dayIndex: number, checked: boolean) => {
     const idx = fields.findIndex((field) => field.weekday === dayIndex);
@@ -104,7 +97,7 @@ export function UserAvailability() {
       await apiTryCatch.post('/user-availability', data);
 
       toast.success('Configurações salvas com sucesso!');
-      router.push('/dashboard/team-projects');
+      await loadAvailability();
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao salvar configurações'));
     }
@@ -122,6 +115,11 @@ export function UserAvailability() {
             <div className="mt-6 flex flex-col gap-2">
               {weekdays.map((day, i) => {
                 const field = fields.find((f) => f.weekday === i);
+                const index = field ? fields.indexOf(field) : -1;
+                const slotErrors = errors.availabilities?.[index];
+                const slotError =
+                  slotErrors?.startTime?.message ??
+                  slotErrors?.endTime?.message;
 
                 return (
                   <div
@@ -139,21 +137,29 @@ export function UserAvailability() {
                     </Label>
 
                     {field ? (
-                      <div className="flex gap-6">
-                        <InputField
-                          type="time"
-                          aria-label={`Início em ${day}`}
-                          {...register(
-                            `availabilities.${fields.indexOf(field)}.startTime`
-                          )}
-                        />
-                        <InputField
-                          type="time"
-                          aria-label={`Fim em ${day}`}
-                          {...register(
-                            `availabilities.${fields.indexOf(field)}.endTime`
-                          )}
-                        />
+                      <div>
+                        <div className="flex gap-6">
+                          <InputField
+                            type="time"
+                            aria-label={`Início em ${day}`}
+                            aria-invalid={!!slotErrors?.startTime}
+                            {...register(`availabilities.${index}.startTime`)}
+                          />
+                          <InputField
+                            type="time"
+                            aria-label={`Fim em ${day}`}
+                            aria-invalid={!!slotErrors?.endTime}
+                            {...register(`availabilities.${index}.endTime`)}
+                          />
+                        </div>
+                        {slotError && (
+                          <p
+                            role="alert"
+                            className="mt-1 text-sm text-destructive"
+                          >
+                            {slotError} em {day}.
+                          </p>
+                        )}
                       </div>
                     ) : (
                       <span className="flex gap-2 text-sm text-muted-foreground">
@@ -165,8 +171,8 @@ export function UserAvailability() {
               })}
             </div>
 
-            {errors.availabilities && (
-              <p className="text-sm text-destructive">
+            {errors.availabilities?.message && (
+              <p role="alert" className="text-sm text-destructive">
                 {errors.availabilities.message}
               </p>
             )}

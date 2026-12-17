@@ -31,6 +31,9 @@ const updateProjectSchema = z.object({
   stacks: z
     .array(
       z.object({
+        // Vaga do projeto: string se já existe, null se é nova. Ver
+        // `IncomingProjectStack` em `src/lib/project-stack-update.ts`.
+        id: z.string().min(1, 'ID inválido.').nullable().optional(),
         stackId: z.string().min(1, 'ID inválido.'),
         percentage: z.number().min(0).max(100).optional(),
       })
@@ -43,7 +46,7 @@ type StructuralProjectState = {
   deadline: Date;
   totalValue: number;
   skills: { skillId: string }[];
-  stacks: { stackId: string; percentage: number }[];
+  stacks: { id: string; stackId: string; percentage: number }[];
 };
 
 type IncomingProjectState = z.infer<typeof updateProjectSchema>;
@@ -69,18 +72,19 @@ function hasSameStacks(
   existingStacks: StructuralProjectState['stacks'],
   incomingStacks: NonNullable<IncomingProjectState['stacks']>
 ) {
-  if (existingStacks.length !== incomingStacks.length) return false;
-
-  const incomingByStackId = new Map(
-    incomingStacks.map((stack) => [stack.stackId, stack.percentage])
+  const { toCreate, toDelete, toUpdate } = planProjectStackChanges(
+    existingStacks,
+    incomingStacks
+  );
+  const percentageById = new Map(
+    existingStacks.map((stack) => [stack.id, stack.percentage])
   );
 
   // Percentual ausente mantém o gravado, então não conta como mudança.
-  return existingStacks.every(
-    (stack) =>
-      incomingByStackId.has(stack.stackId) &&
-      (incomingByStackId.get(stack.stackId) ?? stack.percentage) ===
-        stack.percentage
+  return (
+    toCreate.length === 0 &&
+    toDelete.length === 0 &&
+    toUpdate.every((stack) => percentageById.get(stack.id) === stack.percentage)
   );
 }
 
@@ -275,7 +279,7 @@ export async function PUT(
       where: { id: projectId },
       include: {
         skills: { select: { skillId: true } },
-        stacks: { select: { stackId: true, percentage: true } },
+        stacks: { select: { id: true, stackId: true, percentage: true } },
         stacksTaken: { select: { id: true }, take: 1 },
       },
     });
@@ -307,6 +311,21 @@ export async function PUT(
       stacks,
       github,
     } = parse.data;
+
+    const { invalidIds } = planProjectStackChanges(
+      existing.stacks,
+      stacks ?? []
+    );
+    if (invalidIds.length > 0) {
+      return buildResponse({
+        success: false,
+        message: MESSAGES.GENERAL.INVALID_DATA,
+        status: 400,
+        errors: [
+          'Há vagas que não pertencem a este projeto ou estão repetidas.',
+        ],
+      });
+    }
 
     // ------------------------------------------------------------------
     // Bloqueio de edição estrutural — TEMPORARIAMENTE DESATIVADO

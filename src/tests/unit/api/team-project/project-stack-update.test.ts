@@ -39,3 +39,81 @@ describe('planProjectStackChanges', () => {
     ]);
   });
 });
+
+// Vagas identificadas pelo id (#1102): o mesmo projeto pode ter a mesma stack
+// mais de uma vez, cada vaga de uma pessoa.
+describe('planProjectStackChanges — vagas pelo id', () => {
+  const frontA = { id: 'ps-front-a', stackId: 'front', percentage: 0 };
+  const frontB = { id: 'ps-front-b', stackId: 'front', percentage: 0 };
+  const back = { id: 'ps-back', stackId: 'back', percentage: 0 };
+
+  it('cria uma segunda vaga da mesma stack e mantém a que já existe', () => {
+    const result = planProjectStackChanges(
+      [frontA],
+      [
+        { id: null, stackId: 'front' },
+        { id: 'ps-front-a', stackId: 'front' },
+      ]
+    );
+
+    expect(result.toCreate).toEqual([{ stackId: 'front', percentage: 0 }]);
+    expect(result.toDelete).toEqual([]);
+    expect(result.invalidIds).toEqual([]);
+  });
+
+  it('remove só a vaga tirada quando há duas da mesma stack', () => {
+    const result = planProjectStackChanges(
+      [frontA, frontB, back],
+      [
+        { id: 'ps-front-a', stackId: 'front' },
+        { id: 'ps-back', stackId: 'back' },
+      ]
+    );
+
+    expect(result.toCreate).toEqual([]);
+    expect(result.toDelete).toEqual([frontB]);
+  });
+
+  it('trocar a stack de uma vaga remove a antiga e cria uma nova', () => {
+    const result = planProjectStackChanges(
+      [frontA],
+      [{ id: 'ps-front-a', stackId: 'back' }]
+    );
+
+    expect(result.toDelete).toEqual([frontA]);
+    expect(result.toCreate).toEqual([{ stackId: 'back', percentage: 0 }]);
+  });
+
+  it('tirar uma vaga e adicionar outra da mesma stack não reaproveita a antiga', () => {
+    const result = planProjectStackChanges(
+      [frontA],
+      [{ id: null, stackId: 'front' }]
+    );
+
+    expect(result.toDelete).toEqual([frontA]);
+    expect(result.toCreate).toEqual([{ stackId: 'front', percentage: 0 }]);
+  });
+
+  it('recusa id de outro projeto e id repetido', () => {
+    const result = planProjectStackChanges(
+      [frontA],
+      [
+        { id: 'ps-front-a', stackId: 'front' },
+        { id: 'ps-front-a', stackId: 'front' },
+        { id: 'ps-de-outro-projeto', stackId: 'back' },
+      ]
+    );
+
+    expect(result.invalidIds).toEqual(['ps-front-a', 'ps-de-outro-projeto']);
+  });
+
+  it('pedido antigo, sem id, casa as vagas pela stack uma a uma', () => {
+    const result = planProjectStackChanges(
+      [frontA, frontB],
+      [{ stackId: 'front' }, { stackId: 'front' }, { stackId: 'front' }]
+    );
+
+    expect(result.toDelete).toEqual([]);
+    expect(result.toCreate).toEqual([{ stackId: 'front', percentage: 0 }]);
+  });
+});

@@ -79,8 +79,14 @@ um pequeno e um grande. Conheça os dois em [exemplo.md](exemplo.md).
 ## Contribua
 
 O guia é aberto e melhora com quem usa. Achou algo confuso, errado ou
-faltando? Abra uma issue ou envie um pull request, seguindo o
-[Guia de Contribuição](../../CONTRIBUTING.md).
+faltando?
+
+- abra uma sugestão pelo
+  [modelo 💡 Sugestão](https://github.com/TryCatch-ForMatch/trycatch/issues/new?template=sugestao.yml);
+- ou escreva pelo [formulário de contato](https://trycatch.app.br/contact) ou
+  no [Discord](https://discord.gg/ZgUHkzf3r).
+
+Para escrever no guia, siga o [Guia de Contribuição](../../CONTRIBUTING.md).
 
 ## Licença
 
