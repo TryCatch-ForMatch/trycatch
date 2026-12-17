@@ -1,0 +1,31 @@
+name: Sugestões
+
+# Pendura toda issue com a etiqueta `sugestao` no épico "Sugestões da
+# comunidade" (#1107). A triagem é da mantenedoria (CONTRIBUTING.md).
+#
+# Segurança: qualquer pessoa abre uma sugestão, então o workflow usa só o id da
+# issue, nunca o título nem o texto, e não faz checkout do código.
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions: {}
+
+jobs:
+  vincular-ao-epico:
+    name: Vincular ao épico de sugestões
+    if: contains(github.event.issue.labels.*.name, 'sugestao')
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Adicionar como sub-issue do épico
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EPICO: '1107'
+          ISSUE_ID: ${{ github.event.issue.id }}
+        run: |
+          gh api -X POST "repos/$REPO/issues/$EPICO/sub_issues" \
+            -F sub_issue_id="$ISSUE_ID" \
+            || echo "::notice::A issue já está neste ou em outro épico."

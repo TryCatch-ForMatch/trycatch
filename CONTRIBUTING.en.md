@@ -50,6 +50,12 @@ into sub-issues when needed.
 
 ⚠️ **Important:** you don't create or assign yourself to an issue on your own.
 
+> 💡 **Suggestions are the exception.** Anyone can open one using the
+> [💡 Sugestão](https://github.com/TryCatch-ForMatch/trycatch/issues/new?template=sugestao.yml)
+> template. The maintainers triage it: an accepted suggestion becomes a task in
+> the right epic, and a declined one is closed with an explanation. If you want
+> to work on your suggestion, say so in the form.
+
 ### 📌 The assignment flow
 
 1. Comment on the issue/card saying you'd like to take the task.
@@ -287,7 +293,8 @@ or read them and explain in your language.
 | [`IA-NIVEIS.md`](docs/05%20-%20contribuicao/IA-NIVEIS.md) | How the AI adapts to your experience level and language |
 
 > 💡 If the AI does something different from what's documented, **the
-> documentation wins**. Let us know on Discord or open an issue.
+> documentation wins**. Let us know on Discord or open a suggestion using the
+> 💡 Sugestão template.
 
 ---
 

@@ -42,6 +42,12 @@ divididas em sub-issues quando necessário.
 
 ⚠️ **Importante:** você não cria nem assume a issue por conta própria.
 
+> 💡 **A exceção são as sugestões.** Qualquer pessoa pode abrir uma pelo modelo
+> [💡 Sugestão](https://github.com/TryCatch-ForMatch/trycatch/issues/new?template=sugestao.yml).
+> A mantenedoria faz a triagem: a sugestão aceita vira uma tarefa no épico da
+> área, e a recusada é fechada com a explicação. Se quiser trabalhar na sua
+> sugestão, marque isso no formulário.
+
 ### 📌 Fluxo correto de atribuição
 
 1. Comente na issue/card informando que tem interesse em assumir a tarefa.
@@ -271,7 +277,7 @@ apresentar, o PR é fechado e a issue volta a ficar disponível.
 | [`IA-NIVEIS.md`](docs/05%20-%20contribuicao/IA-NIVEIS.md) | Como a IA se ajusta ao seu nível de experiência |
 
 > 💡 Se a IA fizer algo diferente do que está documentado, **é a documentação
-> que vale**. Avise no Discord ou abra uma issue.
+> que vale**. Avise no Discord ou abra uma sugestão pelo modelo 💡 Sugestão.
 
 ---
 
