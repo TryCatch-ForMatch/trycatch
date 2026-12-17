@@ -9,6 +9,18 @@ import {
   formatSkillName,
 } from '@/lib/normalize-skill-name';
 
+// Nome de ícone do devicon: letras minúsculas, números e hífen. O slug entra no
+// caminho de uma URL que o servidor busca; fora deste formato, não há busca e a
+// skill fica sem ícone (#1084).
+const DEVICON_SLUG = /^[a-z0-9-]{1,50}$/;
+
+function getDeviconUrl(name: string): string | null {
+  const slug = name.trim().toLowerCase();
+  if (!DEVICON_SLUG.test(slug)) return null;
+  const safeSlug = encodeURIComponent(slug);
+  return `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${safeSlug}/${safeSlug}-original.svg`;
+}
+
 const createSkillSchema = z.object({
   name: z.string().min(1, 'O nome da skill é obrigatório.'),
   iconUrl: z
@@ -81,11 +93,9 @@ export async function POST(request: NextRequest) {
 
     let iconUrl: string | null = userIconUrl || null;
 
-    if (!iconUrl) {
-      const iconSlug = name.trim().toLowerCase();
+    const defaultIconUrl = iconUrl ? null : getDeviconUrl(name);
 
-      const defaultIconUrl = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${iconSlug}/${iconSlug}-original.svg`;
-
+    if (defaultIconUrl) {
       try {
         const response = await fetch(defaultIconUrl);
 

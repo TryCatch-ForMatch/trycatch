@@ -19,7 +19,7 @@ Permite criar, listar, atualizar, excluir e contar skills cadastradas.
 | Método   | Rota                  | Descrição                                 | Campos principais                      |
 |----------|-----------------------|-------------------------------------------|----------------------------------------|
 | GET      | `/api/skill`          | Lista todas as skills                     | `id`, `name`, `createdAt`, `updatedAt` |
-| POST     | `/api/skill`          | Cria uma nova skill                       | `name`                                 |
+| POST     | `/api/skill`          | Cria uma nova skill; sem `iconUrl`, busca o ícone no devicon quando o nome tem só letras, números e hífen | `name`, `iconUrl` (opcional) |
 | GET      | `/api/skill/:id`      | Busca uma skill específica pelo ID         | `id`, `name`, `createdAt`, `updatedAt` |
 | PATCH    | `/api/skill/:id`      | Atualiza uma skill existente               | `name`                                 |
 | DELETE   | `/api/skill/:id`      | Remove uma skill pelo ID                   | -                                      |

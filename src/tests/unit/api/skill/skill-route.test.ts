@@ -157,6 +157,36 @@ describe('POST /api/skill', () => {
     });
   });
 
+  it.each(['../../outro-repo/x', 'Node.js', 'C#', 'machine learning', 'a/b'])(
+    'não busca ícone quando o nome %p não é um nome de ícone do devicon (#1084)',
+    async (name) => {
+      (prisma.skill.findFirst as jest.Mock).mockResolvedValue(null);
+      (prisma.skill.create as jest.Mock).mockResolvedValue({ id: 'skill-1' });
+
+      const request: MockRequest = { json: async () => ({ name }) };
+
+      const response = (await POST(request as NextRequest)) as Response;
+
+      expect(response.status).toBe(201);
+      expect(global.fetch).not.toHaveBeenCalled();
+      const { data } = (prisma.skill.create as jest.Mock).mock.calls[0][0];
+      expect(data.iconUrl).toBeNull();
+    }
+  );
+
+  it('busca o ícone de nome com hífen e número', async () => {
+    (prisma.skill.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.skill.create as jest.Mock).mockResolvedValue({ id: 'skill-1' });
+
+    const request: MockRequest = { json: async () => ({ name: ' Vue-3 ' }) };
+
+    await POST(request as NextRequest);
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vue-3/vue-3-original.svg'
+    );
+  });
+
   it('deve criar skill sem ícone quando Devicon não possuir o arquivo', async () => {
     global.fetch = jest.fn().mockResolvedValue({
       ok: false,

@@ -36,7 +36,9 @@ Representa uma habilidade específica.
 Campos: 
 - id 
 - name (único) 
-- iconUrl 
+- iconUrl: informado no cadastro ou, se vier vazio, buscado no devicon pelo
+  nome. A busca só acontece quando o nome tem apenas letras, números e hífen
+  (ex.: `react`, `vue-3`); nos outros casos, a skill fica sem ícone. 
 - createdAt 
 - updatedAt
 
@@ -86,4 +88,5 @@ Permite:
 ## 8. Histórico
 
 14/12/2026: status passa a 🟡 pelo bug #1048 nas skills do perfil.  
-17/12/2026: status volta a 🟢; as rotas de escrita de `/api/user-skill` conferem o dono, e o ADMIN altera as skills de qualquer pessoa (#1048).
+17/12/2026: status volta a 🟢; as rotas de escrita de `/api/user-skill` conferem o dono, e o ADMIN altera as skills de qualquer pessoa (#1048).  
+17/12/2026: seção 3 — a busca do ícone no devicon só acontece com nome de letras, números e hífen (#1084).
