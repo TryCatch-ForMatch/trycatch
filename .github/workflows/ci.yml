@@ -10,6 +10,11 @@ on:
       - main
       - develop
 
+# Every job only reads the repository. Artifacts and cache use their own
+# runtime token, not GITHUB_TOKEN.
+permissions:
+  contents: read
+
 jobs:
   build:
     name: Build and Prepare Environment

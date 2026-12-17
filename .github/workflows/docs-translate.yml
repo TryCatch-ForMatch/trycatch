@@ -14,10 +14,15 @@ on:
     paths:
       - 'README.md'
 
+permissions:
+  contents: read
+
 jobs:
   translate:
     if: "!contains(github.event.head_commit.message, 'auto-translate')"
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit and push README.en.md to main
 
     steps:
       - name: Checkout repository
