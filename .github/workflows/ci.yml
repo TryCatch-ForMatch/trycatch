@@ -162,14 +162,15 @@ jobs:
 
       # SonarCloud runs in a separate "SonarCloud" workflow (workflow_run) so it
       # has access to SONAR_TOKEN even for pull requests from forks. Persist the
-      # PR context here so that workflow can decorate the correct pull request.
+      # PR number here so that workflow can decorate the correct pull request.
+      # Branch names are read there from the GitHub API, not from this artifact.
       - name: Save PR metadata
         if: ${{ github.event_name == 'pull_request' }}
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mkdir -p pr-meta
-          echo "${{ github.event.pull_request.number }}" > pr-meta/number
-          echo "${{ github.event.pull_request.head.ref }}" > pr-meta/head_ref
-          echo "${{ github.event.pull_request.base.ref }}" > pr-meta/base_ref
+          echo "$PR_NUMBER" > pr-meta/number
 
       - name: Upload PR metadata
         if: ${{ github.event_name == 'pull_request' }}
