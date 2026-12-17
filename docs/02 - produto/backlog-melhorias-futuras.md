@@ -35,7 +35,6 @@ decidir trazê-la de volta. Entradas com escopo grande podem ter um épico em
   - projetos novos gravam `0` nos dois campos;
   - projetos antigos mantêm o que tinham, e a edição não sobrescreve.
 - A API (`POST /api/team-project` e `PUT /api/team-project/[id]`) ainda aceita os dois campos, mas não os exige.
-- A API separada `/api/project-stack`, que a interface não usa, continua com a validação antiga de percentual.
 
 **Para voltar:**
 1. Decidir se o percentual volta obrigatório.
