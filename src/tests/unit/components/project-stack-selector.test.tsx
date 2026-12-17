@@ -1,7 +1,10 @@
-import { render, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import { ProjectStackSelector } from '@/components/Dashboard/TeamProject/ProjectStackSelector';
+import {
+  ProjectStackSelector,
+  type StackAssignments,
+} from '@/components/Dashboard/TeamProject/ProjectStackSelector';
 import { toast } from 'sonner';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 
@@ -49,5 +52,63 @@ describe('ProjectStackSelector', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Erro ao carregar stacks.')
     );
+  });
+
+  it('mostra quem assumiu só na própria vaga, mesmo com a stack repetida (#1102)', async () => {
+    (apiTryCatch.get as jest.Mock).mockResolvedValue({
+      data: [{ id: 'front', name: 'Front-end' }],
+    });
+
+    const assignments: StackAssignments = {
+      'vaga-ana': { stackId: 'front', label: 'Assumida por Ana' },
+      'vaga-bruno': { stackId: 'front', label: 'Assumida por Bruno' },
+    };
+
+    function WithStacks() {
+      const methods = useForm({
+        defaultValues: {
+          stacks: [
+            { id: 'vaga-ana', stackId: 'front' },
+            { id: 'vaga-bruno', stackId: 'front' },
+            { id: null, stackId: 'front' },
+          ],
+        },
+      });
+      return (
+        <FormProvider {...methods}>
+          <ProjectStackSelector stackAssignments={assignments} />
+        </FormProvider>
+      );
+    }
+
+    render(<WithStacks />);
+
+    expect(await screen.findByText('Assumida por Ana')).toBeInTheDocument();
+    expect(screen.getAllByText('Assumida por Ana')).toHaveLength(1);
+    expect(screen.getAllByText('Assumida por Bruno')).toHaveLength(1);
+  });
+
+  it('não mostra a pessoa quando a stack da vaga é trocada', async () => {
+    (apiTryCatch.get as jest.Mock).mockResolvedValue({ data: [] });
+
+    function Changed() {
+      const methods = useForm({
+        defaultValues: { stacks: [{ id: 'vaga-ana', stackId: 'back' }] },
+      });
+      return (
+        <FormProvider {...methods}>
+          <ProjectStackSelector
+            stackAssignments={{
+              'vaga-ana': { stackId: 'front', label: 'Assumida por Ana' },
+            }}
+          />
+        </FormProvider>
+      );
+    }
+
+    render(<Changed />);
+
+    await waitFor(() => expect(apiTryCatch.get).toHaveBeenCalled());
+    expect(screen.queryByText('Assumida por Ana')).not.toBeInTheDocument();
   });
 });

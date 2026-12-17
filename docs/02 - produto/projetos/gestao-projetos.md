@@ -77,6 +77,14 @@ Define as stacks tecnológicas do projeto. Cada stack é uma vaga na equipe.
 O campo `percentage` (percentual de responsabilidade) continua no banco, mas
 saiu da interface em 11/12/2026 (seção 6.1).
 
+O projeto pode ter a mesma stack mais de uma vez (por exemplo, dois Front-end).
+Cada uma é uma vaga independente, assumida por uma pessoa. Na edição, cada vaga
+é identificada pelo próprio id:
+
+-   adicionar uma stack que já existe cria uma vaga nova, livre;
+-   remover uma vaga remove só ela, junto com quem a assumiu;
+-   trocar a stack de uma vaga libera a vaga: quem a assumiu sai dela.
+
 ### 5.3 StackTaken
 
 Representa qual usuário assumiu qual parte da stack.
@@ -281,3 +289,5 @@ do projeto.
 10/12/2026: seções 4 e 6.2 — o owner ou o ADMIN iniciam a produção com pelo menos uma stack assumida, pelo botão "Iniciar produção"; o status só avança (PR #1016).
 
 11/12/2026: seções 5.2 e 6.1 — o valor do projeto e o percentual das stacks saem da interface e deixam de ser exigidos (PR #1020).
+
+17/12/2026: seção 5.2 — a edição identifica cada vaga pelo id: a mesma stack pode ter várias vagas, cada uma com a sua pessoa (#1102).

@@ -17,7 +17,10 @@ import { InputField } from '@/components/ui/input-field';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { DatePicker } from '@/components/ui/date-picker';
-import { ProjectStackSelector } from './ProjectStackSelector';
+import {
+  ProjectStackSelector,
+  type StackAssignments,
+} from './ProjectStackSelector';
 import { SkillSelector } from '@/components/shared/SkillSelector';
 import { useWatch } from 'react-hook-form';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -45,6 +48,8 @@ const projectSchema = z.object({
   stacks: z
     .array(
       z.object({
+        // Vaga do projeto (`ProjectStack.id`): null quando é nova.
+        id: z.string().nullable(),
         stackId: z.string().min(1, 'Selecione uma stack'),
       })
     )
@@ -63,9 +68,9 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
   const editId = editIdProp;
   const [editingProject, setEditingProject] =
     useState<ProjectDetailsType | null>(null);
-  const [stackAssignments, setStackAssignments] = useState<
-    Record<string, string>
-  >({});
+  const [stackAssignments, setStackAssignments] = useState<StackAssignments>(
+    {}
+  );
 
   const methods = useForm<ProjectFormData>({
     resolver: zodResolver(projectSchema),
@@ -74,7 +79,7 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
       description: '',
       deadline: '',
       github: '',
-      stacks: [{ stackId: '' }],
+      stacks: [{ id: null, stackId: '' }],
       skills: [],
     },
   });
@@ -146,10 +151,15 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
           `/team-project/${editId}`
         );
         setEditingProject(data);
-        const assignments = Object.fromEntries(
+        // Por vaga, e não por stack: duas vagas de Front-end podem ser de
+        // pessoas diferentes (#1102).
+        const assignments: StackAssignments = Object.fromEntries(
           (data.stacks || []).map((stack) => [
-            stack.stackId,
-            getStackAssignmentLabel(stack) ?? '',
+            stack.id,
+            {
+              stackId: stack.stackId,
+              label: getStackAssignmentLabel(stack) ?? '',
+            },
           ])
         );
         setStackAssignments(assignments);
@@ -158,7 +168,10 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
           description: data.description || '',
           deadline: data.deadline ? data.deadline.split('T')[0] : '',
           github: data.github ?? '',
-          stacks: (data.stacks || []).map((s) => ({ stackId: s.stackId })),
+          stacks: (data.stacks || []).map((s) => ({
+            id: s.id,
+            stackId: s.stackId,
+          })),
           skills: (data.skills || []).map((s) => s.id),
         });
       } catch (error) {
