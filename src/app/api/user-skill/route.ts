@@ -5,15 +5,18 @@ import { checkAuth } from '@/lib/check-auth';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { logger } from '@/lib/logger';
 import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
+import { ROLES } from '@/lib/roles';
 
+// `userId` é opcional: sem ele, a skill vai para quem está logado. Só o ADMIN
+// pode informar o id de outra pessoa (#1048).
 const userSkillSchema = z.object({
-  userId: z.string(),
-  skillId: z.string(),
+  userId: z.string().min(1).optional(),
+  skillId: z.string().min(1),
 });
 
 export async function POST(request: NextRequest) {
   const auth = await checkAuth();
-  if (!auth.authorized) return auth.response;
+  if (!auth.authorized || !auth.session) return auth.response;
 
   let body;
 
@@ -43,7 +46,18 @@ export async function POST(request: NextRequest) {
     });
   }
 
-  const { userId, skillId } = parsed.data;
+  const session = auth.session;
+  const { skillId } = parsed.data;
+  const userId = parsed.data.userId ?? session.user.id;
+
+  if (userId !== session.user.id && session.user.role !== ROLES.ADMIN) {
+    return buildResponse({
+      success: false,
+      message: MESSAGES.AUTH.UNAUTHORIZED,
+      status: 403,
+      errors: ['Você não tem permissão para adicionar skills a outra pessoa.'],
+    });
+  }
 
   try {
     const [user, skill] = await Promise.all([

@@ -4,6 +4,7 @@ import { checkAuth } from '@/lib/check-auth';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { logger } from '@/lib/logger';
 import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
+import { ROLES } from '@/lib/roles';
 
 export async function GET(request: NextRequest) {
   // Sem isto a rota era pública: o middleware não roda em /api.
@@ -58,7 +59,7 @@ export async function DELETE(
 ) {
   const params = await context.params;
   const auth = await checkAuth();
-  if (!auth.authorized) return auth.response;
+  if (!auth.authorized || !auth.session) return auth.response;
 
   try {
     const userSkill = await prisma.userSkill.findUnique({
@@ -73,13 +74,18 @@ export async function DELETE(
       });
     }
 
-    if (userSkill.userId !== params.id) {
+    // O `id` da rota é o da UserSkill: o dono é comparado com quem está logado.
+    const session = auth.session;
+    if (
+      userSkill.userId !== session.user.id &&
+      session.user.role !== ROLES.ADMIN
+    ) {
       return buildResponse({
         success: false,
         message: MESSAGES.AUTH.UNAUTHORIZED,
         status: 403,
         errors: [
-          'Você não tem permisssão para excluir skills de outros usuários.',
+          'Você não tem permissão para excluir skills de outros usuários.',
         ],
       });
     }
