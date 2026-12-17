@@ -1,10 +1,15 @@
 name: Sugestões
 
 # Pendura toda issue com a etiqueta `sugestao` no épico "Sugestões da
-# comunidade" (#1107). A triagem é da mantenedoria (CONTRIBUTING.md).
+# comunidade" (#1107) e coloca o card na coluna "Sugestões" do board. A triagem
+# é da mantenedoria (CONTRIBUTING.md).
 #
-# Segurança: qualquer pessoa abre uma sugestão, então o workflow usa só o id da
-# issue, nunca o título nem o texto, e não faz checkout do código.
+# Segurança: qualquer pessoa abre uma sugestão, então o workflow usa só os ids
+# da issue, nunca o título nem o texto, e não faz checkout do código.
+#
+# Roda quando a issue é aberta com a etiqueta ou quando a etiqueta `sugestao` é
+# adicionada depois. Outras etiquetas, adicionadas na triagem, não disparam o
+# workflow, para o card não voltar para a coluna "Sugestões".
 on:
   issues:
     types: [opened, labeled]
@@ -13,8 +18,10 @@ permissions: {}
 
 jobs:
   vincular-ao-epico:
-    name: Vincular ao épico de sugestões
-    if: contains(github.event.issue.labels.*.name, 'sugestao')
+    name: Vincular ao épico e à coluna de sugestões
+    if: >-
+      contains(github.event.issue.labels.*.name, 'sugestao') &&
+      (github.event.action == 'opened' || github.event.label.name == 'sugestao')
     runs-on: ubuntu-latest
     permissions:
       issues: write
@@ -29,3 +36,66 @@ jobs:
           gh api -X POST "repos/$REPO/issues/$EPICO/sub_issues" \
             -F sub_issue_id="$ISSUE_ID" \
             || echo "::notice::A issue já está neste ou em outro épico."
+
+      # O GITHUB_TOKEN não altera Projects da organização. Este passo usa o
+      # secret PROJECT_TOKEN: fine-grained token da organização, só com
+      # "Projects: Read and write". Sem o secret, ou com ele vencido, o passo só
+      # avisa e a issue continua no épico.
+      - name: Colocar o card na coluna Sugestões
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          PROJECT_ID: PVT_kwDODK8KOs4A5pvn
+          STATUS_FIELD_ID: PVTSSF_lADODK8KOs4A5pvnzguafiI
+          SUGESTOES_OPTION_ID: 5c685c76
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Secret PROJECT_TOKEN ausente: o card não foi movido para a coluna Sugestões."
+            exit 0
+          fi
+
+          find_item() {
+            gh api graphql \
+              -f query='query($issue: ID!) {
+                node(id: $issue) {
+                  ... on Issue {
+                    projectItems(first: 20) { nodes { id project { id } } }
+                  }
+                }
+              }' \
+              -f issue="$ISSUE_NODE_ID" \
+              --jq ".data.node.projectItems.nodes[] | select(.project.id == \"$PROJECT_ID\") | .id"
+          }
+
+          # O "Auto-add to project" do board pode já ter adicionado o card.
+          ITEM_ID=$(find_item || true)
+          if [ -z "$ITEM_ID" ]; then
+            ITEM_ID=$(gh api graphql \
+              -f query='mutation($project: ID!, $issue: ID!) {
+                addProjectV2ItemById(input: {projectId: $project, contentId: $issue}) {
+                  item { id }
+                }
+              }' \
+              -f project="$PROJECT_ID" \
+              -f issue="$ISSUE_NODE_ID" \
+              --jq '.data.addProjectV2ItemById.item.id' || find_item || true)
+          fi
+
+          if [ -z "$ITEM_ID" ]; then
+            echo "::warning::Não foi possível adicionar o card ao board. Confira se o PROJECT_TOKEN está válido."
+            exit 0
+          fi
+
+          gh api graphql \
+            -f query='mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+              updateProjectV2ItemFieldValue(input: {
+                projectId: $project, itemId: $item, fieldId: $field,
+                value: {singleSelectOptionId: $option}
+              }) { clientMutationId }
+            }' \
+            -f project="$PROJECT_ID" \
+            -f item="$ITEM_ID" \
+            -f field="$STATUS_FIELD_ID" \
+            -f option="$SUGESTOES_OPTION_ID" \
+            >/dev/null \
+            || echo "::warning::Não foi possível mover o card para a coluna Sugestões. Confira se o PROJECT_TOKEN está válido."
