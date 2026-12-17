@@ -5,6 +5,14 @@ export type ProjectStackLike = {
 };
 
 export type IncomingProjectStack = {
+  // Vaga do projeto (`ProjectStack.id`), não a stack. Um projeto pode ter a
+  // mesma stack mais de uma vez, cada vaga assumida por uma pessoa (#1102):
+  // - string: vaga que já existe;
+  // - null: vaga nova;
+  // - ausente: pedido antigo, sem o campo. A vaga é procurada pela stack,
+  //   para não apagar as vagas (e quem as assumiu) de quem ainda usa a tela
+  //   antiga.
+  id?: string | null;
   stackId: string;
   // Opcional desde que o percentual saiu da interface (11/12/2026): sem ele,
   // a stack que já existe mantém o gravado e a nova entra com 0.
@@ -15,28 +23,66 @@ export function planProjectStackChanges(
   existingStacks: ProjectStackLike[],
   incomingStacks: IncomingProjectStack[]
 ) {
-  const incomingMap = new Map(
-    incomingStacks.map((stack) => [stack.stackId, stack])
+  const existingById = new Map(
+    existingStacks.map((stack) => [stack.id, stack])
   );
-  const existingMap = new Map(
-    existingStacks.map((stack) => [stack.stackId, stack])
-  );
+  const kept = new Set<string>();
+  const invalidIds: string[] = [];
 
-  const toUpdate = existingStacks.flatMap((stack) => {
-    const percentage = incomingMap.get(stack.stackId)?.percentage;
-    return percentage === undefined ? [] : [{ id: stack.id, percentage }];
-  });
+  const toUpdate: { id: string; percentage: number }[] = [];
+  const toCreate: { stackId: string; percentage: number }[] = [];
 
-  const toCreate = incomingStacks
-    .filter((stack) => !existingMap.has(stack.stackId))
-    .map((stack) => ({
-      stackId: stack.stackId,
-      percentage: stack.percentage ?? 0,
-    }));
+  const keep = (existing: ProjectStackLike, incoming: IncomingProjectStack) => {
+    kept.add(existing.id);
+    if (incoming.percentage !== undefined) {
+      toUpdate.push({ id: existing.id, percentage: incoming.percentage });
+    }
+  };
 
-  const toDelete = existingStacks.filter(
-    (stack) => !incomingMap.has(stack.stackId)
-  );
+  const create = (incoming: IncomingProjectStack) => {
+    toCreate.push({
+      stackId: incoming.stackId,
+      percentage: incoming.percentage ?? 0,
+    });
+  };
 
-  return { toUpdate, toCreate, toDelete };
+  // 1. Vagas identificadas pelo id.
+  for (const incoming of incomingStacks) {
+    if (typeof incoming.id !== 'string') continue;
+
+    const existing = existingById.get(incoming.id);
+    if (!existing || kept.has(existing.id)) {
+      invalidIds.push(incoming.id);
+      continue;
+    }
+
+    if (existing.stackId === incoming.stackId) {
+      keep(existing, incoming);
+    } else {
+      // Trocar a stack de uma vaga libera a vaga: a antiga sai (com quem a
+      // assumiu) e entra uma nova, vaga.
+      create(incoming);
+    }
+  }
+
+  // 2. Vagas novas e pedidos antigos, sem id.
+  for (const incoming of incomingStacks) {
+    if (typeof incoming.id === 'string') continue;
+
+    if (incoming.id === undefined) {
+      const sameStack = existingStacks.find(
+        (stack) => stack.stackId === incoming.stackId && !kept.has(stack.id)
+      );
+      if (sameStack) {
+        keep(sameStack, incoming);
+        continue;
+      }
+    }
+
+    create(incoming);
+  }
+
+  const toDelete = existingStacks.filter((stack) => !kept.has(stack.id));
+
+  return { toUpdate, toCreate, toDelete, invalidIds };
 }
