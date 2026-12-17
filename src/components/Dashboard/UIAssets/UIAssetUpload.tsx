@@ -1,4 +1,3 @@
-
 'use client';
 
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
@@ -39,9 +38,7 @@ export default function UIAssetUpload() {
         toast.error('URL da imagem não retornada');
       }
     } catch (error: unknown) {
-      toast.error(
-        getApiErrorMessage(error, 'Erro ao enviar imagem.')
-      );
+      toast.error(getApiErrorMessage(error, 'Erro ao enviar imagem.'));
     } finally {
       setLoading(false);
     }

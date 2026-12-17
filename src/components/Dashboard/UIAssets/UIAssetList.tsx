@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -32,9 +31,7 @@ export default function UIAssetList() {
 
       setImages(data.data);
     } catch (error: unknown) {
-      toast.error(
-        getApiErrorMessage(error, 'Erro ao carregar imagens.')
-      );
+      toast.error(getApiErrorMessage(error, 'Erro ao carregar imagens.'));
     }
   }
 
