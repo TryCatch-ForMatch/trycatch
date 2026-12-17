@@ -1,5 +1,4 @@
 import { prisma } from '@/lib/prisma';
-import { ProjectStatus } from '@prisma/client';
 import type { Prisma } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
@@ -14,6 +13,11 @@ const idSchema = z.string().min(25, 'ID inválido').max(36, 'ID inválido');
 // Valor e percentual saíram da interface em 11/12/2026 (melhoria futura,
 // `docs/02 - produto/backlog-melhorias-futuras.md`). A API ainda os aceita,
 // mas não exige: sem eles, a edição mantém o que já está gravado.
+//
+// Não há `status` no schema: a edição mantém o status atual, e um `status`
+// enviado é descartado. O status só muda pelo PATCH /api/team-project/user e
+// pelo recálculo automático, que não gravam `completedAt` de novo num projeto
+// concluído (gestão de projetos, seção 6.2; #1022).
 const updateProjectSchema = z.object({
   name: z.string().min(1, 'O nome é obrigatório.'),
   description: z.string().min(1, 'A descrição é obrigatória.'),
@@ -25,7 +29,6 @@ const updateProjectSchema = z.object({
       error: 'Valor total deve ser um número.',
     })
     .optional(),
-  status: z.enum(ProjectStatus),
   skills: z.array(z.string().min(1, 'ID inválido.')),
   github: z.string().url('URL inválida').optional().or(z.literal('')),
   stacks: z
@@ -301,16 +304,8 @@ export async function PUT(
       });
     }
 
-    const {
-      name,
-      description,
-      deadline,
-      totalValue,
-      status,
-      skills,
-      stacks,
-      github,
-    } = parse.data;
+    const { name, description, deadline, totalValue, skills, stacks, github } =
+      parse.data;
 
     const { invalidIds } = planProjectStackChanges(
       existing.stacks,
@@ -372,7 +367,6 @@ export async function PUT(
           description,
           deadline: new Date(deadline),
           totalValue,
-          status,
           github: github || null,
           skills: {
             deleteMany: {},
@@ -384,9 +378,19 @@ export async function PUT(
       });
     });
 
+    // O recálculo pode promover o status depois da gravação (por exemplo,
+    // BUSCANDO → EM_ANDAMENTO quando todas as vagas ficam assumidas). A
+    // resposta traz o status que ficou gravado.
     await checkProjectStatus(projectId);
+    const current = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { status: true },
+    });
 
-    return NextResponse.json(updated, { status: 200 });
+    return NextResponse.json(
+      { ...updated, status: current?.status ?? updated.status },
+      { status: 200 }
+    );
   } catch (error) {
     logger.error('Erro ao atualizar projeto:', 'PUT /api/team-project/[id]', {
       error: error instanceof Error ? error.message : String(error),

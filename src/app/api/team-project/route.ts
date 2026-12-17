@@ -10,6 +10,10 @@ import { ROLE_GROUPS } from '@/lib/roles';
 // Valor e percentual saíram da interface em 11/12/2026 (melhoria futura,
 // `docs/02 - produto/backlog-melhorias-futuras.md`). A API ainda os aceita,
 // mas não exige: sem eles, o projeto é criado com 0.
+//
+// Não há `status` no schema: o projeto nasce sempre BUSCANDO, e um `status`
+// enviado é descartado. O status só muda pelo PATCH /api/team-project/user e
+// pelo recálculo automático (gestão de projetos, seção 6.2; #1022).
 const createProjectSchema = z.object({
   name: z.string().min(1, 'O nome é obrigatório'),
   description: z.string().min(1, 'A descrição é obrigatória'),
@@ -20,7 +24,6 @@ const createProjectSchema = z.object({
     .number()
     .nonnegative('O valor total deve ser um número positivo')
     .default(0),
-  status: z.enum(ProjectStatus),
   skills: z.array(z.string().min(1, 'ID inválido.')).optional(),
   stacks: z
     .array(
@@ -95,16 +98,8 @@ export async function POST(request: NextRequest) {
       status: 400,
     });
   }
-  const {
-    name,
-    description,
-    deadline,
-    totalValue,
-    status,
-    skills,
-    stacks,
-    github,
-  } = parse.data;
+  const { name, description, deadline, totalValue, skills, stacks, github } =
+    parse.data;
   const project = await prisma.project.create({
     data: {
       ownerId: session.user.id,
@@ -112,7 +107,7 @@ export async function POST(request: NextRequest) {
       description,
       deadline: new Date(deadline),
       totalValue,
-      status,
+      status: ProjectStatus.BUSCANDO,
       github: github || null,
       ...(skills && {
         skills: {

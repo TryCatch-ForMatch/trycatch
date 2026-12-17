@@ -111,6 +111,11 @@ Representa qual usuário assumiu qual parte da stack.
 
 ### 6.2 Regra de Início da Produção e de Encerramento do Projeto
 
+**Como o status muda.** O projeto nasce sempre BUSCANDO, e a edição do
+projeto não altera o status. O status só muda pelo botão "Iniciar produção",
+pelo botão de concluir e pelo recálculo automático descritos abaixo. A API
+descarta o `status` enviado na criação e na edição.
+
 **Início da produção (decisão de 10/12/2026).** A equipe pode começar a
 trabalhar antes de estar completa.
 
@@ -135,7 +140,8 @@ trabalhar antes de estar completa.
     projeto mostra esse aviso no lugar do botão de concluir. (Até 11/12/2026,
     era preciso também redistribuir o percentual; ver a seção 6.1.)
 -   Após concluído, o projeto não pode retornar para EM_ANDAMENTO (salvo
-    regra futura específica).
+    regra futura específica). A data de conclusão (`completedAt`) é gravada
+    uma única vez e abre a janela de 14 dias do feedback.
 -   O ADMIN pode designar uma stack livre a qualquer pessoa com a conta
     ativa, em projeto não concluído, pelo detalhe do projeto (#1010). Valem
     as mesmas regras de quem assume: stack livre e projeto não concluído.
@@ -291,3 +297,5 @@ do projeto.
 11/12/2026: seções 5.2 e 6.1 — o valor do projeto e o percentual das stacks saem da interface e deixam de ser exigidos (PR #1020).
 
 17/12/2026: seção 5.2 — a edição identifica cada vaga pelo id: a mesma stack pode ter várias vagas, cada uma com a sua pessoa (#1102).
+
+17/12/2026: seção 6.2 — o projeto nasce sempre BUSCANDO e a edição não altera o status; a API descarta o `status` enviado na criação e na edição (#1022).
