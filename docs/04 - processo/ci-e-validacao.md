@@ -237,6 +237,20 @@ Comando executado:
 npm audit --audit-level=high
 ```
 
+### 5.7 Sugestões da comunidade (workflow separado)
+
+O workflow `.github/workflows/sugestao.yml` roda quando uma issue é
+aberta com a etiqueta `sugestao` (modelo 💡 Sugestão) ou quando essa
+etiqueta é adicionada depois. Ele:
+
+-   pendura a issue no épico "Sugestões da comunidade" (#1107), com o
+    `GITHUB_TOKEN`;
+-   coloca o card na coluna **Sugestões** do board, com o secret
+    `PROJECT_TOKEN` (seção 13).
+
+Sem o `PROJECT_TOKEN`, ou com ele vencido, o run mostra um aviso e o
+card entra no board sem coluna. A issue continua indo para o épico.
+
 ------------------------------------------------------------------------
 
 ## 6. Validação local antes de abrir PR
@@ -427,3 +441,27 @@ Mantenedor:
 -   Avaliar falhas externas;
 -   Validar exceções;
 -   Aprovar ou solicitar ajustes antes do merge.
+
+------------------------------------------------------------------------
+
+## 13. Secrets do repositório e validade
+
+Os secrets ficam em *Settings → Secrets and variables → Actions* do
+repositório `TryCatch-ForMatch/trycatch`. Nunca são commitados nem
+colados em issues, PRs ou conversas.
+
+| Secret | Usado por | Onde é gerado | Permissões | Vence em |
+|---|---|---|---|---|
+| `SONAR_TOKEN` | `sonarcloud.yml` | SonarCloud (seção 5.5) | Análise do projeto | — |
+| `PROJECT_TOKEN` | `sugestao.yml` | GitHub, fine-grained token com dono **TryCatch-ForMatch** | Organização: só **Projects: Read and write** | **17/12/2027** |
+
+**Renovar o `PROJECT_TOKEN`** (o GitHub avisa por e-mail alguns dias
+antes do vencimento):
+
+1.  Em *foto → Settings → Developer settings → Personal access tokens →
+    Fine-grained tokens*, abra o token `trycatch-board-sugestoes` e use
+    **Regenerate token**, com nova data de vencimento.
+2.  Atualize o secret `PROJECT_TOKEN` no repositório com o valor novo.
+3.  Atualize a data na tabela acima.
+4.  Para conferir, remova e adicione de novo a etiqueta `sugestao` numa
+    sugestão aberta: o run de *Actions → Sugestões* passa sem avisos.
