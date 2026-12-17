@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 
@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
+type PillarId = 'projetos' | 'equipes' | 'entrega';
+
 interface PillarItem {
-  id: 'projetos' | 'equipes' | 'entrega';
+  id: PillarId;
   titleId: string;
   title: string;
   description: string;
@@ -47,8 +49,25 @@ const PILLARS: PillarItem[] = [
   },
 ];
 
+function isValidPillarId(value: string): value is PillarId {
+  return value === 'projetos' || value === 'equipes' || value === 'entrega';
+}
+
 export function AboutPillars() {
-  const [activeId, setActiveId] = useState<PillarItem['id']>('projetos');
+  const [activeId, setActiveId] = useState<PillarId>('projetos');
+
+  useEffect(() => {
+    const syncWithHash = () => {
+      const hash = window.location.hash.replace('#', '');
+      if (isValidPillarId(hash)) {
+        setActiveId(hash);
+      }
+    };
+
+    syncWithHash();
+    window.addEventListener('hashchange', syncWithHash);
+    return () => window.removeEventListener('hashchange', syncWithHash);
+  }, []);
 
   return (
     <div className="relative z-10 mt-14 grid grid-cols-1 gap-6 md:mt-20 md:gap-8 lg:mt-24 lg:grid-cols-3">
@@ -63,16 +82,25 @@ export function AboutPillars() {
             className="flex scroll-mt-32"
           >
             <Card
-              onClick={() => setActiveId(pillar.id)}
               className={cn(
-                'relative flex w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] border-2 py-8 shadow-none transition-colors duration-200 md:py-10 lg:rounded-[28px]',
+                'relative flex w-full flex-col justify-between overflow-hidden rounded-[24px] border-2 py-8 shadow-none transition-colors duration-200 md:py-10 lg:rounded-[28px]',
                 isActive
                   ? 'border-primary-default bg-gray-400'
                   : 'border-primary-default/25 bg-primary-light/70 hover:border-primary-default/60'
               )}
             >
               <CardContent className="flex max-h-none flex-1 flex-col items-start justify-between gap-8 overflow-visible px-6 md:px-8">
-                <div>
+                <button
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => setActiveId(pillar.id)}
+                  className={cn(
+                    'w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                    isActive
+                      ? 'focus-visible:ring-gray-white focus-visible:ring-offset-gray-400'
+                      : 'focus-visible:ring-primary-default focus-visible:ring-offset-primary-light'
+                  )}
+                >
                   <h2
                     id={pillar.titleId}
                     className={cn(
@@ -91,12 +119,11 @@ export function AboutPillars() {
                   >
                     {pillar.description}
                   </p>
-                </div>
+                </button>
 
                 <div className="flex w-full items-center justify-between gap-4 pt-2">
                   <Button
                     asChild
-                    onClick={(e) => e.stopPropagation()}
                     className={cn(
                       'h-auto rounded-full px-6 py-3.5 text-[14px] font-medium transition-colors md:text-[15px]',
                       isActive

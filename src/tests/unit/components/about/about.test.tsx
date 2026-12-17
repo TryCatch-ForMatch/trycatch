@@ -1,7 +1,12 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import About from '@/components/layout/About/About';
 
 describe('Página Sobre (About)', () => {
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
   it('renderiza um único título principal (h1) e os títulos das três seções', () => {
     render(<About />);
 
@@ -72,5 +77,40 @@ describe('Página Sobre (About)', () => {
       expect(href.startsWith('/')).toBe(true);
       expect(href).not.toContain('/dashboard');
     });
+  });
+
+  it('destaca o cartão correspondente à âncora da URL', () => {
+    window.history.replaceState(null, '', '/about#entrega');
+    render(<About />);
+
+    const entregaButton = screen.getByRole('button', {
+      name: /da ideia até a entrega final/i,
+    });
+    const projetosButton = screen.getByRole('button', {
+      name: /projetos que ganham equipe/i,
+    });
+
+    expect(entregaButton).toHaveAttribute('aria-pressed', 'true');
+    expect(projetosButton).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('permite alternar o cartão destacado pelo botão de forma acessível', async () => {
+    const user = userEvent.setup();
+    render(<About />);
+
+    const projetosButton = screen.getByRole('button', {
+      name: /projetos que ganham equipe/i,
+    });
+    const equipesButton = screen.getByRole('button', {
+      name: /colaboração por habilidades/i,
+    });
+
+    expect(projetosButton).toHaveAttribute('aria-pressed', 'true');
+    expect(equipesButton).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(equipesButton);
+
+    expect(equipesButton).toHaveAttribute('aria-pressed', 'true');
+    expect(projetosButton).toHaveAttribute('aria-pressed', 'false');
   });
 });
