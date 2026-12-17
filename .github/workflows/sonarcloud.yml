@@ -6,15 +6,24 @@ name: SonarCloud
 # in the context of the base repository, so `secrets.SONAR_TOKEN` is available
 # even for fork pull requests.
 #
-# Security note: we only check out the already-analyzed source and download the
-# coverage artifact produced by the CI run, then run the Sonar scanner — which
-# reads files but never executes project scripts (no `npm ci`, no build). The
-# token is therefore never exposed to untrusted fork code.
+# Security: everything that comes from the pull request (code, artifacts,
+# branch names) is untrusted, because this workflow has access to secrets.
+# - We only check out the analyzed source and run the Sonar scanner, which
+#   reads files but never executes project scripts (no `npm ci`, no build).
+# - Event and artifact values never go inside `${{ }}` in a `run:` step: they
+#   are passed as environment variables and validated before use.
+# - The PR number from the artifact is only trusted after the GitHub API
+#   confirms that this PR points to the commit CI analyzed. Branch names come
+#   from the API, not from the artifact.
+# - The Sonar configuration (host, project, organization) comes from the base
+#   repository, never from the pull request checkout.
 on:
   workflow_run:
     workflows: ['CI Pipeline']
     types:
       - completed
+
+permissions: {}
 
 jobs:
   sonar:
@@ -22,6 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     # Only analyze when the CI run succeeded (build, lint, test and coverage green).
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    permissions:
+      contents: read # checkout
+      actions: read # download artifacts from the CI run
+      pull-requests: read # confirm the PR number through the API
     steps:
       - name: Checkout analyzed code
         uses: actions/checkout@v6
@@ -31,6 +44,21 @@ jobs:
           repository: ${{ github.event.workflow_run.head_repository.full_name }}
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0 # Disable shallow clone for better analysis relevancy.
+          persist-credentials: false
+
+      - name: Checkout trusted Sonar configuration
+        uses: actions/checkout@v6
+        with:
+          # Default branch of the base repository, never the pull request.
+          path: .trusted-config
+          sparse-checkout: sonar-project.properties
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Use trusted Sonar configuration
+        run: |
+          cp .trusted-config/sonar-project.properties sonar-project.properties
+          rm -rf .trusted-config
 
       - name: Download coverage report
         uses: actions/download-artifact@v7
@@ -41,7 +69,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download PR metadata
-        continue-on-error: true # Absent for non-PR (push) runs.
+        if: ${{ github.event.workflow_run.event == 'pull_request' }}
         uses: actions/download-artifact@v7
         with:
           name: pr-metadata
@@ -51,16 +79,67 @@ jobs:
 
       - name: Resolve Sonar analysis args
         id: args
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
         run: |
-          if [ -f pr-meta/number ]; then
-            # Pull request analysis (decorates the PR in SonarCloud + GitHub).
-            echo "args=-Dsonar.scm.revision=${{ github.event.workflow_run.head_sha }} -Dsonar.pullrequest.key=$(cat pr-meta/number) -Dsonar.pullrequest.branch=$(cat pr-meta/head_ref) -Dsonar.pullrequest.base=$(cat pr-meta/base_ref)" >> "$GITHUB_OUTPUT"
-          else
-            # Branch analysis (push to a tracked branch).
-            echo "args=-Dsonar.scm.revision=${{ github.event.workflow_run.head_sha }} -Dsonar.branch.name=${{ github.event.workflow_run.head_branch }}" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+
+          # Branch names: letters, digits and . _ / - only.
+          valid_ref() { [[ "$1" =~ ^[A-Za-z0-9._/-]+$ ]]; }
+
+          if ! [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Invalid head SHA."
+            exit 1
           fi
 
+          # Always analyze against SonarCloud, whatever the checkout contains.
+          common="-Dsonar.host.url=https://sonarcloud.io -Dsonar.scm.revision=$HEAD_SHA"
+
+          if [ "$RUN_EVENT" = "pull_request" ]; then
+            pr_number="$(head -c 20 pr-meta/number | tr -d '[:space:]')"
+            if ! [[ "$pr_number" =~ ^[0-9]{1,10}$ ]]; then
+              echo "::error::Invalid PR number in artifact."
+              exit 1
+            fi
+
+            # Trust the number only if the PR really points to the analyzed commit.
+            pr_json="$(gh api "repos/$REPO/pulls/$pr_number")"
+            pr_sha="$(jq -r '.head.sha' <<< "$pr_json")"
+            head_ref="$(jq -r '.head.ref' <<< "$pr_json")"
+            base_ref="$(jq -r '.base.ref' <<< "$pr_json")"
+
+            if [ "$pr_sha" != "$HEAD_SHA" ]; then
+              # A newer commit was pushed; its own CI run will be analyzed.
+              echo "::notice::PR #$pr_number moved to a newer commit. Skipping."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if ! valid_ref "$head_ref" || ! valid_ref "$base_ref"; then
+              echo "::error::Unsupported characters in branch name."
+              exit 1
+            fi
+
+            args="$common -Dsonar.pullrequest.key=$pr_number -Dsonar.pullrequest.branch=$head_ref -Dsonar.pullrequest.base=$base_ref"
+          elif [ "$RUN_EVENT" = "push" ] && [ "$HEAD_REPO" = "$REPO" ]; then
+            if ! valid_ref "$HEAD_BRANCH"; then
+              echo "::error::Unsupported characters in branch name."
+              exit 1
+            fi
+            args="$common -Dsonar.branch.name=$HEAD_BRANCH"
+          else
+            echo "::error::Unexpected CI event: $RUN_EVENT."
+            exit 1
+          fi
+
+          echo "args=$args" >> "$GITHUB_OUTPUT"
+
       - name: SonarQube Scan
+        if: ${{ steps.args.outputs.skip != 'true' }}
         uses: SonarSource/sonarqube-scan-action@v7.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
