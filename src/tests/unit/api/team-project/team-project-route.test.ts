@@ -32,7 +32,6 @@ const validPayload = {
   description: 'Projeto para validar regras do domínio Project.',
   deadline: '2026-12-31T23:59:59.000Z',
   totalValue: 10000,
-  status: ProjectStatus.BUSCANDO,
   skills: ['skill-1', 'skill-2'],
   stacks: [
     {
@@ -79,7 +78,7 @@ describe('POST /api/team-project', () => {
       description: validPayload.description,
       deadline: new Date(validPayload.deadline),
       totalValue: validPayload.totalValue,
-      status: validPayload.status,
+      status: ProjectStatus.BUSCANDO,
       github: validPayload.github,
     };
 
@@ -109,7 +108,7 @@ describe('POST /api/team-project', () => {
         description: validPayload.description,
         deadline: new Date(validPayload.deadline),
         totalValue: validPayload.totalValue,
-        status: validPayload.status,
+        status: ProjectStatus.BUSCANDO,
         github: validPayload.github,
         skills: {
           create: [
@@ -152,6 +151,24 @@ describe('POST /api/team-project', () => {
       },
     });
   });
+
+  it.each([ProjectStatus.EM_ANDAMENTO, ProjectStatus.CONCLUIDO])(
+    'cria como BUSCANDO mesmo quando o corpo traz o status %s (#1022)',
+    async (status) => {
+      (prisma.project.create as jest.Mock).mockResolvedValue({
+        id: 'project-1',
+      });
+
+      const response = (await POST(
+        createRequest({ ...validPayload, status })
+      )) as Response;
+
+      expect(response.status).toBe(201);
+      const { data } = (prisma.project.create as jest.Mock).mock.calls[0][0];
+      expect(data.status).toBe(ProjectStatus.BUSCANDO);
+      expect(data).not.toHaveProperty('completedAt');
+    }
+  );
 
   it('deve converter github vazio para null ao criar projeto', async () => {
     const payload = {

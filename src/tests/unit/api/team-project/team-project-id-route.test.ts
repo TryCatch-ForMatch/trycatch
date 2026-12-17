@@ -51,7 +51,6 @@ const validPayload = {
   description: 'Descrição atualizada do projeto.',
   deadline: '2026-12-31T23:59:59.000Z',
   totalValue: 10000,
-  status: ProjectStatus.EM_ANDAMENTO,
   skills: ['skill-1', 'skill-2'],
   github: 'https://github.com/TryCatch-ForMatch/trycatch',
   stacks: [
@@ -136,7 +135,6 @@ describe('PUT /api/team-project/[id]', () => {
         description: validPayload.description,
         deadline: new Date(validPayload.deadline),
         totalValue: validPayload.totalValue,
-        status: validPayload.status,
         github: validPayload.github,
         skills: {
           deleteMany: {},
@@ -271,5 +269,40 @@ describe('PUT /api/team-project/[id]', () => {
 
     expect(response.status).toBe(400);
     expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it('não muda o status pela edição, mesmo quando o corpo traz CONCLUIDO (#1022)', async () => {
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+      existingProject({ status: ProjectStatus.BUSCANDO })
+    );
+
+    const response = (await PUT(
+      createRequest({ ...validPayload, status: ProjectStatus.CONCLUIDO }),
+      createContext()
+    ))!;
+
+    expect(response.status).toBe(200);
+    const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+    expect(data).not.toHaveProperty('status');
+    expect(data).not.toHaveProperty('completedAt');
+  });
+
+  it('projeto concluído não volta a outro status pela edição (#1022)', async () => {
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+      existingProject({
+        status: ProjectStatus.CONCLUIDO,
+        completedAt: new Date('2026-12-01T00:00:00.000Z'),
+      })
+    );
+
+    const response = (await PUT(
+      createRequest({ ...validPayload, status: ProjectStatus.EM_ANDAMENTO }),
+      createContext()
+    ))!;
+
+    expect(response.status).toBe(200);
+    const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+    expect(data).not.toHaveProperty('status');
+    expect(data).not.toHaveProperty('completedAt');
   });
 });
