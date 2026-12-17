@@ -305,4 +305,23 @@ describe('PUT /api/team-project/[id]', () => {
     expect(data).not.toHaveProperty('status');
     expect(data).not.toHaveProperty('completedAt');
   });
+
+  it('responde com o status gravado depois do recálculo', async () => {
+    (prisma.project.findUnique as jest.Mock)
+      .mockResolvedValueOnce(
+        existingProject({ status: ProjectStatus.BUSCANDO })
+      )
+      .mockResolvedValueOnce({ status: ProjectStatus.EM_ANDAMENTO });
+    (prisma.project.update as jest.Mock).mockResolvedValue({
+      id: projectId,
+      status: ProjectStatus.BUSCANDO,
+    });
+
+    const response = (await PUT(createRequest(validPayload), createContext()))!;
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(checkProjectStatus).toHaveBeenCalledWith(projectId);
+    expect(body.status).toBe(ProjectStatus.EM_ANDAMENTO);
+  });
 });

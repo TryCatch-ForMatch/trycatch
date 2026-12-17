@@ -378,9 +378,19 @@ export async function PUT(
       });
     });
 
+    // O recálculo pode promover o status depois da gravação (por exemplo,
+    // BUSCANDO → EM_ANDAMENTO quando todas as vagas ficam assumidas). A
+    // resposta traz o status que ficou gravado.
     await checkProjectStatus(projectId);
+    const current = await prisma.project.findUnique({
+      where: { id: projectId },
+      select: { status: true },
+    });
 
-    return NextResponse.json(updated, { status: 200 });
+    return NextResponse.json(
+      { ...updated, status: current?.status ?? updated.status },
+      { status: 200 }
+    );
   } catch (error) {
     logger.error('Erro ao atualizar projeto:', 'PUT /api/team-project/[id]', {
       error: error instanceof Error ? error.message : String(error),
