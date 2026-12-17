@@ -102,16 +102,6 @@ export const MESSAGES = {
     FETCH_SUCCESS: 'Associações de skill ao projeto carregadas com sucesso.',
     INTERNAL_ERROR: 'Erro interno ao processar associação de skill ao projeto.',
   },
-  PROJECT_STACK: {
-    NOT_FOUND: 'Associação de stack ao projeto não encontrada.',
-    CREATED: 'Associação de stack ao projeto criada com sucesso.',
-    UPDATED: 'Associação de stack ao projeto atualizada com sucesso.',
-    DELETED: 'Associação de stack ao projeto removida com sucesso.',
-    DELETE_ERROR: 'Erro ao remover associação de stack do projeto.',
-    FETCH_SUCCESS: 'Associações de stack ao projeto carregadas com sucesso.',
-    INTERNAL_ERROR: 'Erro interno ao processar associação de stack ao projeto.',
-    PERCENTAGE_ERROR: 'A soma dos percentuais das stacks deve ser 100%',
-  },
   REGISTER: {
     SUCCESS: 'Registro realizado com sucesso.',
     INVALID: 'Email ou código de convite inválido.',

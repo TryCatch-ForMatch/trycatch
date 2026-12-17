@@ -1330,32 +1330,6 @@
 			"response": []
 		},
 		{
-			"name": "Project Stack",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "http://localhost:3000/api/project-stack?projectId=cme3b95y60008tv40u9vnhd9a",
-					"protocol": "http",
-					"host": [
-						"localhost"
-					],
-					"port": "3000",
-					"path": [
-						"api",
-						"project-stack"
-					],
-					"query": [
-						{
-							"key": "projectId",
-							"value": "cme3b95y60008tv40u9vnhd9a"
-						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
 			"name": "Portfolio",
 			"request": {
 				"method": "GET",

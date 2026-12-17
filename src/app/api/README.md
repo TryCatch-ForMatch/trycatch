@@ -27,9 +27,6 @@ Cada subpasta representa um grupo de endpoints, e arquivos `route.ts` implementa
 ├── project-skill/
 │   ├── route.ts
 │   └── [id]/route.ts
-├── project-stack/
-│   ├── route.ts
-│   └── [id]/route.ts
 ├── skill/
 │   ├── route.ts
 │   ├── [id]/route.ts
@@ -103,7 +100,6 @@ Cada subpasta representa um grupo de endpoints, e arquivos `route.ts` implementa
 | `/api/tech-stack/`          | CRUD de stacks                                 |
 | `/api/team-project/`        | CRUD de projetos                               |
 | `/api/project-skill/`       | Skills associadas ao projeto                   |
-| `/api/project-stack/`       | Stacks associadas ao projeto                   |
 | `/api/stack-taken/`         | Stacks assumidas por usuário                   |
 | `/api/invite/`              | Convites de usuário                            |
 | `/api/feedback/`            | Feedbacks entre usuários                       |
