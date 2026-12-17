@@ -13,12 +13,17 @@ export const userAvailabilitySchema = z.object({
   skills: z.array(z.string()).optional(),
 });
 
+// A tela de Disponibilidade cuida só dos horários. Não inclua `skills` aqui:
+// na API, `skills: []` apaga todas as skills da pessoa.
+const availabilityFormSlotSchema = z.object({
+  weekday: z.number().int().min(0).max(6),
+  startTime: z.string().regex(timeRegex, 'Informe o horário de início'),
+  endTime: z.string().regex(timeRegex, 'Informe o horário de fim'),
+});
+
 export const userAvailabilityFormSchema = z.object({
-  skills: z.array(z.string(), {
-    error: 'Selecione ao menos uma skill',
-  }),
   availabilities: z
-    .array(availabilitySlotSchema)
+    .array(availabilityFormSlotSchema)
     .min(1, 'Selecione pelo menos um dia com horário'),
 });
 
