@@ -1,0 +1,53 @@
+name: '💡 Sugestão'
+description: 'Sugira uma melhoria para a plataforma, o Guia de Projetos ou a documentação.'
+title: '[SUGESTÃO] '
+labels: ['sugestao']
+assignees: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigada por sugerir! A mantenedoria lê todas as sugestões e decide se elas viram uma tarefa. A resposta vem aqui na issue.
+
+  - type: textarea
+    id: sugestao
+    attributes:
+      label: '💡 O que você sugere'
+      description: 'Descreva a mudança. Se algo está errado ou desatualizado, diga onde está.'
+      placeholder: 'Ex.: o scripts/code-reviewer.ts usa um modelo do Gemini desatualizado.'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: onde
+    attributes:
+      label: '📍 Onde'
+      options:
+        - Plataforma (o site)
+        - Guia de Projetos
+        - Documentação
+        - Ferramentas do repositório (scripts, CI, configuração)
+        - Outro
+    validations:
+      required: true
+
+  - type: textarea
+    id: porque
+    attributes:
+      label: '🎯 Por que'
+      description: 'Que problema isso resolve ou o que melhora?'
+    validations:
+      required: true
+
+  - type: textarea
+    id: referencias
+    attributes:
+      label: '🔗 Referências (opcional)'
+      description: 'Links, prints ou exemplos que ajudem a entender.'
+
+  - type: checkboxes
+    id: assumir
+    attributes:
+      label: '🙌 Quer trabalhar nela?'
+      options:
+        - label: 'Se a sugestão for aceita, quero assumir a tarefa.'

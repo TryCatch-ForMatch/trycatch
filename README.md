@@ -283,6 +283,9 @@ A lista completa está em **[CONTRIBUTORS.md](./CONTRIBUTORS.md)**.
 ## 📮 Contato
 
 - Comunidade no [Discord](https://discord.gg/ZgUHkzf3r)
-- Abrindo uma [issue](https://github.com/TryCatch-ForMatch/trycatch/issues)
+- Abrindo uma [sugestão](https://github.com/TryCatch-ForMatch/trycatch/issues/new?template=sugestao.yml)
 
-Sinta-se à vontade para abrir uma issue ou PR. Toda ajuda é bem-vinda! 💜
+Tem uma ideia ou achou algo errado? Abra uma sugestão pelo modelo
+[💡 Sugestão](https://github.com/TryCatch-ForMatch/trycatch/issues/new?template=sugestao.yml).
+Para contribuir com código, siga o [Guia de Contribuição](./CONTRIBUTING.md).
+Toda ajuda é bem-vinda! 💜
