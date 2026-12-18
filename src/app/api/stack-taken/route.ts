@@ -104,6 +104,22 @@ export async function POST(request: NextRequest) {
       });
     }
 
+    // A vaga precisa ser do projeto informado e ter a stack informada (#1047).
+    if (projectStackExists.projectId !== projectId) {
+      return buildResponse({
+        success: false,
+        message: MESSAGES.STACK_TAKEN.PROJECT_STACK_MISMATCH,
+        status: 400,
+      });
+    }
+    if (projectStackExists.stackId !== stackId) {
+      return buildResponse({
+        success: false,
+        message: MESSAGES.STACK_TAKEN.STACK_MISMATCH,
+        status: 400,
+      });
+    }
+
     const stackExists = await prisma.stack.findUnique({
       where: { id: stackId },
     });

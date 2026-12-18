@@ -18,7 +18,7 @@ Permite criar, listar, atualizar e excluir registros de stacks que foram assumid
 | Método   | Rota                      | Descrição                                         | Campos principais                                 |
 |----------|---------------------------|---------------------------------------------------|---------------------------------------------------|
 | GET      | `/api/stack-taken`        | Lista todas as stacks assumidas                   | `id`, `projectId`, `stackId`, `userId`, `createdAt` |
-| POST     | `/api/stack-taken`        | Cria um novo registro de stack assumida           | `projectId`, `stackId`, `userId`                  |
+| POST     | `/api/stack-taken`        | Cria um novo registro de stack assumida           | `projectId`, `projectStackId`, `stackId`, `userId` (opcional, só ADMIN) |
 | GET      | `/api/stack-taken/:id`    | Busca um registro específico pelo ID              | `id`, `projectId`, `stackId`, `userId`, `createdAt` |
 | PUT      | `/api/stack-taken/:id`    | Atualiza um registro existente                    | `stackId`, `userId`                               |
 | DELETE   | `/api/stack-taken/:id`    | Remove um registro pelo ID                        | -                                                 |
@@ -29,6 +29,19 @@ Permite criar, listar, atualizar e excluir registros de stacks que foram assumid
 - `stackId`: ID da stack assumida
 - `userId`: ID do usuário que assumiu a stack
 - `createdAt`: Data de criação do registro
+
+---
+
+## 🎯 A vaga precisa combinar com o projeto e a stack
+
+`POST /api/stack-taken` só aceita a vaga (`projectStackId`) quando ela é do
+projeto informado (`projectId`) e tem a stack informada (`stackId`). Caso
+contrário, responde **400**:
+
+- vaga de outro projeto → `MESSAGES.STACK_TAKEN.PROJECT_STACK_MISMATCH`;
+- stack diferente da stack da vaga → `MESSAGES.STACK_TAKEN.STACK_MISMATCH`.
+
+Vale também para a designação pelo `ADMIN` (`userId` no corpo).
 
 ---
 
