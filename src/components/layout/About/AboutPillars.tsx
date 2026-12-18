@@ -101,7 +101,10 @@ export function AboutPillars() {
                     <button
                       type="button"
                       aria-pressed={isActive}
-                      onClick={() => setActiveId(pillar.id)}
+                      onClick={() => {
+                        setActiveId(pillar.id);
+                        window.history.replaceState(null, '', `#${pillar.id}`);
+                      }}
                       className={cn(
                         'w-full cursor-pointer rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                         isActive
