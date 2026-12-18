@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import type { Prisma } from '@prisma/client';
+import { ProjectStatus, type Prisma } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
 import { z } from 'zod';
@@ -322,6 +322,18 @@ export async function PUT(
       });
     }
 
+    // Projeto concluído: a equipe fica congelada, porque é ela quem avalia e é
+    // avaliada no ciclo de feedback. As vagas não mudam (nem para o ADMIN);
+    // os outros campos continuam editáveis (#985).
+    const isCompleted = existing.status === ProjectStatus.CONCLUIDO;
+    if (isCompleted && !hasSameStacks(existing.stacks, stacks ?? [])) {
+      return buildResponse({
+        success: false,
+        message: MESSAGES.PROJECT.COMPLETED_STACKS_LOCKED,
+        status: 400,
+      });
+    }
+
     // ------------------------------------------------------------------
     // Bloqueio de edição estrutural — TEMPORARIAMENTE DESATIVADO
     //
@@ -358,7 +370,9 @@ export async function PUT(
     }
 
     const updated = await prisma.$transaction(async (tx) => {
-      await applyProjectStackChanges(tx, projectId, stacks ?? []);
+      if (!isCompleted) {
+        await applyProjectStackChanges(tx, projectId, stacks ?? []);
+      }
 
       return tx.project.update({
         where: { id: projectId },
@@ -447,6 +461,17 @@ export async function DELETE(
         errors: ['Você não tem permissão para deletar este projeto.'],
       });
     }
+
+    // Projeto concluído sustenta o feedback e o portfólio de quem participou:
+    // ninguém o exclui, nem o ADMIN (#985).
+    if (existing.status === ProjectStatus.CONCLUIDO) {
+      return buildResponse({
+        success: false,
+        message: MESSAGES.PROJECT.COMPLETED_CANNOT_DELETE,
+        status: 400,
+      });
+    }
+
     await prisma.projectSkill.deleteMany({ where: { projectId } });
     await prisma.projectStack.deleteMany({ where: { projectId } });
     await prisma.project.delete({ where: { id: projectId } });
