@@ -3,7 +3,7 @@ import { AboutPillars } from './AboutPillars';
 
 export default function About() {
   return (
-    <div className="relative mx-auto max-w-[1280px] overflow-hidden pb-16 md:pb-24 lg:pb-28 xxl:pb-36">
+    <div className="relative mx-auto max-w-[1280px] overflow-hidden px-5 pb-16 md:px-8 md:pb-24 lg:px-10 lg:pb-28 xxl:pb-36">
       {/* Elemento decorativo com os hexágonos da marca */}
       <div
         aria-hidden
