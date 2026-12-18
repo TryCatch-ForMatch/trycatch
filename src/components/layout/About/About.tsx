@@ -7,14 +7,14 @@ export default function About() {
       {/* Elemento decorativo com os hexágonos da marca */}
       <div
         aria-hidden
-        className="pointer-events-none absolute top-4 -right-12 opacity-[0.10] select-none md:top-8 md:right-0 lg:top-10"
+        className="pointer-events-none hidden opacity-[0.10] select-none md:absolute md:top-8 md:right-0 md:block lg:top-10"
       >
         <Image
           src="/logo-trycatch-colmeia.png"
           alt=""
           width={320}
           height={320}
-          className="h-[180px] w-[180px] object-contain md:h-[250px] md:w-[250px] lg:h-[310px] lg:w-[310px]"
+          className="h-[250px] w-[250px] object-contain lg:h-[310px] lg:w-[310px]"
         />
       </div>
 

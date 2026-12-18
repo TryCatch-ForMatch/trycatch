@@ -90,17 +90,7 @@ export function AboutPillars() {
               )}
             >
               <CardContent className="flex max-h-none flex-1 flex-col items-start justify-between gap-8 overflow-visible px-6 md:px-8">
-                <button
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => setActiveId(pillar.id)}
-                  className={cn(
-                    'w-full cursor-pointer rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-                    isActive
-                      ? 'focus-visible:ring-gray-white focus-visible:ring-offset-gray-400'
-                      : 'focus-visible:ring-primary-default focus-visible:ring-offset-primary-light'
-                  )}
-                >
+                <div className="w-full">
                   <h2
                     id={pillar.titleId}
                     className={cn(
@@ -108,7 +98,19 @@ export function AboutPillars() {
                       isActive ? 'text-gray-white' : 'text-gray-400'
                     )}
                   >
-                    {pillar.title}
+                    <button
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => setActiveId(pillar.id)}
+                      className={cn(
+                        'w-full cursor-pointer rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                        isActive
+                          ? 'focus-visible:ring-gray-white focus-visible:ring-offset-gray-400'
+                          : 'focus-visible:ring-primary-default focus-visible:ring-offset-primary-light'
+                      )}
+                    >
+                      {pillar.title}
+                    </button>
                   </h2>
 
                   <p
@@ -119,13 +121,13 @@ export function AboutPillars() {
                   >
                     {pillar.description}
                   </p>
-                </button>
+                </div>
 
-                <div className="flex w-full items-center justify-between gap-4 pt-2">
+                <div className="flex w-full flex-wrap items-center gap-4 pt-2">
                   <Button
                     asChild
                     className={cn(
-                      'h-auto rounded-full px-6 py-3.5 text-[14px] font-medium transition-colors md:text-[15px]',
+                      'h-auto max-w-full rounded-full px-6 py-3.5 text-center text-[14px] font-medium whitespace-normal transition-colors md:text-[15px]',
                       isActive
                         ? 'bg-gray-white text-primary-default hover:bg-primary-light focus-visible:ring-2 focus-visible:ring-gray-white'
                         : 'bg-primary-default text-gray-white hover:bg-primary-default/90'
@@ -141,7 +143,7 @@ export function AboutPillars() {
                       aria-hidden
                       width={56}
                       height={25}
-                      className="pointer-events-none shrink-0 opacity-90 select-none"
+                      className="pointer-events-none ml-auto shrink-0 opacity-90 select-none"
                     />
                   )}
                 </div>
