@@ -168,8 +168,7 @@ descrição (#557), a tela de edição controlada (#559) e os testes (#560).
 
 - #979 — esconder "Entrar" e "Sair" das stacks em projeto concluído;
 - #985 — projeto concluído ainda muda de equipe e pode ser excluído pela
-  rota do projeto;
-- #1047 — assumir uma vaga aceita vaga de outro projeto ou de stack diferente.
+  rota do projeto.
 
 Desde 11/12/2026, o valor do projeto e o percentual das stacks estão fora da
 interface e não são exigidos. As colunas continuam no banco (motivo e condições
@@ -326,3 +325,4 @@ documento de produto novo; ao descobrir divergência.
 | 17/12/2026 | Skills volta a 🟢: as rotas de escrita de `/api/user-skill` conferem o dono, e o ADMIN altera as skills de qualquer pessoa (#1048) |
 | 17/12/2026 | Projetos em equipe: criar e editar projeto não alteram mais o status; ele só muda por iniciar a produção, concluir e o recálculo automático (#1022) |
 | 18/12/2026 | Portfólio: geração do `username` no cadastro concluída (#617, #1129); falta só a edição (#618) |
+| 18/12/2026 | Projetos em equipe: assumir uma vaga confere se ela é do projeto e da stack informados, inclusive na designação pelo ADMIN (#1047) |
