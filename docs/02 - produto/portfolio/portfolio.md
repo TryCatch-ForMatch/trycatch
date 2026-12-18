@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Consolidado — seção de Feedback atualizada para o modelo v2
-**Status da implementação:** 🟡 parcial — portfólio, listagem, visibilidade e seção de feedback prontos; faltam geração e edição de `username`
+**Status da implementação:** 🟡 parcial — portfólio, listagem, visibilidade e seção de feedback prontos; falta a edição de `username`
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 ---
@@ -228,7 +228,13 @@ porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
 12. Identidade do avaliador nunca é exposta publicamente;
 13. Logging estruturado em todas as rotas de portfólio;
 14. Múltiplas stacks no mesmo projeto agrupadas em um card, no backend;
-15. A rota pública chama o serviço diretamente, sem fetch interno.
+15. A rota pública chama o serviço diretamente, sem fetch interno;
+16. O `username` é gerado no cadastro a partir do nome: sem acentos, em
+    minúsculas, só letras, números e hífens (sem hífen no começo, no fim ou
+    repetido); sem letra nem número aproveitável, vira `usuario`. Se já existir,
+    recebe um sufixo de 3 dígitos (até 10 tentativas) e depois um sufixo de 8
+    caracteres (até 5); se nenhum estiver livre, o cadastro falha com erro
+    (`src/lib/generate-username.ts`, #617, #1129).
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -325,6 +331,7 @@ Pontos relevantes:
 - **A frase da seção de feedback diz quem avaliou ("quem trabalhou com Luana nos projetos") em vez de avisar que não é identificado: nenhum nome aparece, então o anonimato fica implícito (10/12/2026).**
 - **Com a revisão do modelo de reputação, o status passou de 🟢 a 🟡, porque o bloco de feedback exibia `rating`; o bloco foi reconstruído com as corroborações (#915, #920) e o status ficou em 🟡 só pela geração e edição de `username` (15/12/2026).**
 - **Selo "Avalia a equipe" na seção de feedback, abaixo dos comportamentos, só com `showFeedback`; sozinho faz a seção aparecer (16/12/2026, #1075, #1076).**
+- **Geração do `username` com número limitado de tentativas, nome base `usuario` quando o nome não tem letra nem número e sem hífens soltos; a geração passou a ✅ e o status segue 🟡 só pela edição de `username` (18/12/2026, #1129).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -343,10 +350,10 @@ Pontos relevantes:
 - ✅ Certificados do portfólio público em ordem de conclusão, do mais recente para o mais antigo, e com link que diz de qual certificado é (#1001)
 - ✅ Bloco de corroborações (#915, #920)
 - ✅ Exibição de texto de feedback escolhido pelo avaliado (#994)
+- ✅ Geração automática de `username` no cadastro (#617, #1129)
 ### Pendente
  
-- 🟡 Geração automática de `username` no cadastro
-- 🟡 Edição de `username` pelo titular
+- 🟡 Edição de `username` pelo titular (#618)
 - ⚪ Selo "Avalia a equipe" na seção de feedback (#1075, #1076)
 - ⚪ Versão interna ampliada para formação de equipes
 - ⚪ Revisão de padronização visual

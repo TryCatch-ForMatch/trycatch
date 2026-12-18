@@ -43,7 +43,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Tech stacks | 🟢 | — | [gestao-stacks.md](tech-stacks/gestao-stacks.md) |
 | Painel administrativo | 🟢 | Moderação de feedback (escopo novo) | [painel-administrativo.md](adminstrativo/painel-administrativo.md) |
 | Perfil de usuário | 🟢 | — | [perfis-usuario.md](usuario/perfis-usuario.md) |
-| Portfólio público | 🟡 | Geração e edição de `username` | [portfolio.md](portfolio/portfolio.md) |
+| Portfólio público | 🟡 | Edição de `username` (#618) | [portfolio.md](portfolio/portfolio.md) |
 | Encerramento de projeto | 🟡 | Validações, observação automática, tela de edição controlada e testes (#553) | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Projetos em equipe (resto) | 🟡 | Notificação da equipe; bugs abertos (seção 5, "Projetos em equipe") | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Certificados | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
@@ -168,8 +168,7 @@ descrição (#557), a tela de edição controlada (#559) e os testes (#560).
 
 - #979 — esconder "Entrar" e "Sair" das stacks em projeto concluído;
 - #985 — projeto concluído ainda muda de equipe e pode ser excluído pela
-  rota do projeto;
-- #1047 — assumir uma vaga aceita vaga de outro projeto ou de stack diferente.
+  rota do projeto.
 
 Desde 11/12/2026, o valor do projeto e o percentual das stacks estão fora da
 interface e não são exigidos. As colunas continuam no banco (motivo e condições
@@ -325,3 +324,6 @@ documento de produto novo; ao descobrir divergência.
 | 17/12/2026 | Projetos em equipe: rotas `/api/project-stack` removidas, porque a interface não as usava e não conferiam o owner (#1021); as stacks do projeto são alteradas só pela edição do projeto |
 | 17/12/2026 | Skills volta a 🟢: as rotas de escrita de `/api/user-skill` conferem o dono, e o ADMIN altera as skills de qualquer pessoa (#1048) |
 | 17/12/2026 | Projetos em equipe: criar e editar projeto não alteram mais o status; ele só muda por iniciar a produção, concluir e o recálculo automático (#1022) |
+| 18/12/2026 | Portfólio: geração do `username` no cadastro concluída (#617, #1129); falta só a edição (#618) |
+| 18/12/2026 | Projetos em equipe: assumir uma vaga confere se ela é do projeto e da stack informados, inclusive na designação pelo ADMIN (#1047) |
+| 18/12/2026 | Projetos em equipe: rota de troca de stack (`PUT /api/stack-taken/[id]`) removida, porque a interface não a usava e ela não conferia a vaga (#980); trocar é deixar a vaga e assumir outra |

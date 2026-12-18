@@ -390,6 +390,11 @@ git push origin feat/your-feature-name
 On GitHub, open the PR **from your branch to `develop`** on the organisation's
 repository — never to `main`.
 
+The **PR title** follows the same pattern as commits (`type(scope): short
+description`), for example `feat(about): redesign da página Sobre`. On merge,
+the PR's commits are squashed into one on `develop`, and the PR title becomes
+that commit's message. Details go in the description.
+
 Fill in the template that shows up: what you did, the related issue, how to test
 it. A good description speeds up review.
 

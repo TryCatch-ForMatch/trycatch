@@ -50,6 +50,8 @@ beforeEach(() => {
   });
   (prisma.projectStack.findUnique as jest.Mock).mockResolvedValue({
     id: payload.projectStackId,
+    projectId: payload.projectId,
+    stackId: payload.stackId,
   });
   (prisma.stack.findUnique as jest.Mock).mockResolvedValue({
     id: payload.stackId,
@@ -96,6 +98,88 @@ describe('POST /api/stack-taken', () => {
     expect(response.status).toBe(400);
     expect(body.message).toBe(MESSAGES.PROJECT.NOT_FOUND);
     expect(createStackTaken).not.toHaveBeenCalled();
+  });
+
+  describe('a vaga precisa combinar com o projeto e a stack (#1047)', () => {
+    const otherProjectId = 'cmproject000000000000000002';
+    const otherStackId = 'cmstack00000000000000000002';
+
+    beforeEach(() => {
+      findProject.mockResolvedValue({
+        id: payload.projectId,
+        status: 'BUSCANDO',
+      });
+    });
+
+    it('recusa vaga de outro projeto', async () => {
+      (prisma.projectStack.findUnique as jest.Mock).mockResolvedValue({
+        id: payload.projectStackId,
+        projectId: otherProjectId,
+        stackId: payload.stackId,
+      });
+
+      const { response, body } = await send();
+
+      expect(response.status).toBe(400);
+      expect(body.message).toBe(MESSAGES.STACK_TAKEN.PROJECT_STACK_MISMATCH);
+      expect(createStackTaken).not.toHaveBeenCalled();
+      expect(checkProjectStatus).not.toHaveBeenCalled();
+    });
+
+    it('recusa stack diferente da stack da vaga', async () => {
+      const { response, body } = await send({
+        ...payload,
+        stackId: otherStackId,
+      });
+
+      expect(response.status).toBe(400);
+      expect(body.message).toBe(MESSAGES.STACK_TAKEN.STACK_MISMATCH);
+      expect(createStackTaken).not.toHaveBeenCalled();
+    });
+
+    it('o ADMIN também não designa vaga de outro projeto', async () => {
+      (checkAuth as jest.Mock).mockResolvedValue({
+        authorized: true,
+        session: { user: { id: 'admin-1', role: 'ADMIN' } },
+      });
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        isActive: true,
+      });
+      (prisma.projectStack.findUnique as jest.Mock).mockResolvedValue({
+        id: payload.projectStackId,
+        projectId: otherProjectId,
+        stackId: payload.stackId,
+      });
+
+      const { response, body } = await send({
+        ...payload,
+        userId: 'cmassignee00000000000000001',
+      });
+
+      expect(response.status).toBe(400);
+      expect(body.message).toBe(MESSAGES.STACK_TAKEN.PROJECT_STACK_MISMATCH);
+      expect(createStackTaken).not.toHaveBeenCalled();
+    });
+
+    it('o ADMIN também não designa stack diferente da vaga', async () => {
+      (checkAuth as jest.Mock).mockResolvedValue({
+        authorized: true,
+        session: { user: { id: 'admin-1', role: 'ADMIN' } },
+      });
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        isActive: true,
+      });
+
+      const { response, body } = await send({
+        ...payload,
+        stackId: otherStackId,
+        userId: 'cmassignee00000000000000001',
+      });
+
+      expect(response.status).toBe(400);
+      expect(body.message).toBe(MESSAGES.STACK_TAKEN.STACK_MISMATCH);
+      expect(createStackTaken).not.toHaveBeenCalled();
+    });
   });
 
   describe('designação pelo ADMIN (#1010)', () => {

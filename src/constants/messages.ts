@@ -134,6 +134,8 @@ export const MESSAGES = {
     ASSIGNEE_UNAVAILABLE:
       'A pessoa escolhida não existe ou está com a conta desativada.',
     ASSIGNED: 'Stack designada com sucesso.',
+    PROJECT_STACK_MISMATCH: 'Esta vaga não pertence ao projeto informado.',
+    STACK_MISMATCH: 'A stack informada não é a stack desta vaga.',
   },
   TECH_STACK: {
     NOT_FOUND: 'Stack não encontrada.',
