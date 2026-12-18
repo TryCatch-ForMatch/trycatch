@@ -192,6 +192,16 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "migueltonji",
+      "name": "Guilherme Miguel.",
+      "avatar_url": "https://avatars.githubusercontent.com/u/104291113?v=4",
+      "profile": "https://github.com/migueltonji",
+      "contributions": [
+        "ideas",
+        "code"
+      ]
     }
   ]
 }

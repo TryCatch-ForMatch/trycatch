@@ -307,6 +307,10 @@ O PR vai para a **`develop`**, nunca para a `main`. Use o template que aparece
 sozinho ao abrir o PR — ele pede descrição, issue relacionada, como testar e
 checklist.
 
+O **título do PR** segue o formato dos commits (Passo 7): no merge, os commits
+viram um só na `develop` e o título do PR vira a mensagem. Sugira o título junto
+com a descrição.
+
 Se o PR traz algo que a issue não pediu, a descrição explica **o que é e para que
 serve** (regra 10).
 
