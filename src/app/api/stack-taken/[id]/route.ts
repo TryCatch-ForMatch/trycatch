@@ -9,10 +9,8 @@ import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
 import { PUBLIC_USER_SELECT } from '@/lib/public-user-select';
 
-const updateStackTakenSchema = z.object({
-  projectStackId: z.string().min(1, 'ID inválido.'),
-  stackId: z.string().min(1, 'ID inválido.'),
-});
+// Não existe PUT: trocar de stack é sair (DELETE) e entrar (POST
+// /api/stack-taken), que já conferem a vaga e o projeto (#980).
 
 const idSchema = z.string().min(1, 'ID inválido.');
 
@@ -76,76 +74,6 @@ export async function GET(
       message: MESSAGES.STACK_TAKEN.INTERNAL_ERROR,
       status: 500,
       errors: { error: ['Erro ao buscar StackTaken'] },
-    });
-  }
-}
-
-export async function PUT(
-  request: NextRequest,
-  context: { params: Promise<{ id: string }> }
-) {
-  const params = await context.params;
-  const { authorized, response, session } = await checkAuth({
-    allowedRoles: ROLE_GROUPS.ALL,
-  });
-  if (!authorized || !session) return response;
-
-  const body = await request.json();
-  const parsed = updateStackTakenSchema.safeParse(body);
-
-  if (!parsed.success) {
-    return buildResponse({
-      success: false,
-      message: MESSAGES.GENERAL.INVALID_DATA,
-      status: 400,
-      errors: parsed.error.flatten().fieldErrors,
-    });
-  }
-
-  try {
-    const existing = await prisma.stackTaken.findUnique({
-      where: { id: params.id },
-      include: { project: { select: { status: true } } },
-    });
-
-    if (!existing) {
-      return buildResponse({
-        success: false,
-        message: MESSAGES.STACK_TAKEN.NOT_FOUND,
-        status: 404,
-      });
-    }
-
-    if (existing.userId !== session.user.id && session.user.role !== 'ADMIN') {
-      return buildResponse({
-        success: false,
-        message: MESSAGES.AUTH.UNAUTHORIZED,
-        status: 403,
-        errors: { authorization: ['Ação não permitida'] },
-      });
-    }
-
-    if (existing.project.status === ProjectStatus.CONCLUIDO) {
-      return completedProjectResponse();
-    }
-
-    const updated = await prisma.stackTaken.update({
-      where: { id: params.id },
-      data: parsed.data,
-    });
-
-    await checkProjectStatus(existing.projectId);
-
-    return NextResponse.json(updated, { status: 200 });
-  } catch (error) {
-    logger.error('Erro ao atualizar StackTaken:', 'PUT /api/stack-taken/[id]', {
-      error: error instanceof Error ? error.message : String(error),
-    });
-    return buildResponse({
-      success: false,
-      message: MESSAGES.STACK_TAKEN.INTERNAL_ERROR,
-      status: 500,
-      errors: { error: ['Erro ao atualizar StackTaken'] },
     });
   }
 }

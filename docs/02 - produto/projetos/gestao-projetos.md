@@ -89,6 +89,11 @@ Cada uma é uma vaga independente, assumida por uma pessoa. Na edição, cada va
 
 Representa qual usuário assumiu qual parte da stack.
 
+-   Assumir uma vaga só é aceito quando ela é do projeto informado e tem a
+    stack informada (#1047).
+-   Não há troca direta de stack: para mudar, a pessoa deixa a vaga e assume
+    outra, e cada passo passa pelas mesmas conferências (#980).
+
 ------------------------------------------------------------------------
 
 ## 6. Regras de Negócio
@@ -145,8 +150,8 @@ trabalhar antes de estar completa.
 -   O ADMIN pode designar uma stack livre a qualquer pessoa com a conta
     ativa, em projeto não concluído, pelo detalhe do projeto (#1010). Valem
     as mesmas regras de quem assume: stack livre e projeto não concluído.
--   Após concluído, a equipe fica congelada: ninguém assume, troca ou deixa
-    stack, nem o ADMIN. A equipe do projeto concluído é quem avalia e é
+-   Após concluído, a equipe fica congelada: ninguém assume ou deixa stack,
+    nem o ADMIN. A equipe do projeto concluído é quem avalia e é
     avaliada no ciclo de feedback (`feedback-reputacao.md`, seções 8 e 10.1).
 
 ------------------------------------------------------------------------
@@ -299,3 +304,5 @@ do projeto.
 17/12/2026: seção 5.2 — a edição identifica cada vaga pelo id: a mesma stack pode ter várias vagas, cada uma com a sua pessoa (#1102).
 
 17/12/2026: seção 6.2 — o projeto nasce sempre BUSCANDO e a edição não altera o status; a API descarta o `status` enviado na criação e na edição (#1022).
+
+18/12/2026: seção 5.3 — assumir uma vaga confere o projeto e a stack (#1047); a troca direta de stack (`PUT /api/stack-taken/[id]`) foi removida: trocar é deixar a vaga e assumir outra (#980).
