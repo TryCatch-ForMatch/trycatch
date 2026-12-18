@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import { PUT } from '@/app/api/team-project/[id]/route';
+import { DELETE, PUT } from '@/app/api/team-project/[id]/route';
 import { MESSAGES } from '@/constants/messages';
 import { checkAuth } from '@/lib/check-auth';
 import { checkProjectStatus } from '@/lib/check-project-status';
@@ -16,10 +16,15 @@ jest.mock('@/lib/prisma', () => ({
     project: {
       findUnique: jest.fn(),
       update: jest.fn(),
+      delete: jest.fn(),
+    },
+    projectSkill: {
+      deleteMany: jest.fn(),
     },
     projectStack: {
       create: jest.fn(),
       delete: jest.fn(),
+      deleteMany: jest.fn(),
       findMany: jest.fn(),
       update: jest.fn(),
     },
@@ -93,6 +98,25 @@ const authorizeOwner = () => {
     },
   });
 };
+
+const authorizeAs = (who: 'owner' | 'admin') => {
+  (checkAuth as jest.Mock).mockResolvedValue({
+    authorized: true,
+    session: {
+      user:
+        who === 'owner'
+          ? { id: ownerId, role: 'USER' }
+          : { id: 'admin-1', role: 'ADMIN' },
+    },
+  });
+};
+
+const completedProject = () =>
+  existingProject({
+    status: ProjectStatus.CONCLUIDO,
+    completedAt: new Date('2026-12-01T00:00:00.000Z'),
+    stacksTaken: [{ id: 'stack-taken-1' }],
+  });
 
 describe('PUT /api/team-project/[id]', () => {
   beforeEach(() => {
@@ -323,5 +347,133 @@ describe('PUT /api/team-project/[id]', () => {
     expect(response.status).toBe(200);
     expect(checkProjectStatus).toHaveBeenCalledWith(projectId);
     expect(body.status).toBe(ProjectStatus.EM_ANDAMENTO);
+  });
+
+  describe('projeto concluído tem as vagas congeladas (#985)', () => {
+    beforeEach(() => {
+      (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+        completedProject()
+      );
+    });
+
+    it.each([
+      ['remover uma vaga', [{ id: 'project-stack-1', stackId: 'stack-1' }]],
+      [
+        'adicionar uma vaga',
+        [
+          { id: 'project-stack-1', stackId: 'stack-1' },
+          { id: 'project-stack-2', stackId: 'stack-2' },
+          { id: null, stackId: 'stack-3' },
+        ],
+      ],
+      [
+        'mudar o percentual de uma vaga',
+        [
+          { id: 'project-stack-1', stackId: 'stack-1', percentage: 50 },
+          { id: 'project-stack-2', stackId: 'stack-2', percentage: 50 },
+        ],
+      ],
+      ['enviar a edição sem as vagas', undefined],
+    ])('recusa %s, para o owner e para o ADMIN', async (_case, stacks) => {
+      for (const who of ['owner', 'admin'] as const) {
+        jest.clearAllMocks();
+        authorizeAs(who);
+        (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+          completedProject()
+        );
+
+        const response = (await PUT(
+          createRequest({ ...validPayload, stacks }),
+          createContext()
+        ))!;
+        const body = await response.json();
+
+        expect(response.status).toBe(400);
+        expect(body.message).toBe(MESSAGES.PROJECT.COMPLETED_STACKS_LOCKED);
+        expect(prisma.$transaction).not.toHaveBeenCalled();
+        expect(prisma.stackTaken.deleteMany).not.toHaveBeenCalled();
+      }
+    });
+
+    it('continua editando os outros campos quando as vagas não mudam', async () => {
+      const response = (await PUT(
+        createRequest({
+          ...validPayload,
+          description: 'Descrição depois da conclusão.',
+          stacks: [
+            { id: 'project-stack-1', stackId: 'stack-1' },
+            { id: 'project-stack-2', stackId: 'stack-2' },
+          ],
+        }),
+        createContext()
+      ))!;
+
+      expect(response.status).toBe(200);
+      const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+      expect(data.description).toBe('Descrição depois da conclusão.');
+      expect(prisma.projectStack.findMany).not.toHaveBeenCalled();
+      expect(prisma.projectStack.delete).not.toHaveBeenCalled();
+      expect(prisma.stackTaken.deleteMany).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('DELETE /api/team-project/[id]', () => {
+  const remove = async () =>
+    (await DELETE({} as NextRequest, createContext()))!;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it.each(['owner', 'admin'] as const)(
+    'recusa excluir projeto concluído, mesmo para o %s (#985)',
+    async (who) => {
+      authorizeAs(who);
+      (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+        completedProject()
+      );
+
+      const response = await remove();
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body.message).toBe(MESSAGES.PROJECT.COMPLETED_CANNOT_DELETE);
+      expect(prisma.projectSkill.deleteMany).not.toHaveBeenCalled();
+      expect(prisma.projectStack.deleteMany).not.toHaveBeenCalled();
+      expect(prisma.project.delete).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([ProjectStatus.BUSCANDO, ProjectStatus.EM_ANDAMENTO])(
+    'o owner exclui projeto %s',
+    async (status) => {
+      authorizeAs('owner');
+      (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+        existingProject({ status })
+      );
+
+      const response = await remove();
+
+      expect(response.status).toBe(200);
+      expect(prisma.project.delete).toHaveBeenCalledWith({
+        where: { id: projectId },
+      });
+    }
+  );
+
+  it('responde 403 a quem não é owner nem ADMIN antes de olhar o status', async () => {
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'outra-pessoa', role: 'USER' } },
+    });
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue(
+      completedProject()
+    );
+
+    const response = await remove();
+
+    expect(response.status).toBe(403);
+    expect(prisma.project.delete).not.toHaveBeenCalled();
   });
 });

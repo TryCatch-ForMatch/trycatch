@@ -167,8 +167,8 @@ descrição (#557), a tela de edição controlada (#559) e os testes (#560).
 **Bugs e ajustes abertos:**
 
 - #979 — esconder "Entrar" e "Sair" das stacks em projeto concluído;
-- #985 — projeto concluído ainda muda de equipe e pode ser excluído pela
-  rota do projeto.
+- #1112 — projeto sem vagas vai sozinho para "Em produção" no recálculo de
+  status.
 
 Desde 11/12/2026, o valor do projeto e o percentual das stacks estão fora da
 interface e não são exigidos. As colunas continuam no banco (motivo e condições
@@ -327,3 +327,4 @@ documento de produto novo; ao descobrir divergência.
 | 18/12/2026 | Portfólio: geração do `username` no cadastro concluída (#617, #1129); falta só a edição (#618) |
 | 18/12/2026 | Projetos em equipe: assumir uma vaga confere se ela é do projeto e da stack informados, inclusive na designação pelo ADMIN (#1047) |
 | 18/12/2026 | Projetos em equipe: rota de troca de stack (`PUT /api/stack-taken/[id]`) removida, porque a interface não a usava e ela não conferia a vaga (#980); trocar é deixar a vaga e assumir outra |
+| 18/12/2026 | Projetos em equipe: projeto concluído não muda as vagas pela edição e não pode ser excluído, nem pelo ADMIN (#985) |
