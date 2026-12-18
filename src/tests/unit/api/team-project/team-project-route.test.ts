@@ -213,6 +213,20 @@ describe('POST /api/team-project', () => {
     expect(prisma.project.create).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['sem `stacks`', undefined],
+    ['com `stacks` vazio', []],
+  ])('recusa criar projeto %s (#1112)', async (_case, stacks) => {
+    const response = (await POST(
+      createRequest({ ...validPayload, stacks })
+    )) as Response;
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body.message).toBe(MESSAGES.GENERAL.INVALID_DATA);
+    expect(prisma.project.create).not.toHaveBeenCalled();
+  });
+
   it('deve bloquear stack com percentual fora do intervalo permitido', async () => {
     const response = (await POST(
       createRequest({

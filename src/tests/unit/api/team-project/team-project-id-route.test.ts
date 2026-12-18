@@ -349,6 +349,26 @@ describe('PUT /api/team-project/[id]', () => {
     expect(body.status).toBe(ProjectStatus.EM_ANDAMENTO);
   });
 
+  it.each([
+    ['sem `stacks`', undefined],
+    ['com `stacks` vazio', []],
+  ])(
+    'recusa a edição %s e não apaga nenhuma vaga (#1112)',
+    async (_case, stacks) => {
+      const response = (await PUT(
+        createRequest({ ...validPayload, stacks }),
+        createContext()
+      ))!;
+      const body = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(body.message).toBe(MESSAGES.GENERAL.INVALID_DATA);
+      expect(prisma.$transaction).not.toHaveBeenCalled();
+      expect(prisma.projectStack.delete).not.toHaveBeenCalled();
+      expect(prisma.stackTaken.deleteMany).not.toHaveBeenCalled();
+    }
+  );
+
   describe('projeto concluído tem as vagas congeladas (#985)', () => {
     beforeEach(() => {
       (prisma.project.findUnique as jest.Mock).mockResolvedValue(
@@ -373,7 +393,6 @@ describe('PUT /api/team-project/[id]', () => {
           { id: 'project-stack-2', stackId: 'stack-2', percentage: 50 },
         ],
       ],
-      ['enviar a edição sem as vagas', undefined],
     ])('recusa %s, para o owner e para o ADMIN', async (_case, stacks) => {
       for (const who of ['owner', 'admin'] as const) {
         jest.clearAllMocks();

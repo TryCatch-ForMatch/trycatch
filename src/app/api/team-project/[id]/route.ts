@@ -41,7 +41,9 @@ const updateProjectSchema = z.object({
         percentage: z.number().min(0).max(100).optional(),
       })
     )
-    .optional(),
+    // Como no formulário. Sem esta regra, uma edição sem `stacks` apagava
+    // todas as vagas e quem as assumiu (#1112).
+    .min(1, 'Selecione pelo menos uma stack.'),
 });
 
 type StructuralProjectState = {
@@ -307,10 +309,7 @@ export async function PUT(
     const { name, description, deadline, totalValue, skills, stacks, github } =
       parse.data;
 
-    const { invalidIds } = planProjectStackChanges(
-      existing.stacks,
-      stacks ?? []
-    );
+    const { invalidIds } = planProjectStackChanges(existing.stacks, stacks);
     if (invalidIds.length > 0) {
       return buildResponse({
         success: false,
@@ -326,7 +325,7 @@ export async function PUT(
     // avaliada no ciclo de feedback. As vagas não mudam (nem para o ADMIN);
     // os outros campos continuam editáveis (#985).
     const isCompleted = existing.status === ProjectStatus.CONCLUIDO;
-    if (isCompleted && !hasSameStacks(existing.stacks, stacks ?? [])) {
+    if (isCompleted && !hasSameStacks(existing.stacks, stacks)) {
       return buildResponse({
         success: false,
         message: MESSAGES.PROJECT.COMPLETED_STACKS_LOCKED,
@@ -371,7 +370,7 @@ export async function PUT(
 
     const updated = await prisma.$transaction(async (tx) => {
       if (!isCompleted) {
-        await applyProjectStackChanges(tx, projectId, stacks ?? []);
+        await applyProjectStackChanges(tx, projectId, stacks);
       }
 
       return tx.project.update({

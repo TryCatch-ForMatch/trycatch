@@ -121,6 +121,24 @@ describe('checkProjectStatus', () => {
     );
   });
 
+  it('não promove projeto sem nenhuma vaga (#1112)', async () => {
+    (prisma.stackTaken.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue({
+      status: ProjectStatus.BUSCANDO,
+    });
+    (prisma.projectStack.count as jest.Mock).mockResolvedValue(0);
+    (prisma.stackTaken.count as jest.Mock).mockResolvedValue(0);
+
+    const result = await checkProjectStatus('project-sem-vagas');
+
+    expect(result).toEqual({
+      totalProjectStack: 0,
+      totalStackTaken: 0,
+      newStatus: ProjectStatus.BUSCANDO,
+    });
+    expect(prisma.project.update).not.toHaveBeenCalled();
+  });
+
   it('deve registrar manutenção quando o status não mudar', async () => {
     (prisma.stackTaken.findFirst as jest.Mock).mockResolvedValue(null);
     (prisma.project.findUnique as jest.Mock).mockResolvedValue({

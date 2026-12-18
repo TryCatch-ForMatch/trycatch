@@ -73,10 +73,13 @@ export async function checkProjectStatus(projectId: string) {
   // assumidas, BUSCANDO vira EM_ANDAMENTO. Um projeto EM_ANDAMENTO não volta
   // para BUSCANDO quando sobra vaga, porque o owner ou o ADMIN podem iniciar a
   // produção com a equipe incompleta (gestão de projetos, seção 6.2).
+  // Sem nenhuma vaga não há equipe: 0 de 0 não conta como "todas assumidas"
+  // (#1112).
   let newStatus = project.status;
 
   if (
     project.status === ProjectStatus.BUSCANDO &&
+    totalProjectStack > 0 &&
     totalStackTaken === totalProjectStack
   ) {
     newStatus = ProjectStatus.EM_ANDAMENTO;
