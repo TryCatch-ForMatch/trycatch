@@ -50,7 +50,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const parsed = contactSchema.safeParse(await request.json());
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: 'Dados inválidos' }, { status: 400 });
+    }
+
+    const parsed = contactSchema.safeParse(body);
 
     if (!parsed.success) {
       return NextResponse.json({ error: 'Dados inválidos' }, { status: 400 });
@@ -69,7 +76,7 @@ export async function POST(request: NextRequest) {
         <strong>Nome:</strong> ${escapeHtml(name)}<br/>
         ${validEmail ? `<strong>E-mail:</strong> ${escapeHtml(validEmail)}<br/><br/>` : ''}
         <strong>Mensagem:</strong><br/>
-        ${escapeHtml(message).replace(/\r?\n/g, '<br/>')}
+        ${escapeHtml(message).replace(/\r\n|\r|\n/g, '<br/>')}
       `,
     };
 

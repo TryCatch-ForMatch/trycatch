@@ -99,6 +99,27 @@ describe('POST /api/contact — conteúdo e limites', () => {
     expect(html).not.toContain('<i>');
   });
 
+  it.each([
+    ['\\n', 'a\nb'],
+    ['\\r\\n', 'a\r\nb'],
+    ['\\r', 'a\rb'],
+  ])('mantém a quebra de linha %s da mensagem', async (_quebra, message) => {
+    await POST(request({ ...baseBody, message }));
+
+    expect(sentOptions().html).toContain('a<br/>b');
+  });
+
+  it('responde 400 quando o corpo não é JSON', async () => {
+    const response = await POST({
+      json: async () => {
+        throw new SyntaxError('Unexpected token');
+      },
+    } as unknown as NextRequest);
+
+    expect(response.status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it('não mostra no corpo um e-mail inválido', async () => {
     await POST(request({ ...baseBody, email: '<b>não</b>' }));
 
