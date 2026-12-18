@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import {
   useInfiniteQuery,
   keepPreviousData,
@@ -22,8 +22,8 @@ export interface UseInfiniteScrollOptions<T> {
   // Função que busca uma página. Recebe o cursor da próxima página
   // (undefined na primeira carga) e retorna a resposta paginada.
   fetcher: (cursor: string | undefined) => Promise<InfiniteScrollPage<T>>;
-  // Quantos px do fundo do container devem disparar o próximo fetch.
-  // Default: 400px
+  // Quantos px antes de o fim da lista aparecer na tela o próximo fetch
+  // começa. Default: 400px
   scrollThreshold?: number;
   // Quantos itens buscar por página. Default: 20
   take?: number;
@@ -40,10 +40,9 @@ export interface UseInfiniteScrollResult<T> {
   isFetchingNextPage: boolean;
   // Se há mais páginas disponíveis
   hasNextPage: boolean;
-  // Ref para ser passado ao container scrollável
-  containerRef: React.RefObject<HTMLDivElement | null>;
-  // Chame no onScroll do container para disparar o próximo fetch
-  fetchMoreOnBottomReached: (el: HTMLDivElement | null) => void;
+  // Ref do marcador no fim da lista. Quando ele chega perto da tela, a
+  // próxima página é buscada. A lista usa a rolagem do navegador (#1097).
+  sentinelRef: (el: HTMLDivElement | null) => void;
   // Erro, se houver
   error: Error | null;
 }
@@ -65,7 +64,7 @@ export function useInfiniteScroll<T>({
   scrollThreshold = 400,
   enabled = true,
 }: UseInfiniteScrollOptions<T>): UseInfiniteScrollResult<T> {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
 
   const {
     data,
@@ -97,37 +96,43 @@ export function useInfiniteScroll<T>({
   // Achata todas as páginas em um único array
   const flatData: T[] = data?.pages.flatMap((page) => page.data.items) ?? [];
 
-  // Dispara fetchNextPage quando o usuário chega próximo ao final do container
-  const fetchMoreOnBottomReached = useCallback(
-    (el: HTMLDivElement | null) => {
-      if (!el) return;
-      const { scrollHeight, scrollTop, clientHeight } = el;
-      const distanceToBottom = scrollHeight - scrollTop - clientHeight;
+  // Quantas páginas já chegaram — muda a cada página nova, mesmo quando a
+  // resposta volta tão rápido que o estado "carregando" nem é renderizado.
+  const loadedPages = data?.pages.length ?? 0;
 
-      if (
-        distanceToBottom < scrollThreshold &&
-        !isFetchingNextPage &&
-        hasNextPage
-      ) {
-        fetchNextPage();
-      }
-    },
-    [fetchNextPage, isFetchingNextPage, hasNextPage, scrollThreshold]
-  );
-
-  // Verifica na montagem — necessário quando o container já tem menos
-  // itens do que a altura visível (ex: primeira carga com poucos resultados)
+  // Observa o marcador no fim da lista. O observador é recriado a cada página
+  // carregada: se o marcador ainda estiver visível (poucos itens na tela), a
+  // próxima página é buscada logo em seguida.
   useEffect(() => {
-    fetchMoreOnBottomReached(containerRef.current);
-  }, [fetchMoreOnBottomReached]);
+    if (!sentinel || !hasNextPage || isFetchingNextPage) return;
+    if (typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: `0px 0px ${scrollThreshold}px 0px` }
+    );
+
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [
+    sentinel,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    scrollThreshold,
+    loadedPages,
+  ]);
 
   return {
     flatData,
     isLoading,
     isFetchingNextPage,
-    hasNextPage,
-    containerRef,
-    fetchMoreOnBottomReached,
+    hasNextPage: hasNextPage ?? false,
+    sentinelRef: setSentinel,
     error: error as Error | null,
   };
 }

@@ -125,7 +125,9 @@ descarta o `status` enviado na criação e na edição.
 trabalhar antes de estar completa.
 
 -   O projeto passa de BUSCANDO para EM_ANDAMENTO sozinho quando todas as
-    stacks são assumidas.
+    stacks são assumidas. Projeto sem nenhuma stack não forma equipe e não
+    avança sozinho; por isso a criação e a edição exigem pelo menos uma
+    stack, como o formulário (#1112).
 -   O owner ou o ADMIN também podem iniciar a produção pelo botão "Iniciar
     produção", no detalhe do projeto, desde que pelo menos uma stack esteja
     assumida.
@@ -153,6 +155,10 @@ trabalhar antes de estar completa.
 -   Após concluído, a equipe fica congelada: ninguém assume ou deixa stack,
     nem o ADMIN. A equipe do projeto concluído é quem avalia e é
     avaliada no ciclo de feedback (`feedback-reputacao.md`, seções 8 e 10.1).
+    Pelo mesmo motivo, a edição não muda as vagas (os outros campos
+    continuam editáveis) e o projeto não pode ser excluído, por ninguém: ele
+    sustenta o feedback e o portfólio de quem participou (seção 13 do
+    `feedback-reputacao.md`) (#985).
 
 ------------------------------------------------------------------------
 
@@ -306,3 +312,7 @@ do projeto.
 17/12/2026: seção 6.2 — o projeto nasce sempre BUSCANDO e a edição não altera o status; a API descarta o `status` enviado na criação e na edição (#1022).
 
 18/12/2026: seção 5.3 — assumir uma vaga confere o projeto e a stack (#1047); a troca direta de stack (`PUT /api/stack-taken/[id]`) foi removida: trocar é deixar a vaga e assumir outra (#980).
+
+18/12/2026: seção 6.2 — projeto concluído não muda as vagas pela edição e não pode ser excluído, nem pelo ADMIN (#985).
+
+18/12/2026: seção 6.2 — projeto sem stacks não vai sozinho para EM_ANDAMENTO, e a criação e a edição exigem pelo menos uma stack (#1112).

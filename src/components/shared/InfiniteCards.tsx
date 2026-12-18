@@ -10,19 +10,12 @@ export interface InfiniteCardsProps<T> {
   // Renderiza cada item — você controla o design do card
   renderItem: (item: T, index: number) => React.ReactNode;
 
-  // Ref do container scrollável (do useInfiniteScroll)
-  containerRef: React.RefObject<HTMLDivElement | null>;
-
-  // Callback de scroll (dispara fetchMoreOnBottomReached)
-  onScroll: (e: React.UIEvent<HTMLDivElement>) => void;
+  // Ref do marcador no fim da lista (sentinelRef do useInfiniteScroll)
+  sentinelRef: (el: HTMLDivElement | null) => void;
 
   // Estados de loading
   isLoading?: boolean;
   isFetchingNextPage?: boolean;
-
-  // Altura máxima do container com scroll. Default: '80vh'
-  // Use 'none' para scroll da página inteira
-  height?: string;
 
   // Colunas do grid. Default: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
   gridClassName?: string;
@@ -40,26 +33,25 @@ export interface InfiniteCardsProps<T> {
   keyExtractor?: (item: T, index: number) => string;
 }
 
-// Grid de cards com scroll infinito.
+// Grid de cards com scroll infinito pela rolagem do navegador: não há caixa
+// com rolagem própria. A próxima página carrega quando o marcador no fim da
+// lista chega perto da tela (#1097).
 // Sem virtualização — cards têm altura variável e são poucos por página.
 //
 // Uso básico:
 //   <InfiniteCards
 //     data={flatData}
-//     containerRef={containerRef}
+//     sentinelRef={sentinelRef}
 //     isFetchingNextPage={isFetchingNextPage}
 //     isLoading={isLoading}
-//     onScroll={(e) => fetchMoreOnBottomReached(e.currentTarget)}
 //     renderItem={(item) => <PortfolioCard portfolio={item} />}
 //   />
 export function InfiniteCards<T>({
   data,
   renderItem,
-  containerRef,
-  onScroll,
+  sentinelRef,
   isLoading = false,
   isFetchingNextPage = false,
-  height = '80vh',
   gridClassName = 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
   emptyState,
   errorState,
@@ -104,32 +96,39 @@ export function InfiniteCards<T>({
   }
 
   return (
-    <div className={`relative ${className}`}>
-      <div
-        ref={containerRef}
-        onScroll={onScroll}
-        style={height !== 'none' ? { height, overflowY: 'auto' } : undefined}
-        className="w-full"
-      >
-        <div className={`grid gap-4 ${gridClassName} p-1`}>
-          {data.map((item, index) => (
-            <React.Fragment
-              key={keyExtractor ? keyExtractor(item, index) : index}
-            >
-              {renderItem(item, index)}
-            </React.Fragment>
+    <div
+      data-testid="infinite-cards"
+      className={`relative w-full ${className}`}
+    >
+      <div className={`grid gap-4 ${gridClassName} p-1`}>
+        {data.map((item, index) => (
+          <React.Fragment
+            key={keyExtractor ? keyExtractor(item, index) : index}
+          >
+            {renderItem(item, index)}
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* Esqueletos enquanto a próxima página carrega */}
+      {isFetchingNextPage && (
+        <div
+          role="status"
+          aria-label="Carregando mais itens"
+          className={`grid gap-4 ${gridClassName} mt-4 p-1`}
+        >
+          {Array.from({ length: 3 }).map((_, i) => (
+            <SkeletonCard key={`skeleton-${i}`} />
           ))}
         </div>
+      )}
 
-        {/* Sentinel de loading no fundo */}
-        {isFetchingNextPage && (
-          <div className={`grid gap-4 ${gridClassName} mt-4 p-1`}>
-            {Array.from({ length: 3 }).map((_, i) => (
-              <SkeletonCard key={`skeleton-${i}`} />
-            ))}
-          </div>
-        )}
-      </div>
+      {/* Marcador do fim da lista: ao chegar perto da tela, carrega mais */}
+      <div
+        ref={sentinelRef}
+        aria-hidden="true"
+        data-testid="infinite-sentinel"
+      />
     </div>
   );
 }

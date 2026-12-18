@@ -91,6 +91,10 @@ export const MESSAGES = {
     DELETED: 'Projeto removido com sucesso.',
     FETCH_SUCCESS: 'Projetos carregados com sucesso.',
     INTERNAL_ERROR: 'Erro interno ao processar projeto.',
+    COMPLETED_STACKS_LOCKED:
+      'Este projeto foi concluído: as vagas não podem mais ser alteradas.',
+    COMPLETED_CANNOT_DELETE:
+      'Este projeto foi concluído e não pode ser excluído: ele sustenta as avaliações e o portfólio de quem participou.',
   },
   PROJECT_SKILL: {
     NOT_FOUND: 'Associação de skill ao projeto não encontrada.',

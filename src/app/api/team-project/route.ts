@@ -32,7 +32,8 @@ const createProjectSchema = z.object({
         percentage: z.number().min(0).max(100).default(0),
       })
     )
-    .optional(),
+    // Como no formulário: projeto sem vaga não forma equipe (#1112).
+    .min(1, 'Selecione pelo menos uma stack.'),
   github: z.string().url('URL inválida').optional().or(z.literal('')),
 });
 

@@ -26,14 +26,8 @@ export default function PortfoliosPage() {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }
 
-  const {
-    containerRef,
-    error,
-    fetchMoreOnBottomReached,
-    flatData,
-    isFetchingNextPage,
-    isLoading,
-  } = usePortfoliosInfiniteScroll(filters);
+  const { error, flatData, isFetchingNextPage, isLoading, sentinelRef } =
+    usePortfoliosInfiniteScroll(filters);
 
   return (
     <main className="container mx-auto space-y-6 px-4 py-8">
@@ -80,8 +74,7 @@ export default function PortfoliosPage() {
 
       <InfiniteCards<PortfolioSummaryItem>
         data={flatData}
-        containerRef={containerRef}
-        onScroll={(e) => fetchMoreOnBottomReached(e.currentTarget)}
+        sentinelRef={sentinelRef}
         isLoading={isLoading}
         isFetchingNextPage={isFetchingNextPage}
         keyExtractor={(item) => item.username}
