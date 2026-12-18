@@ -51,10 +51,10 @@ Com o projeto em `CONCLUIDO`, a equipe fica congelada (#985), inclusive para o
 `ADMIN`:
 
 - `PUT /api/team-project/:id` recusa mudar as vagas (adicionar, remover, trocar
-  a stack ou mudar o percentual, e também enviar a edição sem `stacks`) com
-  **400** e `MESSAGES.PROJECT.COMPLETED_STACKS_LOCKED`. Os outros campos
-  continuam editáveis: enviando as mesmas vagas, a edição passa e nenhuma vaga
-  nem `StackTaken` é tocada.
+  a stack ou mudar o percentual) com **400** e
+  `MESSAGES.PROJECT.COMPLETED_STACKS_LOCKED`. Os outros campos continuam
+  editáveis: enviando as mesmas vagas, a edição passa e nenhuma vaga nem
+  `StackTaken` é tocada.
 - `DELETE /api/team-project/:id` recusa com **400** e
   `MESSAGES.PROJECT.COMPLETED_CANNOT_DELETE`.
 
@@ -65,3 +65,16 @@ equipe ou excluir o projeto apagaria a reputação de outras pessoas
 
 A verificação de permissão vem antes: quem não é owner nem `ADMIN` recebe
 **403**, sem saber o status do projeto.
+
+---
+
+## 🧩 Pelo menos uma stack
+
+`POST /api/team-project` e `PUT /api/team-project/:id` exigem `stacks` com pelo
+menos uma vaga, como o formulário. Sem isso, respondem **400** com
+`MESSAGES.GENERAL.INVALID_DATA`.
+
+**Por quê:** projeto sem vaga não forma equipe. Antes, ele ia sozinho para
+`EM_ANDAMENTO` no recálculo (0 vagas assumidas de 0), e uma edição sem `stacks`
+apagava todas as vagas e quem as tinha assumido (#1112). O recálculo
+(`checkProjectStatus`) também só promove quando há pelo menos uma vaga.
