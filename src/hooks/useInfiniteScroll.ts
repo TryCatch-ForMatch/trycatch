@@ -96,6 +96,10 @@ export function useInfiniteScroll<T>({
   // Achata todas as páginas em um único array
   const flatData: T[] = data?.pages.flatMap((page) => page.data.items) ?? [];
 
+  // Quantas páginas já chegaram — muda a cada página nova, mesmo quando a
+  // resposta volta tão rápido que o estado "carregando" nem é renderizado.
+  const loadedPages = data?.pages.length ?? 0;
+
   // Observa o marcador no fim da lista. O observador é recriado a cada página
   // carregada: se o marcador ainda estiver visível (poucos itens na tela), a
   // próxima página é buscada logo em seguida.
@@ -120,6 +124,7 @@ export function useInfiniteScroll<T>({
     isFetchingNextPage,
     fetchNextPage,
     scrollThreshold,
+    loadedPages,
   ]);
 
   return {

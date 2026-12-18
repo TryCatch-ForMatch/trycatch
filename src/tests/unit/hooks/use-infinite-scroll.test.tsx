@@ -83,6 +83,27 @@ describe('useInfiniteScroll (#1097)', () => {
     expect(fetcher).toHaveBeenLastCalledWith('cursor-2');
   });
 
+  it('volta a observar depois de cada página, mesmo sem ver o "carregando"', async () => {
+    const fetcher = jest
+      .fn()
+      .mockResolvedValueOnce(page(['a'], 'cursor-2'))
+      .mockResolvedValueOnce(page(['b'], 'cursor-3'));
+
+    const { result } = await renderWithSentinel(fetcher);
+    const firstObserver = latestObserver();
+
+    // A página chega dentro do mesmo act: o estado "carregando" nunca chega
+    // a ser renderizado, como quando a resposta volta muito rápido.
+    await act(async () => {
+      firstObserver.callback([{ isIntersecting: true }]);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(result.current.flatData).toEqual(['a', 'b']);
+    expect(latestObserver()).not.toBe(firstObserver);
+    expect(firstObserver.disconnect).toHaveBeenCalled();
+  });
+
   it('não busca enquanto o fim da lista está fora da tela', async () => {
     const fetcher = jest.fn().mockResolvedValueOnce(page(['a'], 'cursor-2'));
 
