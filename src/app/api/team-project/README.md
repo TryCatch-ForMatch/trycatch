@@ -22,14 +22,14 @@ Permite criar, listar, atualizar, excluir, contar e resumir projetos cadastrados
 | Método   | Rota                          | Descrição                                         | Campos principais                                 |
 |----------|-------------------------------|---------------------------------------------------|---------------------------------------------------|
 | GET      | `/api/team-project`           | Lista todos os projetos                           | `id`, `name`, `description`, `deadline`, `skills`, `stacks`, `ownerId`, `totalValue`, `status`, `createdAt` |
-| POST     | `/api/team-project`           | Cria um novo projeto                              | `name`, `description`, `deadline`, `skills`, `stacks`, `ownerId`, `totalValue`, `status`                    |
+| POST     | `/api/team-project`           | Cria um novo projeto, sempre como `BUSCANDO`      | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `github`                               |
 | GET      | `/api/team-project/:id`       | Busca um projeto específico pelo ID               | `id`, `name`, `description`, `deadline`, `skills`, `stacks`, `ownerId`, `totalValue`, `status`, `createdAt` |
-| PUT      | `/api/team-project/:id`       | Atualiza um projeto existente                     | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `status`                               |
+| PUT      | `/api/team-project/:id`       | Atualiza um projeto existente, sem mudar o status | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `github`                               |
 | DELETE   | `/api/team-project/:id`       | Remove um projeto pelo ID                         | -                                                 |
 | GET      | `/api/team-project/count`     | Retorna a quantidade total de projetos            | `count`                                           |
 | GET      | `/api/team-project/summary`   | Retorna um resumo dos projetos                    | `id`, `name`, `description`, `deadline`, `skills`, `stack-status (stacksFilled, stacksTotal)`,  |
 | GET      | `/api/team-project/user`      | Projetos criados e assumidos pela pessoa logada (`dashboard.service.ts`) | `createdProjects`, `joinedProjects`, cada um com `id`, `name`, `description`, `deadline`, `status`, `skills`, `stacksFilled`, `stacksTotal` |
-| PATCH    | `/api/team-project/user`      | Conclui um projeto `EM_ANDAMENTO` com todas as stacks assumidas (só o owner) | `id`, `status` (`CONCLUIDO`)                      |
+| PATCH    | `/api/team-project/user`      | Inicia a produção (`BUSCANDO` → `EM_ANDAMENTO`) ou conclui (`EM_ANDAMENTO` → `CONCLUIDO`); owner ou ADMIN | `id`, `status` (`EM_ANDAMENTO` ou `CONCLUIDO`) |
 
 **Campos principais:**
 - `id`: Identificador do projeto
@@ -40,5 +40,5 @@ Permite criar, listar, atualizar, excluir, contar e resumir projetos cadastrados
 - `stack`: Stacks do projeto
 - `ownerId`: ID do usuário proprietário
 - `totalValue`: Valor total do projeto
-- `status`: Status do projeto (ex: ativo, concluído)
+- `status`: Status do projeto (`BUSCANDO`, `EM_ANDAMENTO` ou `CONCLUIDO`). Só muda pelo `PATCH /api/team-project/user` e pelo recálculo automático (`checkProjectStatus`); a criação e a edição descartam o `status` enviado.
 - `createdAt`: Data de criação do projeto

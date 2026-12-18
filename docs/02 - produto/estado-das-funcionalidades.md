@@ -39,7 +39,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Autenticação e sessão | 🟢 | — | [permissoes.md](permissoes-papeis/permissoes.md) |
 | Convites | 🟢 | — | [invite.md](convite/invite.md) |
 | Solicitação de convite | 🟢 | — | [invite-request.md](convite/invite-request.md) |
-| Skills | 🟡 | Bug nas skills do perfil: o cadastro grava para qualquer pessoa e a exclusão recusa todo pedido (#1048) | [gestao-skills.md](skills/gestao-skills.md) |
+| Skills | 🟢 | — | [gestao-skills.md](skills/gestao-skills.md) |
 | Tech stacks | 🟢 | — | [gestao-stacks.md](tech-stacks/gestao-stacks.md) |
 | Painel administrativo | 🟢 | Moderação de feedback (escopo novo) | [painel-administrativo.md](adminstrativo/painel-administrativo.md) |
 | Perfil de usuário | 🟢 | — | [perfis-usuario.md](usuario/perfis-usuario.md) |
@@ -169,8 +169,6 @@ descrição (#557), a tela de edição controlada (#559) e os testes (#560).
 - #979 — esconder "Entrar" e "Sair" das stacks em projeto concluído;
 - #985 — projeto concluído ainda muda de equipe e pode ser excluído pela
   rota do projeto;
-- #1022 — criar e editar projeto aceitam o status enviado e contornam as
-  regras de mudança de status;
 - #1047 — assumir uma vaga aceita vaga de outro projeto ou de stack diferente.
 
 Desde 11/12/2026, o valor do projeto e o percentual das stacks estão fora da
@@ -325,3 +323,5 @@ documento de produto novo; ao descobrir divergência.
 | 14/12/2026 | Skills: `useSkills` reescrito com TanStack Query (#861, PR #1045); Skills passa a 🟡 pelo bug #1048 |
 | 14/12/2026 | Projetos em equipe: bugs abertos listados na seção 5 (#979, #985, #1021, #1022, #1047) |
 | 17/12/2026 | Projetos em equipe: rotas `/api/project-stack` removidas, porque a interface não as usava e não conferiam o owner (#1021); as stacks do projeto são alteradas só pela edição do projeto |
+| 17/12/2026 | Skills volta a 🟢: as rotas de escrita de `/api/user-skill` conferem o dono, e o ADMIN altera as skills de qualquer pessoa (#1048) |
+| 17/12/2026 | Projetos em equipe: criar e editar projeto não alteram mais o status; ele só muda por iniciar a produção, concluir e o recálculo automático (#1022) |

@@ -1,12 +1,12 @@
 'use client';
 
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { InputField } from '@/components/ui/input-field';
 import { Card } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { AxiosError } from 'axios';
 
 export default function UIAssetUpload() {
   const [file, setFile] = useState<File | null>(null);
@@ -14,14 +14,17 @@ export default function UIAssetUpload() {
 
   async function handleUpload(e: React.FormEvent) {
     e.preventDefault();
-    if (!file) return toast.error('Selecione uma imagem.');
+
+    if (!file) {
+      return toast.error('Selecione uma imagem.');
+    }
 
     setLoading(true);
 
     try {
       const formData = new FormData();
       formData.append('file', file);
-      formData.append('folder', 'ui_assets'); // pasta no Cloudinary
+      formData.append('folder', 'ui_assets');
 
       const { data } = await apiTryCatch.post('/upload/ui-assets', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
@@ -34,16 +37,8 @@ export default function UIAssetUpload() {
       } else {
         toast.error('URL da imagem não retornada');
       }
-    } catch (err: unknown) {
-      if (err instanceof AxiosError) {
-        toast.error(err?.response?.data?.error || err.message);
-      } else if (err instanceof Error) {
-        // outros erros JS normais
-        toast.error(err.message);
-      } else {
-        // caso caia aqui, não sabemos o que é
-        toast.error('Erro desconhecido');
-      }
+    } catch (error: unknown) {
+      toast.error(getApiErrorMessage(error, 'Erro ao enviar imagem.'));
     } finally {
       setLoading(false);
     }
@@ -58,6 +53,7 @@ export default function UIAssetUpload() {
           accept="image/*"
           onChange={(e) => setFile(e.target.files?.[0] || null)}
         />
+
         <Button type="submit" disabled={loading} className="w-full">
           {loading ? 'Enviando...' : 'Enviar Imagem'}
         </Button>

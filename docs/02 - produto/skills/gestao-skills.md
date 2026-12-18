@@ -3,7 +3,7 @@
 Classificação: Documento de Produto / Funcionalidade\
 Camada: 2 --- Produto\
 **Status do documento:** Versão consolidada baseada no schema.prisma  
-**Status da implementação:** 🟡 parcial — CRUD no painel e vínculo com usuários e projetos prontos; bug aberto nas skills do perfil: o cadastro grava para qualquer pessoa e a exclusão recusa todo pedido (#1048)  
+**Status da implementação:** 🟢 pronto — CRUD no painel e vínculo com usuários e projetos  
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
 
 ------------------------------------------------------------------------
@@ -36,7 +36,9 @@ Representa uma habilidade específica.
 Campos: 
 - id 
 - name (único) 
-- iconUrl 
+- iconUrl: informado no cadastro ou, se vier vazio, buscado no devicon pelo
+  nome. A busca só acontece quando o nome tem apenas letras, números e hífen
+  (ex.: `react`, `vue-3`); nos outros casos, a skill fica sem ícone. 
 - createdAt 
 - updatedAt
 
@@ -49,6 +51,10 @@ Relaciona usuário e habilidade.
 Permite: 
 - Construção do perfil técnico; 
 - Filtro de usuários por habilidade.
+
+Quem pode alterar:
+- Cada pessoa adiciona e remove só as próprias skills.
+- O ADMIN adiciona e remove skills de qualquer pessoa.
 
 ------------------------------------------------------------------------
 
@@ -81,4 +87,6 @@ Permite:
 
 ## 8. Histórico
 
-14/12/2026: status passa a 🟡 pelo bug #1048 nas skills do perfil.
+14/12/2026: status passa a 🟡 pelo bug #1048 nas skills do perfil.  
+17/12/2026: status volta a 🟢; as rotas de escrita de `/api/user-skill` conferem o dono, e o ADMIN altera as skills de qualquer pessoa (#1048).  
+17/12/2026: seção 3 — a busca do ícone no devicon só acontece com nome de letras, números e hífen (#1084).

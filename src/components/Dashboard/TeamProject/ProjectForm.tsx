@@ -66,8 +66,6 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
   const invalidateProjects = useInvalidateProjects();
   const user = useCurrentUser();
   const editId = editIdProp;
-  const [editingProject, setEditingProject] =
-    useState<ProjectDetailsType | null>(null);
   const [stackAssignments, setStackAssignments] = useState<StackAssignments>(
     {}
   );
@@ -108,7 +106,6 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
         description: data.description,
         deadline: data.deadline,
         github: data.github,
-        status: editingProject ? editingProject.status : 'BUSCANDO',
         skills: data.skills,
         stacks: data.stacks,
       };
@@ -150,7 +147,6 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
         const { data } = await apiTryCatch.get<ProjectDetailsType>(
           `/team-project/${editId}`
         );
-        setEditingProject(data);
         // Por vaga, e não por stack: duas vagas de Front-end podem ser de
         // pessoas diferentes (#1102).
         const assignments: StackAssignments = Object.fromEntries(

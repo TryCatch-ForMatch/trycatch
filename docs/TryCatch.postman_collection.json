@@ -851,7 +851,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"ownerId\": \"cmdj6hdg40000tvqw21c7c9p3\",\r\n  \"name\": \"Projeto Teste 2\",\r\n  \"description\": \"The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).\",\r\n  \"deadline\": \"2025-10-10T23:59:59.000Z\",\r\n  \"totalValue\": 20000,\r\n  \"status\": \"BUSCANDO\",\r\n  \"skills\": [\"cme3av7hz0004tvwoecmuhv29\", \"cme3awdde0007tvwoxr7yu268\", \"cme3awpxv0008tvwo76rs293b\"],\r\n  \"stacks\": [\r\n    { \"stackId\": \"cme3axfuo000ctvwoffengqh4\", \"percentage\": 60 },\r\n    { \"stackId\": \"cme3ax2r60009tvwox7l2htts\", \"percentage\": 20 },\r\n    { \"stackId\": \"cme3ax77n000atvwohdq4jz9s\", \"percentage\": 20 }\r\n  ]\r\n}",
+					"raw": "{\r\n  \"ownerId\": \"cmdj6hdg40000tvqw21c7c9p3\",\r\n  \"name\": \"Projeto Teste 2\",\r\n  \"description\": \"The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).\",\r\n  \"deadline\": \"2025-10-10T23:59:59.000Z\",\r\n  \"totalValue\": 20000,\r\n  \"skills\": [\"cme3av7hz0004tvwoecmuhv29\", \"cme3awdde0007tvwoxr7yu268\", \"cme3awpxv0008tvwo76rs293b\"],\r\n  \"stacks\": [\r\n    { \"stackId\": \"cme3axfuo000ctvwoffengqh4\", \"percentage\": 60 },\r\n    { \"stackId\": \"cme3ax2r60009tvwox7l2htts\", \"percentage\": 20 },\r\n    { \"stackId\": \"cme3ax77n000atvwohdq4jz9s\", \"percentage\": 20 }\r\n  ]\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -953,7 +953,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"ownerId\": \"cmcf12h0v0000tv34zjc5dfli\",\r\n  \"name\": \"Projeto Teste PUT\",\r\n  \"description\": \"Descrição detalhada do projeto\",\r\n  \"deadline\": \"2025-12-31T23:59:59.000Z\",\r\n  \"totalValue\": 10000,\r\n  \"status\": \"BUSCANDO\",\r\n  \"skills\": [\"cmcdxdnjs0001tvtwa4o3yumz\", \"cmcdxdrwe0002tvtw7i55o0qa\"],\r\n  \"stacks\": [\r\n    { \"stackId\": \"cmci11veu0000tvhcsuk30auj\", \"percentage\": 60 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 }\r\n  ]\r\n}",
+					"raw": "{\r\n  \"ownerId\": \"cmcf12h0v0000tv34zjc5dfli\",\r\n  \"name\": \"Projeto Teste PUT\",\r\n  \"description\": \"Descrição detalhada do projeto\",\r\n  \"deadline\": \"2025-12-31T23:59:59.000Z\",\r\n  \"totalValue\": 10000,\r\n  \"skills\": [\"cmcdxdnjs0001tvtwa4o3yumz\", \"cmcdxdrwe0002tvtw7i55o0qa\"],\r\n  \"stacks\": [\r\n    { \"stackId\": \"cmci11veu0000tvhcsuk30auj\", \"percentage\": 60 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 }\r\n  ]\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
@@ -983,7 +983,7 @@
 				"header": [],
 				"body": {
 					"mode": "raw",
-					"raw": "{\r\n  \"ownerId\": \"cmgy648os0001tvbg2msmeeva\",\r\n  \"name\": \"Projeto Teste Projetos do Usuário \",\r\n  \"description\": \"Descrição detalhada do projeto\",\r\n  \"deadline\": \"2025-12-31T23:59:59.000Z\",\r\n  \"totalValue\": 10000,\r\n  \"status\": \"BUSCANDO\",\r\n  \"skills\": [\"cmcdxdnjs0001tvtwa4o3yumz\", \"cmcdxdrwe0002tvtw7i55o0qa\"],\r\n  \"stacks\": [\r\n    { \"stackId\": \"cmci11veu0000tvhcsuk30auj\", \"percentage\": 60 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 }\r\n  ]\r\n}",
+					"raw": "{\r\n  \"ownerId\": \"cmgy648os0001tvbg2msmeeva\",\r\n  \"name\": \"Projeto Teste Projetos do Usuário \",\r\n  \"description\": \"Descrição detalhada do projeto\",\r\n  \"deadline\": \"2025-12-31T23:59:59.000Z\",\r\n  \"totalValue\": 10000,\r\n  \"skills\": [\"cmcdxdnjs0001tvtwa4o3yumz\", \"cmcdxdrwe0002tvtw7i55o0qa\"],\r\n  \"stacks\": [\r\n    { \"stackId\": \"cmci11veu0000tvhcsuk30auj\", \"percentage\": 60 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 },\r\n    { \"stackId\": \"cmci124jp0001tvhcbkukph14\", \"percentage\": 20 }\r\n  ]\r\n}",
 					"options": {
 						"raw": {
 							"language": "json"
