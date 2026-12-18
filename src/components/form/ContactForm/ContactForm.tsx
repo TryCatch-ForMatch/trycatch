@@ -6,6 +6,7 @@ import { InputField } from '@/components/ui/input-field';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { CONTACT_LIMITS } from '@/constants/contact';
 
 export function ContactForm() {
   const [loading, setLoading] = useState(false);
@@ -44,9 +45,27 @@ export function ContactForm() {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} className="w-full max-w-xl">
-      <InputField label="Nome" name="name" type="text" required />
-      <InputField label="E-mail" name="email" type="email" required />
-      <InputField label="Assunto" name="subject" type="text" required />
+      <InputField
+        label="Nome"
+        name="name"
+        type="text"
+        required
+        maxLength={CONTACT_LIMITS.name}
+      />
+      <InputField
+        label="E-mail"
+        name="email"
+        type="email"
+        required
+        maxLength={CONTACT_LIMITS.email}
+      />
+      <InputField
+        label="Assunto"
+        name="subject"
+        type="text"
+        required
+        maxLength={CONTACT_LIMITS.subject}
+      />
 
       <div className="mb-4 flex flex-col gap-1">
         <Label htmlFor="contact-message">Mensagem</Label>
@@ -54,6 +73,7 @@ export function ContactForm() {
           id="contact-message"
           name="message"
           required
+          maxLength={CONTACT_LIMITS.message}
           rows={5}
           className="resize-none"
         />
