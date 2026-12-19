@@ -14,7 +14,7 @@ const CONTEXT_GET = 'GET /api/portfolio/me';
 const CONTEXT_PATCH = 'PATCH /api/portfolio/me';
 
 const updatePortfolioSchema = z.object({
-  bio: z.string().optional(),
+  bio: z.string().max(500, 'Máximo 500 caracteres').optional(),
   avatar: z.url().optional(),
   github: optionalWebUrlSchema,
   linkedin: optionalWebUrlSchema,
