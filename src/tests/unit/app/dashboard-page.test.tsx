@@ -4,12 +4,15 @@
 
 import type { ReactElement } from 'react';
 import DashboardPage from '@/app/(private)/dashboard/page';
-import { MemberDashboardGrid } from '@/components/Dashboard/MemberDashboard';
+import {
+  DashboardIndicators,
+  MemberDashboardGrid,
+} from '@/components/Dashboard/MemberDashboard';
 import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { checkAuth } from '@/lib/check-auth';
-import { getUserProjects } from '@/lib/dashboard.service';
+import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
@@ -21,6 +24,7 @@ jest.mock('@/lib/check-auth', () => ({
 
 jest.mock('@/lib/dashboard.service', () => ({
   getUserProjects: jest.fn(),
+  getDashboardSummary: jest.fn(),
 }));
 
 jest.mock('@/lib/feedback-pending.service', () => ({
@@ -91,6 +95,7 @@ describe('DashboardPage', () => {
     jest.clearAllMocks();
     (getPendingFeedback as jest.Mock).mockResolvedValue([]);
     (getFeedbackSummary as jest.Mock).mockResolvedValue(null);
+    (getDashboardSummary as jest.Mock).mockResolvedValue(null);
   });
 
   it('redireciona para o login quem não tem sessão', async () => {
@@ -223,5 +228,41 @@ describe('DashboardPage', () => {
     const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
 
     expect(grid.props?.aside).toBeNull();
+  });
+
+  it('passa aos indicadores os números da própria pessoa (#1159)', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    const summary = {
+      projectsInProgress: 2,
+      projectsCompleted: 3,
+      behaviors: { count: 5, projects: 2 },
+      portfolioPublic: true,
+    };
+    (getDashboardSummary as jest.Mock).mockResolvedValue(summary);
+
+    const page = await DashboardPage();
+
+    expect(getDashboardSummary).toHaveBeenCalledWith('user-1');
+    expect(findAll(page, DashboardIndicators)[0]?.props?.summary).toEqual(
+      summary
+    );
+  });
+
+  it('abre o dashboard sem os indicadores quando a busca falha', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    (getDashboardSummary as jest.Mock).mockRejectedValue(
+      new Error('Banco fora')
+    );
+
+    const page = await DashboardPage();
+
+    expect(findAll(page, DashboardIndicators)).toHaveLength(0);
+    expect(logger.error).toHaveBeenCalledWith(
+      'Erro ao buscar os indicadores',
+      'DashboardPage',
+      { error: 'Banco fora' }
+    );
   });
 });
