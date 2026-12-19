@@ -63,6 +63,25 @@ gamificada. Ele orienta ação.
 ---
  
 ## 4. Estrutura proposta
+
+### Layout da página
+
+De cima para baixo (#1157):
+
+1. **Cabeçalho:** "Olá, <primeiro nome>" (o único `H1`) e o subtítulo
+   "Acompanhe seus projetos em equipe, seu portfólio e o que precisa da sua
+   atenção hoje.". Para ADMIN, o link "Painel administrativo" ao lado.
+2. **Bloco de pendências** (4.1), quando houver.
+3. **Linha de indicadores**, quando existir (#1159).
+4. **Grade em duas colunas** a partir de `lg` (8/12 e 4/12), feita pelo
+   `MemberDashboardGrid` (`src/components/Dashboard/MemberDashboard/`):
+   - coluna principal: Meus Projetos (4.2) e, abaixo, a análise dos projetos;
+   - coluna lateral: Meu Portfólio e Reconhecimentos (4.3).
+
+   Cada coluna empilha os cards com a altura de cada um. No celular, uma
+   coluna só: primeiro a principal, depois a lateral, na mesma ordem em que o
+   teclado e o leitor de tela percorrem a página. Sem nada na lateral, ela não
+   aparece e a principal ocupa a largura toda.
  
 ### 4.1 Bloco de pendências (topo, prioridade máxima)
  
@@ -292,4 +311,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 09/12/2026 | Cartão renomeado para "Feedbacks" |
 | 10/12/2026 | Cartão "Feedbacks" mostra o que as equipes mais reconhecem (#983) |
 | 15/12/2026 | Blocos e regra 2 citam a regra de liberação da seção 8 de `feedback-reputacao.md`, no lugar do blind duplo |
+| 19/12/2026 | Layout novo da página: cabeçalho com subtítulo e grade em duas colunas (#1157) |
  

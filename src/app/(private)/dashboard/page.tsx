@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
+import { MemberDashboardGrid } from '@/components/Dashboard/MemberDashboard';
 import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { checkAuth } from '@/lib/check-auth';
 import { getUserProjects } from '@/lib/dashboard.service';
@@ -46,10 +47,16 @@ export default async function Page() {
 
   return (
     <div className="space-y-6 pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl leading-tight font-medium text-foreground">
-          {firstName ? `Olá, ${firstName}` : 'Olá'}
-        </h1>
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="space-y-1">
+          <h1 className="text-2xl leading-tight font-medium text-foreground">
+            {firstName ? `Olá, ${firstName}` : 'Olá'}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Acompanhe seus projetos em equipe, seu portfólio e o que precisa da
+            sua atenção hoje.
+          </p>
+        </div>
         {isAdmin && (
           <Link
             href="/dashboard/admin"
@@ -59,10 +66,16 @@ export default async function Page() {
             Painel administrativo
           </Link>
         )}
-      </div>
+      </header>
       <PendingFeedbackNotice projects={pendingFeedback} />
-      <FeedbackSummaryCard summary={feedbackSummary} />
-      <UserProjects projects={projects} />
+      <MemberDashboardGrid
+        main={<UserProjects projects={projects} />}
+        aside={
+          feedbackSummary ? (
+            <FeedbackSummaryCard summary={feedbackSummary} />
+          ) : null
+        }
+      />
     </div>
   );
 }

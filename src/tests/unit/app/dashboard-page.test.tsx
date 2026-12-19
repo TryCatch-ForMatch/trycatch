@@ -4,6 +4,8 @@
 
 import type { ReactElement } from 'react';
 import DashboardPage from '@/app/(private)/dashboard/page';
+import { MemberDashboardGrid } from '@/components/Dashboard/MemberDashboard';
+import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { checkAuth } from '@/lib/check-auth';
@@ -47,20 +49,32 @@ const authorize = (role: string) =>
 
 const noProjects = { createdProjects: [], joinedProjects: [] };
 
-// Props do aviso de pendências dentro do que a página devolve.
-function noticeProps(page: ReactElement<{ children: ReactElement[] }>) {
-  const notice = page.props.children.find(
-    (child) => child?.type === PendingFeedbackNotice
+type Element = { type?: unknown; props?: Record<string, unknown> };
+
+// Procura, em toda a árvore devolvida pela página, os elementos de um tipo.
+// Olha todas as props, não só `children`: a grade recebe os cards em `main` e
+// `aside`.
+function findAll(node: unknown, type: unknown): Element[] {
+  if (Array.isArray(node)) return node.flatMap((child) => findAll(child, type));
+  if (!node || typeof node !== 'object') return [];
+  const element = node as Element;
+  const own = element.type === type ? [element] : [];
+  const nested = Object.values(element.props ?? {}).flatMap((value) =>
+    findAll(value, type)
   );
-  return notice?.props as { projects: unknown[] } | undefined;
+  return [...own, ...nested];
+}
+
+// Props do aviso de pendências dentro do que a página devolve.
+function noticeProps(page: ReactElement) {
+  return findAll(page, PendingFeedbackNotice)[0]?.props as
+    { projects: unknown[] } | undefined;
 }
 
 // Props do cartão "Feedbacks" dentro do que a página devolve.
-function summaryProps(page: ReactElement<{ children: ReactElement[] }>) {
-  const card = page.props.children.find(
-    (child) => child?.type === FeedbackSummaryCard
-  );
-  return card?.props as { summary: unknown } | undefined;
+function summaryProps(page: ReactElement) {
+  return findAll(page, FeedbackSummaryCard)[0]?.props as
+    { summary: unknown } | undefined;
 }
 
 // Procura, na árvore devolvida pela página, o link para o painel administrativo.
@@ -159,7 +173,7 @@ describe('DashboardPage', () => {
 
     const page = await DashboardPage();
 
-    expect(summaryProps(page)?.summary).toBeNull();
+    expect(summaryProps(page)).toBeUndefined();
     expect(logger.error).toHaveBeenCalledWith(
       'Erro ao buscar o resumo de feedback',
       'DashboardPage',
@@ -175,5 +189,39 @@ describe('DashboardPage', () => {
 
     authorize('USER');
     expect(findAdminLink(await DashboardPage())).toBe(false);
+  });
+
+  it('tem um único h1, com a saudação, e o subtítulo do dashboard', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+
+    const page = await DashboardPage();
+    const headings = findAll(page, 'h1');
+
+    expect(headings).toHaveLength(1);
+    expect(headings[0].props?.children).toEqual('Olá, Ada');
+    expect(findAll(page, 'p').map((p) => p.props?.children)).toContainEqual(
+      expect.stringContaining('Acompanhe seus projetos em equipe')
+    );
+  });
+
+  it('põe os projetos na coluna principal e o cartão de feedback na lateral', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    (getFeedbackSummary as jest.Mock).mockResolvedValue({ receivedCount: 1 });
+
+    const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
+
+    expect(findAll(grid.props?.main, UserProjects)).toHaveLength(1);
+    expect(findAll(grid.props?.aside, FeedbackSummaryCard)).toHaveLength(1);
+  });
+
+  it('não manda nada para a coluna lateral sem o resumo de feedback', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+
+    const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
+
+    expect(grid.props?.aside).toBeNull();
   });
 });
