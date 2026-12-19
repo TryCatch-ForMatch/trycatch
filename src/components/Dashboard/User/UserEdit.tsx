@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User } from '@/types/interface/user';
 import { z } from 'zod';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 
 import { Input } from '@/components/ui/input';
 import { InputField } from '@/components/ui/input-field';
@@ -33,8 +34,8 @@ const userEditFormSchema = z.object({
     .optional()
     .or(z.literal('')),
   avatar: z.url('URL inválida').optional().or(z.literal('')),
-  linkedin: z.url('URL inválida').optional().or(z.literal('')),
-  github: z.url('URL inválida').optional().or(z.literal('')),
+  linkedin: optionalWebUrlSchema,
+  github: optionalWebUrlSchema,
   bio: z.string().optional(),
 });
 

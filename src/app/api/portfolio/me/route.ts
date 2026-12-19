@@ -2,6 +2,10 @@ import { prisma } from '@/lib/prisma';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
 import { z } from 'zod';
+import {
+  optionalWebUrlSchema,
+  webUrlSchema,
+} from '@/lib/validations/web-url.schema';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -12,8 +16,8 @@ const CONTEXT_PATCH = 'PATCH /api/portfolio/me';
 const updatePortfolioSchema = z.object({
   bio: z.string().optional(),
   avatar: z.url().optional(),
-  github: z.url('URL inválida').optional().or(z.literal('')),
-  linkedin: z.url('URL inválida').optional().or(z.literal('')),
+  github: optionalWebUrlSchema,
+  linkedin: optionalWebUrlSchema,
   skills: z
     .array(
       z.union([
@@ -28,7 +32,7 @@ const updatePortfolioSchema = z.object({
         id: z.string().optional(),
         title: z.string().min(1, 'O título é obrigatório'),
         issuer: z.string().min(1, 'O emissor é obrigatório'),
-        url: z.url('URL inválida'),
+        url: webUrlSchema,
         date: z.string().min(4, 'Data inválida (mes/ano)'),
         description: z.string().optional(),
       })

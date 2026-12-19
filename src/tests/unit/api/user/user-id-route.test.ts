@@ -223,6 +223,19 @@ describe('PUT /api/user/[id]', () => {
     expect(prisma.user.update).not.toHaveBeenCalled();
   });
 
+  it.each(['linkedin', 'github'])(
+    'retorna 400 quando %s não é http nem https (#1150)',
+    async (field) => {
+      const response = await PUT(
+        createRequest({ ...validPayload, [field]: 'javascript:alert(1)' }),
+        createContext()
+      );
+
+      expect(response?.status).toBe(400);
+      expect(prisma.user.update).not.toHaveBeenCalled();
+    }
+  );
+
   it('retorna 401 quando checkAuth não autoriza atualização', async () => {
     (checkAuth as jest.Mock).mockResolvedValue({
       authorized: false,

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { NextRequest } from 'next/server';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { z } from 'zod';
+import { webUrlSchema } from '@/lib/validations/web-url.schema';
 import { sendInviteRequestEmail } from '@/lib/mail/send-invite-request-email';
 import { sendInviteRequestConfirmationEmail } from '@/lib/mail/send-invite-request-confirmation-email';
 import { logger } from '@/lib/logger';
@@ -9,14 +10,12 @@ import { logger } from '@/lib/logger';
 const inviteRequestSchema = z.object({
   name: z.string().min(3, 'Nome inválido'),
   email: z.email('Email inválido'),
-  linkedin: z
-    .url('LinkedIn inválido')
-    .refine(
-      (url) =>
-        url.startsWith('https://www.linkedin.com/') ||
-        url.startsWith('https://linkedin.com/'),
-      'URL do LinkedIn inválida'
-    ),
+  linkedin: webUrlSchema.refine(
+    (url) =>
+      url.startsWith('https://www.linkedin.com/') ||
+      url.startsWith('https://linkedin.com/'),
+    'URL do LinkedIn inválida'
+  ),
   role: z.enum(['USER', 'MENTOR']),
 });
 

@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 import { toast } from 'sonner';
 import { InputField } from '@/components/ui/input-field';
 import { Button } from '@/components/ui/button';
@@ -22,8 +23,8 @@ const schema = z.object({
   email: z.email('Email inválido'),
   password: z.string().min(6, 'A senha deve ter no mínimo 6 caracteres'),
   role: z.string().min(1, 'Perfil é obrigatório'),
-  linkedin: z.url('LinkedIn inválido').optional().or(z.literal('')),
-  github: z.url('GitHub inválido').optional().or(z.literal('')),
+  linkedin: optionalWebUrlSchema,
+  github: optionalWebUrlSchema,
   avatar: z.string(),
   bio: z.string().optional(),
   inviteCode: z.string().min(1, 'Código do convite é obrigatório'),

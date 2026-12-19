@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputField } from '@/components/ui/input-field';
@@ -28,8 +29,8 @@ import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 const editUserSchema = z.object({
   name: z.string().min(1, 'Nome é obrigatório'),
   email: z.email('Email inválido'),
-  linkedin: z.url('URL inválida').optional().or(z.literal('')),
-  github: z.url('URL inválida').optional().or(z.literal('')),
+  linkedin: optionalWebUrlSchema,
+  github: optionalWebUrlSchema,
   bio: z.string().optional(),
   avatar: z.url('URL inválida').optional().or(z.literal('')),
   role: z.enum(Object.values(ROLES) as [Role, ...Role[]], {
