@@ -221,7 +221,7 @@ export default function HowToJoinPage() {
                   </CardTitle>
                 </CardHeader>
 
-                <CardContent className="max-h-none overflow-visible px-6">
+                <CardContent>
                   <p className="text-[14px] leading-[150%] text-gray-300 md:text-[15px] xxl:text-[16px]">
                     {path.description}
                   </p>

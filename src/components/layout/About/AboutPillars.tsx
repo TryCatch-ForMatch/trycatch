@@ -89,7 +89,7 @@ export function AboutPillars() {
                   : 'border-primary-default/25 bg-primary-light/70 hover:border-primary-default/60'
               )}
             >
-              <CardContent className="flex max-h-none flex-1 flex-col items-start justify-between gap-8 overflow-visible px-6 md:px-8">
+              <CardContent className="flex flex-1 flex-col items-start justify-between gap-8 px-6 md:px-8">
                 <div className="w-full">
                   <h2
                     id={pillar.titleId}
