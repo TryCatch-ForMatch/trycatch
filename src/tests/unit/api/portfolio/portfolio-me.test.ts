@@ -163,6 +163,55 @@ describe('PATCH /api/portfolio/me', () => {
     expect(response.status).toBe(500);
   });
 
+  it('should accept bio with exactly 500 characters', async () => {
+    jest.clearAllMocks();
+
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+
+    const bio = 'a'.repeat(500);
+
+    const request = {
+      json: async () => ({ bio }),
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+
+    expect(response.status).toBe(200);
+
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { bio },
+    });
+  });
+
+  it('should reject bio with more than 500 characters', async () => {
+    jest.clearAllMocks();
+
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+
+    const bio = 'a'.repeat(501);
+
+    const request = {
+      json: async () => ({ bio }),
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+
+    expect(body.errors.bio._errors).toContain(
+      'Máximo 500 caracteres'
+    );
+  });
+
   it.each([
     ['github', { github: 'javascript:alert(1)' }],
     ['linkedin', { linkedin: 'ftp://linkedin.com/in/pessoa' }],
