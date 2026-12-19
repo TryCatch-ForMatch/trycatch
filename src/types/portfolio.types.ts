@@ -46,6 +46,10 @@ export interface PortfolioProject {
   description: string;
   deadline: string;
   status?: ProjectStatus;
+  /** Repositório do projeto. */
+  github?: string | null;
+  /** Link do projeto publicado (deploy). */
+  siteUrl?: string | null;
   stacks: PortfolioStackItem[];
 }
 

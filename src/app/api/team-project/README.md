@@ -19,12 +19,18 @@ Permite criar, listar, atualizar, excluir, contar e resumir projetos cadastrados
 
 ## 📚 Endpoints CRUD e utilitários
 
+> **Links do projeto (#1146):** `github` (repositório) e `siteUrl` (projeto
+> publicado) são opcionais e aceitam só endereços `http://` ou `https://`;
+> vazio grava `null`. No `PUT`, `siteUrl` omitido mantém o link gravado. Os
+> dois podem ser editados mesmo com o projeto concluído e aparecem no
+> portfólio público.
+
 | Método   | Rota                          | Descrição                                         | Campos principais                                 |
 |----------|-------------------------------|---------------------------------------------------|---------------------------------------------------|
 | GET      | `/api/team-project`           | Lista todos os projetos                           | `id`, `name`, `description`, `deadline`, `skills`, `stacks`, `ownerId`, `totalValue`, `status`, `createdAt` |
-| POST     | `/api/team-project`           | Cria um novo projeto, sempre como `BUSCANDO`      | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `github`                               |
+| POST     | `/api/team-project`           | Cria um novo projeto, sempre como `BUSCANDO`      | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `github`, `siteUrl`                    |
 | GET      | `/api/team-project/:id`       | Busca um projeto específico pelo ID               | `id`, `name`, `description`, `deadline`, `skills`, `stacks`, `ownerId`, `totalValue`, `status`, `createdAt` |
-| PUT      | `/api/team-project/:id`       | Atualiza um projeto existente, sem mudar o status | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `github`                               |
+| PUT      | `/api/team-project/:id`       | Atualiza um projeto existente, sem mudar o status | `name`, `description`, `deadline`, `skills`, `stacks`, `totalValue`, `github`, `siteUrl`                    |
 | DELETE   | `/api/team-project/:id`       | Remove um projeto pelo ID                         | -                                                 |
 | GET      | `/api/team-project/count`     | Retorna a quantidade total de projetos            | `count`                                           |
 | GET      | `/api/team-project/summary`   | Retorna um resumo dos projetos                    | `id`, `name`, `description`, `deadline`, `skills`, `stack-status (stacksFilled, stacksTotal)`,  |

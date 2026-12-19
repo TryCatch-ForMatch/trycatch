@@ -110,6 +110,7 @@ describe('POST /api/team-project', () => {
         totalValue: validPayload.totalValue,
         status: ProjectStatus.BUSCANDO,
         github: validPayload.github,
+        siteUrl: null,
         skills: {
           create: [
             {
@@ -194,6 +195,36 @@ describe('POST /api/team-project', () => {
       })
     );
   });
+
+  it('grava o link do projeto publicado; vazio vira null (#1146)', async () => {
+    (prisma.project.create as jest.Mock).mockResolvedValue({ id: 'p1' });
+
+    await POST(
+      createRequest({ ...validPayload, siteUrl: 'https://trycatch.app' })
+    );
+    await POST(createRequest({ ...validPayload, siteUrl: '' }));
+
+    const calls = (prisma.project.create as jest.Mock).mock.calls;
+    expect(calls[0][0].data.siteUrl).toBe('https://trycatch.app');
+    expect(calls[1][0].data.siteUrl).toBeNull();
+  });
+
+  it.each([
+    ['github', 'javascript:alert(1)'],
+    ['github', 'ftp://exemplo.com/repo'],
+    ['siteUrl', 'javascript:alert(1)'],
+    ['siteUrl', 'mailto:time@exemplo.com'],
+  ])(
+    'recusa %s que não começa com http ou https (#1146)',
+    async (field, value) => {
+      const response = (await POST(
+        createRequest({ ...validPayload, [field]: value })
+      )) as Response;
+
+      expect(response.status).toBe(400);
+      expect(prisma.project.create).not.toHaveBeenCalled();
+    }
+  );
 
   it('deve bloquear criação com payload inválido', async () => {
     const response = (await POST(

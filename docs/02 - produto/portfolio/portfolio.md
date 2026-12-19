@@ -235,6 +235,10 @@ porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
     recebe um sufixo de 3 dígitos (até 10 tentativas) e depois um sufixo de 8
     caracteres (até 5); se nenhum estiver livre, o cadastro falha com erro
     (`src/lib/generate-username.ts`, #617, #1129).
+17. Cada projeto do portfólio traz os links que a dona do projeto cadastrou:
+    o repositório (`github`) e o projeto publicado (`siteUrl`). Os dois aceitam
+    só endereços `http://` ou `https://` e podem ser editados mesmo com o
+    projeto concluído (#1146).
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -332,6 +336,7 @@ Pontos relevantes:
 - **Com a revisão do modelo de reputação, o status passou de 🟢 a 🟡, porque o bloco de feedback exibia `rating`; o bloco foi reconstruído com as corroborações (#915, #920) e o status ficou em 🟡 só pela geração e edição de `username` (15/12/2026).**
 - **Selo "Avalia a equipe" na seção de feedback, abaixo dos comportamentos, só com `showFeedback`; sozinho faz a seção aparecer (16/12/2026, #1075, #1076).**
 - **Geração do `username` com número limitado de tentativas, nome base `usuario` quando o nome não tem letra nem número e sem hífens soltos; a geração passou a ✅ e o status segue 🟡 só pela edição de `username` (18/12/2026, #1129).**
+- **Projetos do portfólio público com os links do repositório e do projeto publicado, só `http` e `https` (19/12/2026, #1146).**
 ---
  
 ## 15. Status e Próximos Passos
