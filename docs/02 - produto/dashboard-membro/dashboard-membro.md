@@ -233,6 +233,14 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   falhar, o dashboard abre sem o cartão e o erro vai para o log. A "contagem de
   feedbacks novos" da seção 4.3 virou a contagem total: o sistema não registra
   quais avaliações a pessoa já viu.
+- **Vagas abertas (#1152):** `getOpenVacancies(userId, limit = 3)`, em
+  `src/lib/open-vacancies.service.ts`, devolve até 3 vagas (stacks sem
+  ninguém), das dos projetos mais recentes primeiro, e o total de vagas
+  abertas para a pessoa. Entram projetos buscando equipe ou em andamento, como
+  em `POST /api/stack-taken`, que só recusa projeto concluído; ficam fora os
+  projetos da própria pessoa e aqueles em que ela já assumiu stack. Cada vaga
+  traz o que a tela precisa para assumir (`projectStackId`, `stackId`,
+  `projectId`). A aba "Vagas abertas" entra na #1160.
 - **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
   projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
   projeto (depende do feedback v2).
@@ -292,4 +300,5 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 09/12/2026 | Cartão renomeado para "Feedbacks" |
 | 10/12/2026 | Cartão "Feedbacks" mostra o que as equipes mais reconhecem (#983) |
 | 15/12/2026 | Blocos e regra 2 citam a regra de liberação da seção 8 de `feedback-reputacao.md`, no lugar do blind duplo |
+| 19/12/2026 | Serviço das vagas abertas sugeridas no dashboard (#1152) |
  
