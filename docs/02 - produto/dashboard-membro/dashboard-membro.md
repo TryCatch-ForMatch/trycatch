@@ -273,6 +273,12 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   projetos da própria pessoa e aqueles em que ela já assumiu stack. Cada vaga
   traz o que a tela precisa para assumir (`projectStackId`, `stackId`,
   `projectId`). A aba "Vagas abertas" entra na #1160.
+- **Onde você tem atuado (#1153):** `getUserStackHistory(userId)`, em
+  `src/lib/user-stack-history.service.ts`, devolve em quantos projetos a pessoa
+  assumiu cada stack, do maior número para o menor (empate em ordem
+  alfabética), e o total de projetos distintos. Contam projetos em andamento e
+  concluídos; quem só criou o projeto, sem assumir stack, não entra. O card de
+  análise entra na #1161.
 - **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
   projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
   projeto (depende do feedback v2).
@@ -336,5 +342,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Serviço dos indicadores do dashboard (#631) |
 | 19/12/2026 | Serviço das vagas abertas sugeridas no dashboard (#1152) |
 | 19/12/2026 | Linha de indicadores do dashboard (#1159) |
+| 19/12/2026 | Serviço de "Onde você tem atuado" (#1153) |
 
  
