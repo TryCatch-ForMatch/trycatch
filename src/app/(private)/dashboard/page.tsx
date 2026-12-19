@@ -4,10 +4,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
-import { MemberDashboardGrid } from '@/components/Dashboard/MemberDashboard';
+import {
+  DashboardIndicators,
+  MemberDashboardGrid,
+} from '@/components/Dashboard/MemberDashboard';
 import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { checkAuth } from '@/lib/check-auth';
-import { getUserProjects } from '@/lib/dashboard.service';
+import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
@@ -25,23 +28,31 @@ export default async function Page() {
     redirect('/login');
   }
 
-  const [projects, pendingFeedback, feedbackSummary] = await Promise.all([
-    getUserProjects(session.user.id),
-    // O aviso é complementar: se a busca falhar, o dashboard abre sem ele.
-    getPendingFeedback(session.user.id).catch((error: unknown) => {
-      logger.error('Erro ao buscar avaliações pendentes', 'DashboardPage', {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return [];
-    }),
-    // O cartão também: sem ele, o dashboard abre normalmente.
-    getFeedbackSummary(session.user.id).catch((error: unknown) => {
-      logger.error('Erro ao buscar o resumo de feedback', 'DashboardPage', {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return null;
-    }),
-  ]);
+  const [projects, pendingFeedback, feedbackSummary, dashboardSummary] =
+    await Promise.all([
+      getUserProjects(session.user.id),
+      // O aviso é complementar: se a busca falhar, o dashboard abre sem ele.
+      getPendingFeedback(session.user.id).catch((error: unknown) => {
+        logger.error('Erro ao buscar avaliações pendentes', 'DashboardPage', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return [];
+      }),
+      // O cartão também: sem ele, o dashboard abre normalmente.
+      getFeedbackSummary(session.user.id).catch((error: unknown) => {
+        logger.error('Erro ao buscar o resumo de feedback', 'DashboardPage', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return null;
+      }),
+      // Os indicadores também: sem eles, o dashboard abre normalmente.
+      getDashboardSummary(session.user.id).catch((error: unknown) => {
+        logger.error('Erro ao buscar os indicadores', 'DashboardPage', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+        return null;
+      }),
+    ]);
   const firstName = session.user.name?.split(' ')[0];
   const isAdmin = session.user.role === ROLES.ADMIN;
 
@@ -68,6 +79,7 @@ export default async function Page() {
         )}
       </header>
       <PendingFeedbackNotice projects={pendingFeedback} />
+      {dashboardSummary && <DashboardIndicators summary={dashboardSummary} />}
       <MemberDashboardGrid
         main={<UserProjects projects={projects} />}
         aside={

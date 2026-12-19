@@ -72,7 +72,12 @@ De cima para baixo (#1157):
    "Acompanhe seus projetos em equipe, seu portfólio e o que precisa da sua
    atenção hoje.". Para ADMIN, o link "Painel administrativo" ao lado.
 2. **Bloco de pendências** (4.1), quando houver.
-3. **Linha de indicadores**, quando existir (#1159).
+3. **Linha de indicadores** (#1159): Projetos em andamento, Projetos
+   concluídos, Comportamentos reconhecidos (quantos e em quantos projetos) e
+   Portfólio (público ou privado, com link para configurar). Sem percentual,
+   barra ou comparação; cada contagem tem uma frase completa para leitor de
+   tela. Se a busca falhar, o dashboard abre sem a linha e o erro vai para o
+   log.
 4. **Grade em duas colunas** a partir de `lg` (8/12 e 4/12), feita pelo
    `MemberDashboardGrid` (`src/components/Dashboard/MemberDashboard/`):
    - coluna principal: Meus Projetos (4.2) e, abaixo, a análise dos projetos;
@@ -207,7 +212,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   projetos, de `getRecognizedBehaviors`, com as mesmas regras das
   corroborações: só projetos liberados, sem avaliações ocultadas) e se o
   portfólio está público. `GET /api/dashboard/summary` usa o mesmo serviço. A
-  tela entra na #1159.
+  linha de indicadores (`DashboardIndicators`, #1159) mostra esses números.
 - **Serviço:** `src/lib/dashboard.service.ts`, função `getUserProjects(userId)`.
   Uma consulta busca os projetos em que a pessoa é dona ou assumiu stack e os
   separa em `createdProjects` e `joinedProjects`, cada um com `status`.
@@ -330,5 +335,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Layout novo da página: cabeçalho com subtítulo e grade em duas colunas (#1157) |
 | 19/12/2026 | Serviço dos indicadores do dashboard (#631) |
 | 19/12/2026 | Serviço das vagas abertas sugeridas no dashboard (#1152) |
+| 19/12/2026 | Linha de indicadores do dashboard (#1159) |
 
  
