@@ -219,7 +219,11 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   linha de indicadores (`DashboardIndicators`, #1159) mostra esses números.
 - **Serviço:** `src/lib/dashboard.service.ts`, função `getUserProjects(userId)`.
   Uma consulta busca os projetos em que a pessoa é dona ou assumiu stack e os
-  separa em `createdProjects` e `joinedProjects`, cada um com `status`.
+  separa em `createdProjects` e `joinedProjects`, cada um com `status`. Cada
+  projeto traz também o link do repositório (`github`), o link do projeto
+  publicado (`siteUrl`), a data de conclusão (`completedAt`, `null` se não foi
+  concluído) e `myStacks`, as stacks que a pessoa assumiu nele, sem repetir
+  (vazio para quem só criou o projeto) (#1151).
 - **Página:** `src/app/(private)/dashboard/page.tsx` é Server Component e chama o
   serviço diretamente, sem fetch interno.
 - **API:** `GET /api/team-project/user` usa o mesmo serviço; a regra não fica
@@ -353,5 +357,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Linha de indicadores do dashboard (#1159) |
 | 19/12/2026 | Serviço de "Onde você tem atuado" (#1153) |
 | 19/12/2026 | Itens que definem o portfólio completo viram a regra 7, sem percentual; serviço da lista do que falta (#635) |
+| 19/12/2026 | Projetos do dashboard com a stack assumida, links e data de conclusão (#1151) |
 
  

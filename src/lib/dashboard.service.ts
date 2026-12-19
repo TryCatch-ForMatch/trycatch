@@ -23,6 +23,14 @@ export async function getUserProjects(userId: string): Promise<UserProjects> {
       deadline: true,
       status: true,
       ownerId: true,
+      github: true,
+      siteUrl: true,
+      completedAt: true,
+      // Só as stacks da própria pessoa, para o papel dela no projeto (#1151).
+      stacksTaken: {
+        where: { userId },
+        select: { stack: { select: { name: true } } },
+      },
       skills: {
         select: { skill: { select: { id: true, name: true, iconUrl: true } } },
       },
@@ -43,6 +51,13 @@ export async function getUserProjects(userId: string): Promise<UserProjects> {
       skills: project.skills.map(({ skill }) => skill),
       stacksFilled: project._count.stacksTaken,
       stacksTotal: project._count.stacks,
+      github: project.github,
+      siteUrl: project.siteUrl,
+      completedAt: project.completedAt?.toISOString() ?? null,
+      // A mesma stack pode ter duas vagas no projeto (#1102): o nome sai uma vez.
+      myStacks: [
+        ...new Set(project.stacksTaken.map(({ stack }) => stack.name)),
+      ],
     };
 
     if (project.ownerId === userId) {
