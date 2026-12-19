@@ -181,6 +181,14 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Feedbacks" com contagens, os comportamentos mais reconhecidos (#983) e estado do portfólio |
 | Primeiros passos (4.4) | 🔴 | — |
 
+- **Indicadores (#631):** `getDashboardSummary(userId)`, em
+  `src/lib/dashboard.service.ts`, devolve os números da linha de indicadores:
+  projetos em andamento e concluídos (em que a pessoa é dona ou assumiu
+  stack), comportamentos reconhecidos (quantos diferentes e em quantos
+  projetos, de `getRecognizedBehaviors`, com as mesmas regras das
+  corroborações: só projetos liberados, sem avaliações ocultadas) e se o
+  portfólio está público. `GET /api/dashboard/summary` usa o mesmo serviço. A
+  tela entra na #1159.
 - **Serviço:** `src/lib/dashboard.service.ts`, função `getUserProjects(userId)`.
   Uma consulta busca os projetos em que a pessoa é dona ou assumiu stack e os
   separa em `createdProjects` e `joinedProjects`, cada um com `status`.
@@ -300,5 +308,7 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 09/12/2026 | Cartão renomeado para "Feedbacks" |
 | 10/12/2026 | Cartão "Feedbacks" mostra o que as equipes mais reconhecem (#983) |
 | 15/12/2026 | Blocos e regra 2 citam a regra de liberação da seção 8 de `feedback-reputacao.md`, no lugar do blind duplo |
+| 19/12/2026 | Serviço dos indicadores do dashboard (#631) |
 | 19/12/2026 | Serviço das vagas abertas sugeridas no dashboard (#1152) |
+
  

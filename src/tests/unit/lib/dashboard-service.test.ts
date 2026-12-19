@@ -2,7 +2,8 @@
  * @jest-environment node
  */
 
-import { getUserProjects } from '@/lib/dashboard.service';
+import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
+import { getRecognizedBehaviors } from '@/lib/feedback-corroborations.service';
 import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => ({
@@ -10,7 +11,14 @@ jest.mock('@/lib/prisma', () => ({
     project: {
       findMany: jest.fn(),
     },
+    user: {
+      findUnique: jest.fn(),
+    },
   },
+}));
+
+jest.mock('@/lib/feedback-corroborations.service', () => ({
+  getRecognizedBehaviors: jest.fn(),
 }));
 
 const userId = 'user-1';
@@ -81,5 +89,60 @@ describe('getUserProjects', () => {
     const result = await getUserProjects(userId);
 
     expect(result.createdProjects[0]).not.toHaveProperty('ownerId');
+  });
+});
+
+describe('getDashboardSummary (#631)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    (getRecognizedBehaviors as jest.Mock).mockResolvedValue({
+      count: 5,
+      projects: 2,
+    });
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      portfolioPublic: true,
+    });
+  });
+
+  it('conta os projetos em andamento e os concluídos da própria pessoa', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([
+      { status: 'EM_ANDAMENTO' },
+      { status: 'EM_ANDAMENTO' },
+      { status: 'CONCLUIDO' },
+      { status: 'BUSCANDO' },
+    ]);
+
+    const summary = await getDashboardSummary(userId);
+
+    expect(summary).toEqual({
+      projectsInProgress: 2,
+      projectsCompleted: 1,
+      behaviors: { count: 5, projects: 2 },
+      portfolioPublic: true,
+    });
+    expect(prisma.project.findMany).toHaveBeenCalledWith({
+      where: {
+        OR: [{ ownerId: userId }, { stacksTaken: { some: { userId } } }],
+      },
+      select: { status: true },
+    });
+    expect(getRecognizedBehaviors).toHaveBeenCalledWith(userId);
+    expect(prisma.user.findUnique).toHaveBeenCalledWith({
+      where: { id: userId },
+      select: { portfolioPublic: true },
+    });
+  });
+
+  it('com o portfólio privado, devolve portfolioPublic falso', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([]);
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      portfolioPublic: false,
+    });
+
+    const summary = await getDashboardSummary(userId);
+
+    expect(summary.portfolioPublic).toBe(false);
+    expect(summary.projectsInProgress).toBe(0);
+    expect(summary.projectsCompleted).toBe(0);
   });
 });
