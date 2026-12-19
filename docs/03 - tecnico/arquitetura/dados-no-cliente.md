@@ -12,7 +12,7 @@
 - **Domínio técnico:** Arquitetura de front-end
 - **Documentos relacionados:** `arquitetura-geral.md`, `componentes-interface.md`, `docs/05 - contribuicao/IA-REGRAS.md`
 - **Data de criação:** 23/10/2026
-- **Última atualização:** 23/10/2026
+- **Última atualização:** 19/12/2026
 
 ---
 
@@ -132,6 +132,12 @@ A configuração global fica em `src/providers/query.provider.tsx`:
   de novo ao trocar de tela.
 - O provider está disponível no dashboard (`DashboardProviders`) e em
   `/portfolios`.
+- **O cache pertence a quem está logado.** No navegador, o `QueryClient` vive
+  enquanto a aba estiver aberta. O layout do dashboard lê a sessão no servidor
+  e passa o id da pessoa (`userId`) ao `QueryProvider`. Se o id mudou desde a
+  última visita (a sessão expirou e outra pessoa entrou na mesma aba), o cache
+  antigo é descartado antes de qualquer tela ler dele. Páginas públicas, como
+  `/portfolios`, não passam `userId` e não trocam o dono do cache.
 
 Mude o `staleTime` de uma query só quando houver motivo, e explique no PR.
 
@@ -158,9 +164,10 @@ Mude o `staleTime` de uma query só quando houver motivo, e explique no PR.
 
 ## 7. Impacto em Segurança
 
-Sem impacto relevante: as rotas continuam verificando autenticação e
-autorização em cada chamada. O cache vive só no navegador da pessoa e é
-descartado ao sair da sessão.
+As rotas continuam verificando autenticação e autorização em cada chamada. O
+cache vive só no navegador e é descartado quando a pessoa sai pelo menu (a
+página recarrega) ou quando outra pessoa entra na mesma aba (seção 4.6). Assim,
+ninguém vê dados em cache de quem usou a aba antes.
 
 ---
 
@@ -185,6 +192,7 @@ Nenhum no banco. Os dados no cliente podem ficar até 1 minuto sem nova busca
 | Esquecer de invalidar uma query após alterar dados | Toda mutação declara as chaves que invalida; a revisão confere |
 | Chave escrita à mão, diferente da central | Só usar `queryKeys`; a IA alerta (`IA-REGRAS.md`) |
 | Componente usar o hook fora do provider | O provider está no layout do dashboard e de `/portfolios` |
+| Dados de uma pessoa aparecerem para outra na mesma aba | O `QueryProvider` recebe o id de quem está logado e troca o cache quando ele muda (seção 4.6) |
 
 ---
 
@@ -211,6 +219,7 @@ dados no navegador.
 |---|---|
 | 23/10/2026 | Adotado o TanStack Query como padrão para dados no cliente, com hooks centralizados em `src/hooks/api/` |
 | 03/12/2026 | Dados de quem está logado vêm do `useMe` (banco), não da sessão de login, para as telas acompanharem as alterações do perfil (#871) |
+| 19/12/2026 | O cache do navegador passa a pertencer a quem está logado: o layout do dashboard passa o id da sessão ao `QueryProvider`, que descarta o cache quando outra pessoa entra na mesma aba (#991) |
 
 ---
 
