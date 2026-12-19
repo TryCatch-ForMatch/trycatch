@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
 import { ROLE_GROUPS } from '@/lib/roles';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 
 // Valor e percentual saíram da interface em 11/12/2026 (melhoria futura,
 // `docs/02 - produto/backlog-melhorias-futuras.md`). A API ainda os aceita,
@@ -34,7 +35,8 @@ const createProjectSchema = z.object({
     )
     // Como no formulário: projeto sem vaga não forma equipe (#1112).
     .min(1, 'Selecione pelo menos uma stack.'),
-  github: z.string().url('URL inválida').optional().or(z.literal('')),
+  github: optionalWebUrlSchema,
+  siteUrl: optionalWebUrlSchema,
 });
 
 export async function GET() {
@@ -99,8 +101,16 @@ export async function POST(request: NextRequest) {
       status: 400,
     });
   }
-  const { name, description, deadline, totalValue, skills, stacks, github } =
-    parse.data;
+  const {
+    name,
+    description,
+    deadline,
+    totalValue,
+    skills,
+    stacks,
+    github,
+    siteUrl,
+  } = parse.data;
   const project = await prisma.project.create({
     data: {
       ownerId: session.user.id,
@@ -110,6 +120,7 @@ export async function POST(request: NextRequest) {
       totalValue,
       status: ProjectStatus.BUSCANDO,
       github: github || null,
+      siteUrl: siteUrl || null,
       ...(skills && {
         skills: {
           create: skills.map((skillId: string) => ({

@@ -434,6 +434,64 @@ describe('PUT /api/team-project/[id]', () => {
       expect(prisma.projectStack.delete).not.toHaveBeenCalled();
       expect(prisma.stackTaken.deleteMany).not.toHaveBeenCalled();
     });
+
+    it('edita os links do projeto concluído (#1146)', async () => {
+      const response = (await PUT(
+        createRequest({
+          ...validPayload,
+          github: 'https://github.com/time/projeto',
+          siteUrl: 'https://projeto.vercel.app',
+          stacks: [
+            { id: 'project-stack-1', stackId: 'stack-1' },
+            { id: 'project-stack-2', stackId: 'stack-2' },
+          ],
+        }),
+        createContext()
+      ))!;
+
+      expect(response.status).toBe(200);
+      const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+      expect(data.github).toBe('https://github.com/time/projeto');
+      expect(data.siteUrl).toBe('https://projeto.vercel.app');
+    });
+  });
+
+  describe('link do projeto publicado (#1146)', () => {
+    it('grava o link enviado; vazio vira null', async () => {
+      await PUT(
+        createRequest({ ...validPayload, siteUrl: 'https://trycatch.app' }),
+        createContext()
+      );
+      await PUT(
+        createRequest({ ...validPayload, siteUrl: '' }),
+        createContext()
+      );
+
+      const calls = (prisma.project.update as jest.Mock).mock.calls;
+      expect(calls[0][0].data.siteUrl).toBe('https://trycatch.app');
+      expect(calls[1][0].data.siteUrl).toBeNull();
+    });
+
+    it('sem o campo, não mexe no link gravado', async () => {
+      await PUT(createRequest(validPayload), createContext());
+
+      const { data } = (prisma.project.update as jest.Mock).mock.calls[0][0];
+      expect(data).not.toHaveProperty('siteUrl');
+    });
+
+    it.each([
+      ['github', 'javascript:alert(1)'],
+      ['siteUrl', 'javascript:alert(1)'],
+      ['siteUrl', 'ftp://exemplo.com'],
+    ])('recusa %s que não começa com http ou https', async (field, value) => {
+      const response = (await PUT(
+        createRequest({ ...validPayload, [field]: value }),
+        createContext()
+      ))!;
+
+      expect(response.status).toBe(400);
+      expect(prisma.project.update).not.toHaveBeenCalled();
+    });
   });
 });
 

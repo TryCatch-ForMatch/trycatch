@@ -89,6 +89,8 @@ export async function getPublicPortfolio(
               description: true,
               deadline: true,
               status: true,
+              github: true,
+              siteUrl: true,
             },
           },
         },
@@ -139,6 +141,9 @@ export async function getPublicPortfolio(
         description: st.project.description,
         deadline: st.project.deadline.toISOString(),
         status: st.project.status,
+        // Links que a dona do projeto cadastrou (#1146).
+        github: st.project.github,
+        siteUrl: st.project.siteUrl,
         stacks: [{ stackId: st.stackId, stackName: st.stack.name }],
       });
     }

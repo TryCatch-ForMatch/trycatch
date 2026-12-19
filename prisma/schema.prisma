@@ -109,6 +109,8 @@ model Project {
   stacks           ProjectStack[]
   stacksTaken      StackTaken[]      @relation("ProjectStacksTaken")
   github           String?
+  // Link do projeto publicado (deploy), exibido no portfólio público (#1146).
+  siteUrl          String?
 }
 
 model ProjectStack {
