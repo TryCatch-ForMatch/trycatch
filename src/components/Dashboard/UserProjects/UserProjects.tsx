@@ -74,7 +74,7 @@ export function UserProjects({ projects }: UserProjectsProps) {
             <h2 id={headingId} className="mb-3 text-xl font-medium">
               {title}
             </h2>
-            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {group.map(({ project, isOwner }) => (
                 <li key={project.id} className="space-y-2">
                   <Badge variant={isOwner ? 'default' : 'secondary'}>

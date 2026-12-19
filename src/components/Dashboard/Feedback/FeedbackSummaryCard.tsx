@@ -142,7 +142,9 @@ export function FeedbackSummaryCard({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      {/* Sempre empilhado: na coluna lateral do dashboard o cartão é estreito
+          demais para o botão e o texto lado a lado (#1157). */}
+      <div className="flex flex-col gap-3">
         <Button asChild className="w-fit">
           <Link href="/dashboard/feedbacks?aba=recebidos">
             Ver meus feedbacks
