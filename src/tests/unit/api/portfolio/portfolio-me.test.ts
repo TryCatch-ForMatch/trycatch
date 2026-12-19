@@ -162,4 +162,37 @@ describe('PATCH /api/portfolio/me', () => {
     expect(prisma.userSkill.deleteMany).not.toHaveBeenCalled();
     expect(response.status).toBe(500);
   });
+
+  it.each([
+    ['github', { github: 'javascript:alert(1)' }],
+    ['linkedin', { linkedin: 'ftp://linkedin.com/in/pessoa' }],
+    [
+      'link do certificado',
+      {
+        certificates: [
+          {
+            title: 'React',
+            issuer: 'Alura',
+            url: 'javascript:alert(1)',
+            date: '03/2025',
+          },
+        ],
+      },
+    ],
+  ])('recusa %s que não seja http ou https (#1150)', async (_, payload) => {
+    jest.clearAllMocks();
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+
+    const request = {
+      json: async () => payload,
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+
+    expect(response.status).toBe(400);
+    expect(prisma.user.update).not.toHaveBeenCalled();
+  });
 });

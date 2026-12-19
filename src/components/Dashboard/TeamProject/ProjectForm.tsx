@@ -12,6 +12,7 @@ import {
 import { addDays, addYears, format, parse } from 'date-fns';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 import { Button } from '@/components/ui/button';
 import { InputField } from '@/components/ui/input-field';
 import { Textarea } from '@/components/ui/textarea';
@@ -44,7 +45,7 @@ const projectSchema = z.object({
     },
     { message: 'Data deve ser válida e futura' }
   ),
-  github: z.string().url('URL inválida').optional().or(z.literal('')),
+  github: optionalWebUrlSchema,
   stacks: z
     .array(
       z.object({

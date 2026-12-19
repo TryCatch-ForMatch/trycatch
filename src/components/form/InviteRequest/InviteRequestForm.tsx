@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { webUrlSchema } from '@/lib/validations/web-url.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 
@@ -23,14 +24,12 @@ import { Card } from '@/components/ui/card';
 const inviteRequestSchema = z.object({
   name: z.string().min(3, 'Informe seu nome completo'),
   email: z.email('Informe um email válido'),
-  linkedin: z
-    .url('Informe uma URL válida')
-    .refine(
-      (url) =>
-        url.startsWith('https://www.linkedin.com/') ||
-        url.startsWith('https://linkedin.com/'),
-      'Informe um perfil válido do LinkedIn'
-    ),
+  linkedin: webUrlSchema.refine(
+    (url) =>
+      url.startsWith('https://www.linkedin.com/') ||
+      url.startsWith('https://linkedin.com/'),
+    'Informe um perfil válido do LinkedIn'
+  ),
   role: z.enum(['USER', 'MENTOR']),
 });
 

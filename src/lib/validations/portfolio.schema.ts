@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 
 export const portfolioSchema = z.object({
   bio: z
@@ -6,8 +7,8 @@ export const portfolioSchema = z.object({
     .max(500, 'Máximo 500 caracteres')
     .optional()
     .or(z.literal('')),
-  github: z.url('URL inválida').optional().or(z.literal('')),
-  linkedin: z.url('URL inválida').optional().or(z.literal('')),
+  github: optionalWebUrlSchema,
+  linkedin: optionalWebUrlSchema,
   skills: z.array(z.string()).optional(),
   portfolioPublic: z.boolean(),
   showEmail: z.boolean(),

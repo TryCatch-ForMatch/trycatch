@@ -3,6 +3,7 @@ import {
   createCertificateApiSchema,
   updateCertificateApiSchema,
 } from '@/lib/validations/certificate.schema';
+import { WEB_URL_MESSAGE } from '@/lib/validations/web-url.schema';
 
 const errorMessages = (result: { success: boolean; error?: unknown }) =>
   result.success
@@ -78,7 +79,21 @@ describe('createCertificateApiSchema (POST)', () => {
       url: 'não é link',
     });
 
-    expect(errorMessages(result)).toContain('URL inválida');
+    expect(errorMessages(result)).toContain(WEB_URL_MESSAGE);
+  });
+});
+
+describe('link do certificado só aceita http e https (#1150)', () => {
+  const base = { title: 'React', issuer: 'Alura', date: '03/2025' };
+
+  it.each([
+    ['formulário', certificateSchema],
+    ['POST', createCertificateApiSchema],
+    ['PUT', updateCertificateApiSchema],
+  ])('%s recusa javascript:', (_, schema) => {
+    const result = schema.safeParse({ ...base, url: 'javascript:alert(1)' });
+
+    expect(errorMessages(result)).toContain(WEB_URL_MESSAGE);
   });
 });
 
