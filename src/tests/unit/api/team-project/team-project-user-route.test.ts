@@ -83,7 +83,11 @@ describe('GET /api/team-project/user', () => {
         deadline: new Date('2026-12-31T00:00:00.000Z'),
         status: ProjectStatus.EM_ANDAMENTO,
         ownerId,
+        github: null,
+        siteUrl: null,
+        completedAt: null,
         skills: [],
+        stacksTaken: [],
         _count: { stacks: 2, stacksTaken: 1 },
       },
     ]);
