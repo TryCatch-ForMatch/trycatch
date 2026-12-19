@@ -98,7 +98,7 @@ Pendências previstas:
 | Pendência | Origem | Ação |
 |---|---|---|
 | Avaliações pendentes | Projeto concluído sem feedback enviado | Ir para `/dashboard/feedbacks` |
-| Perfil incompleto | Campos mínimos ausentes | Ir para perfil |
+| Perfil incompleto | Algum item da regra 7 faltando | Ir para a tela do item |
 | Projeto pronto para encerrar | Owner, todas as stacks assumidas | Ir para o projeto |
 | Convite não utilizado | Convite emitido pela pessoa, não usado | Informativo |
  
@@ -158,6 +158,10 @@ onboarding não).
 4. Bloco vazio não é renderizado; cada estado vazio tem texto e ação próprios.
 5. Nenhum elemento de gamificação, pontuação ou comparação.
 6. Toda agregação é feita no backend.
+7. O que falta no portfólio é uma lista de itens, nunca percentual ou
+   "x de y". Os itens são: bio e foto de perfil; links de GitHub e LinkedIn
+   (os dois); skills cadastradas; ao menos um certificado. Cada item que falta
+   leva à tela onde se completa (#635).
 ---
  
 ## 7. Acessibilidade
@@ -279,6 +283,12 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   alfabética), e o total de projetos distintos. Contam projetos em andamento e
   concluídos; quem só criou o projeto, sem assumir stack, não entra. O card de
   análise entra na #1161.
+- **Lista do que falta no portfólio (#635):** `getPortfolioChecklist(userId)`,
+  em `src/lib/portfolio-checklist.service.ts`, devolve os quatro itens da
+  regra 7, cada um com `done` e o `href` da tela onde se completa. A foto se
+  troca em Perfil (`/dashboard/profile`); os outros itens, em Meu portfólio
+  (`/dashboard/portfolio`). Sem foto, o item "bio e foto" leva para Perfil. O
+  card Meu Portfólio entra na #1162.
 - **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
   projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
   projeto (depende do feedback v2).
@@ -314,7 +324,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 - `MENTOR` precisa de bloco próprio (equipes que orienta)?
 - Notificações in-app fazem parte do dashboard ou são funcionalidade separada?
 - O bloco de primeiros passos some por conclusão ou pode ser dispensado?
-- Quais campos definem "perfil completo"?
 ---
  
 ## 13. Critérios de aceite
@@ -343,5 +352,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Serviço das vagas abertas sugeridas no dashboard (#1152) |
 | 19/12/2026 | Linha de indicadores do dashboard (#1159) |
 | 19/12/2026 | Serviço de "Onde você tem atuado" (#1153) |
+| 19/12/2026 | Itens que definem o portfólio completo viram a regra 7, sem percentual; serviço da lista do que falta (#635) |
 
  
