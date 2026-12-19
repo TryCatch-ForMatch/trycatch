@@ -1,4 +1,6 @@
 import { ReactNode } from 'react';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 import { DashboardHeader } from '@/components/Dashboard/Header';
 import { Navbar } from '@/components/Dashboard/Navbar';
 import DashboardProviders from '@/providers';
@@ -8,8 +10,13 @@ export default async function DashboardLayout({
 }: {
   children: ReactNode;
 }) {
+  // O id de quem está logado chega ao QueryProvider já na primeira renderização:
+  // se outra pessoa entrou na mesma aba, o cache é trocado antes de as telas
+  // lerem dele (#991).
+  const session = await getServerSession(authOptions);
+
   return (
-    <DashboardProviders>
+    <DashboardProviders userId={session?.user?.id ?? null}>
       <section data-cabecalho-fixo className="flex min-h-screen">
         <Navbar />
         {/* min-w-0: sem ele, a área de conteúdo não fica mais estreita que a
