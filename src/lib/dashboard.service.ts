@@ -1,3 +1,8 @@
+import { ProjectStatus } from '@prisma/client';
+import {
+  getRecognizedBehaviors,
+  type RecognizedBehaviors,
+} from '@/lib/feedback-corroborations.service';
 import { prisma } from '@/lib/prisma';
 import type { ProjectSummaryType } from '@/types/interface/team-project';
 
@@ -48,4 +53,49 @@ export async function getUserProjects(userId: string): Promise<UserProjects> {
   }
 
   return result;
+}
+
+export interface DashboardSummary {
+  /** Projetos `EM_ANDAMENTO` em que a pessoa é dona ou assumiu stack. */
+  projectsInProgress: number;
+  /** Projetos `CONCLUIDO`, mesma regra. */
+  projectsCompleted: number;
+  /** Comportamentos reconhecidos em avaliações liberadas. */
+  behaviors: RecognizedBehaviors;
+  /** Se o portfólio está público. */
+  portfolioPublic: boolean;
+}
+
+/**
+ * Números da linha de indicadores do dashboard do membro (#631). Toda contagem
+ * é feita aqui, no backend (regra 6 de `dashboard-membro.md`), e só com dados
+ * da própria pessoa.
+ */
+export async function getDashboardSummary(
+  userId: string
+): Promise<DashboardSummary> {
+  const [projects, behaviors, user] = await Promise.all([
+    prisma.project.findMany({
+      where: {
+        OR: [{ ownerId: userId }, { stacksTaken: { some: { userId } } }],
+      },
+      select: { status: true },
+    }),
+    getRecognizedBehaviors(userId),
+    prisma.user.findUnique({
+      where: { id: userId },
+      select: { portfolioPublic: true },
+    }),
+  ]);
+
+  return {
+    projectsInProgress: projects.filter(
+      ({ status }) => status === ProjectStatus.EM_ANDAMENTO
+    ).length,
+    projectsCompleted: projects.filter(
+      ({ status }) => status === ProjectStatus.CONCLUIDO
+    ).length,
+    behaviors,
+    portfolioPublic: user?.portfolioPublic ?? false,
+  };
 }
