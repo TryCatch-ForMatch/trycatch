@@ -76,9 +76,9 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 2 | Spike de schema do feedback | ✅ Concluído (PR #722) |
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam a liberação automática ao fim do prazo (#1066) e a apuração das denúncias (#952) |
-| 5 | Tela `/dashboard/feedbacks` | ✅ Abas Pendentes (#918) e Recebidos (#919), com acesso pelo aviso e pelo cartão "Feedbacks" do painel (#973, #974) |
+| 5 | Tela `/dashboard/feedbacks` | ✅ Abas Pendentes (#918) e Recebidos (#919), com acesso pelo aviso e pelo card "Reconhecimentos" do painel (#973, #1163) |
 | 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994); sem mínimo de pessoas; sem comportamento liberado, a seção some inteira (#983) |
-| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973) e cartão "Feedbacks" (#974), com os comportamentos mais reconhecidos (#983), prontos; perfil e primeiros passos não dependem do feedback |
+| 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973), card "Meu portfólio" (#1162) e card "Reconhecimentos" (#1163), prontos; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
  
@@ -327,3 +327,4 @@ documento de produto novo; ao descobrir divergência.
 | 18/12/2026 | Projetos em equipe: rota de troca de stack (`PUT /api/stack-taken/[id]`) removida, porque a interface não a usava e ela não conferia a vaga (#980); trocar é deixar a vaga e assumir outra |
 | 18/12/2026 | Projetos em equipe: projeto concluído não muda as vagas pela edição e não pode ser excluído, nem pelo ADMIN (#985) |
 | 18/12/2026 | Projetos em equipe: projeto sem stacks não vai sozinho para Em produção, e a criação e a edição exigem pelo menos uma stack (#1112) |
+| 20/12/2026 | Dashboard do membro: card "Reconhecimentos" no lugar do cartão "Feedbacks" (#1163) |

@@ -2,6 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { MyProjectsCard } from '@/components/Dashboard/MemberDashboard';
+import { PROJECTS_PER_TAB } from '@/components/Dashboard/MemberDashboard/MyProjectsCard';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import type { UserProjects } from '@/lib/dashboard.service';
 import type { OpenVacancies } from '@/lib/open-vacancies.service';
@@ -324,6 +325,52 @@ describe('MyProjectsCard (#1160, #1199)', () => {
     expect(
       screen.getByRole('link', { name: 'Ver todos os projetos abertos' })
     ).toHaveAttribute('href', '/dashboard/team-projects');
+  });
+
+  it('mostra a descrição do projeto', () => {
+    render(
+      <MyProjectsCard
+        projects={{ createdProjects: [project()], joinedProjects: [] }}
+        vacancies={null}
+      />
+    );
+
+    expect(screen.getByText('Agenda para ONGs')).toBeInTheDocument();
+  });
+
+  it('mostra até 3 projetos por aba e leva à listagem para ver os outros', () => {
+    const many = Array.from({ length: PROJECTS_PER_TAB + 1 }, (_, index) =>
+      project({ id: `p${index}`, name: `Projeto ${index}` })
+    );
+    render(
+      <MyProjectsCard
+        projects={{ createdProjects: many, joinedProjects: [] }}
+        vacancies={null}
+      />
+    );
+
+    expect(
+      screen.getByRole('tab', { name: 'Meus projetos, 4 projetos' })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(
+      PROJECTS_PER_TAB
+    );
+    expect(
+      screen.getByRole('link', { name: 'Ver todos os projetos' })
+    ).toHaveAttribute('href', '/dashboard/team-projects');
+  });
+
+  it('com até 3 projetos, não mostra "Ver todos os projetos"', () => {
+    render(
+      <MyProjectsCard
+        projects={{ createdProjects: [project()], joinedProjects: [] }}
+        vacancies={null}
+      />
+    );
+
+    expect(
+      screen.queryByRole('link', { name: 'Ver todos os projetos' })
+    ).not.toBeInTheDocument();
   });
 
   describe('assumir vaga', () => {

@@ -16,7 +16,9 @@ describe('MemberDashboardGrid (#1157)', () => {
       name: 'Portfólio e reconhecimentos',
     });
     expect(aside).toHaveTextContent('Reconhecimentos');
-    expect(aside).toHaveClass('lg:col-span-4');
+    expect(screen.getByTestId('member-dashboard-grid')).toHaveClass(
+      'lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]'
+    );
   });
 
   it('a coluna principal vem antes da lateral, para a ordem no celular', () => {

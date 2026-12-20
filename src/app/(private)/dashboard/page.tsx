@@ -2,13 +2,13 @@ import { ShieldCheck } from 'lucide-react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import {
   DashboardIndicators,
   MemberDashboardGrid,
   MyProjectsCard,
   PortfolioCard,
+  RecognitionsCard,
 } from '@/components/Dashboard/MemberDashboard';
 import { checkAuth } from '@/lib/check-auth';
 import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
@@ -112,7 +112,7 @@ export default async function Page() {
                 <PortfolioCard overview={portfolioOverview} />
               )}
               {feedbackSummary && (
-                <FeedbackSummaryCard summary={feedbackSummary} />
+                <RecognitionsCard summary={feedbackSummary} />
               )}
             </>
           ) : null
