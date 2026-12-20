@@ -8,6 +8,7 @@ import {
   DashboardIndicators,
   MemberDashboardGrid,
   MyProjectsCard,
+  PortfolioCard,
 } from '@/components/Dashboard/MemberDashboard';
 import { checkAuth } from '@/lib/check-auth';
 import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
@@ -15,6 +16,7 @@ import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
 import { getOpenVacancies } from '@/lib/open-vacancies.service';
+import { getPortfolioOverview } from '@/lib/portfolio-checklist.service';
 import { ROLES } from '@/lib/roles';
 
 export const metadata: Metadata = {
@@ -35,6 +37,7 @@ export default async function Page() {
     feedbackSummary,
     dashboardSummary,
     openVacancies,
+    portfolioOverview,
   ] = await Promise.all([
     getUserProjects(session.user.id),
     // O aviso é complementar: se a busca falhar, o dashboard abre sem ele.
@@ -61,6 +64,13 @@ export default async function Page() {
     // As vagas também: sem elas, o card de projetos abre sem a aba.
     getOpenVacancies(session.user.id).catch((error: unknown) => {
       logger.error('Erro ao buscar as vagas abertas', 'DashboardPage', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }),
+    // O card do portfólio também: sem ele, a lateral fica só com o feedback.
+    getPortfolioOverview(session.user.id).catch((error: unknown) => {
+      logger.error('Erro ao buscar o portfólio', 'DashboardPage', {
         error: error instanceof Error ? error.message : String(error),
       });
       return null;
@@ -96,8 +106,15 @@ export default async function Page() {
       <MemberDashboardGrid
         main={<MyProjectsCard projects={projects} vacancies={openVacancies} />}
         aside={
-          feedbackSummary ? (
-            <FeedbackSummaryCard summary={feedbackSummary} />
+          portfolioOverview || feedbackSummary ? (
+            <>
+              {portfolioOverview && (
+                <PortfolioCard overview={portfolioOverview} />
+              )}
+              {feedbackSummary && (
+                <FeedbackSummaryCard summary={feedbackSummary} />
+              )}
+            </>
           ) : null
         }
       />

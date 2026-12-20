@@ -2,7 +2,10 @@
  * @jest-environment node
  */
 
-import { getPortfolioChecklist } from '@/lib/portfolio-checklist.service';
+import {
+  getPortfolioChecklist,
+  getPortfolioOverview,
+} from '@/lib/portfolio-checklist.service';
 import { prisma } from '@/lib/prisma';
 
 jest.mock('@/lib/prisma', () => ({
@@ -12,6 +15,8 @@ jest.mock('@/lib/prisma', () => ({
 const findUnique = prisma.user.findUnique as jest.Mock;
 
 const user = (overrides = {}) => ({
+  userName: 'luana',
+  portfolioPublic: true,
   bio: 'Dev frontend',
   avatar: 'https://res.cloudinary.com/x/avatar.png',
   github: 'https://github.com/luana',
@@ -37,6 +42,8 @@ describe('getPortfolioChecklist (#635)', () => {
     expect(findUnique).toHaveBeenCalledWith({
       where: { id: 'luana' },
       select: {
+        userName: true,
+        portfolioPublic: true,
         bio: true,
         avatar: true,
         github: true,
@@ -98,5 +105,30 @@ describe('getPortfolioChecklist (#635)', () => {
     await expect(getPortfolioChecklist('ninguem')).rejects.toThrow(
       'Usuário não encontrado'
     );
+  });
+});
+
+describe('getPortfolioOverview (#1162)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('devolve a visibilidade, o username e a mesma lista do checklist', async () => {
+    findUnique.mockResolvedValue(user({ portfolioPublic: false }));
+
+    const overview = await getPortfolioOverview('luana');
+
+    expect(overview.username).toBe('luana');
+    expect(overview.portfolioPublic).toBe(false);
+    expect(overview.checklist.map(({ key }) => key)).toEqual([
+      'BIO_AND_AVATAR',
+      'GITHUB_AND_LINKEDIN',
+      'SKILLS',
+      'CERTIFICATE',
+    ]);
+  });
+
+  it('conta sem username devolve null', async () => {
+    findUnique.mockResolvedValue(user({ userName: null }));
+
+    expect((await getPortfolioOverview('luana')).username).toBeNull();
   });
 });

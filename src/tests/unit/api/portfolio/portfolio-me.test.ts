@@ -82,6 +82,29 @@ describe('PATCH /api/portfolio/me', () => {
     expect(body.success).toBe(true);
   });
 
+  it('PATCH só com a visibilidade não apaga skills nem certificados (#1162)', async () => {
+    jest.clearAllMocks();
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+    (prisma.user.update as jest.Mock).mockResolvedValue({ id: 'user-1' });
+
+    const request = {
+      json: async () => ({ portfolioPublic: false }),
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+
+    expect(response.status).toBe(200);
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { portfolioPublic: false },
+    });
+    expect(prisma.userSkill.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.userCertificate.deleteMany).not.toHaveBeenCalled();
+  });
+
   it('should replace skills when skills are provided', async () => {
     (checkAuth as jest.Mock).mockResolvedValue({
       authorized: true,

@@ -213,7 +213,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 |---|---|---|
 | Projetos (4.2) | 🟡 | `src/components/Dashboard/MemberDashboard/MyProjectsCard.tsx` — falta o link para o feedback dos concluídos |
 | Pendências (4.1) | 🟡 | `src/components/Dashboard/Feedback/PendingFeedbackNotice.tsx` — só a pendência de avaliação; faltam perfil incompleto, projeto pronto para encerrar e convite não utilizado |
-| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Feedbacks" com contagens, os comportamentos mais reconhecidos (#983) e estado do portfólio |
+| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/MemberDashboard/PortfolioCard.tsx` — card "Meu portfólio" (#1162); `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Feedbacks" com contagens e os comportamentos mais reconhecidos (#983), que a #1163 troca pelo card Reconhecimentos |
 | Primeiros passos (4.4) | 🔴 | — |
 
 - **Indicadores (#631):** `getDashboardSummary(userId)`, em
@@ -302,11 +302,20 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   em `src/lib/portfolio-checklist.service.ts`, devolve os quatro itens da
   regra 7, cada um com `done` e o `href` da tela onde se completa. A foto se
   troca em Perfil (`/dashboard/profile`); os outros itens, em Meu portfólio
-  (`/dashboard/portfolio`). Sem foto, o item "bio e foto" leva para Perfil. O
-  card Meu Portfólio entra na #1162.
-- **Pendente no bloco de projetos:** destacar a stack assumida pela pessoa nos
-  projetos `EM_ANDAMENTO` e, nos `CONCLUIDO`, o link para o feedback daquele
-  projeto (depende do feedback v2).
+  (`/dashboard/portfolio`). Sem foto, o item "bio e foto" leva para Perfil.
+  `getPortfolioOverview(userId)` devolve a mesma lista com a visibilidade e o
+  `username`, numa consulta só, para o card Meu portfólio.
+- **Card "Meu portfólio" (#1162):** `PortfolioCard`, na lateral, antes do
+  cartão de feedback. O botão Público/Privado anuncia o estado e a ação para o
+  leitor de tela, pede confirmação antes de tornar o portfólio privado e envia
+  só `portfolioPublic` para `PATCH /api/portfolio/me`, que grava apenas o que
+  recebe. Cada item feito tem ícone e texto; o que falta é um link para a tela
+  onde se completa. Sem percentual nem barra (regra 7). "Ver público" aparece
+  só com o portfólio público e leva a `/portfolio/<username>`, em nova aba;
+  "Editar" leva a `/dashboard/portfolio`. Se a busca falhar, o dashboard abre
+  sem o card e o erro vai para o log.
+- **Pendente no bloco de projetos:** nos `CONCLUIDO`, o link para o feedback
+  daquele projeto (depende do feedback v2).
 
 ### 10.2 Divergências conhecidas
 
@@ -370,5 +379,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Itens que definem o portfólio completo viram a regra 7, sem percentual; serviço da lista do que falta (#635) |
 | 19/12/2026 | Projetos do dashboard com a stack assumida, links e data de conclusão (#1151) |
 | 19/12/2026 | Card "Meus projetos" com as abas Em andamento, Concluídos e Vagas abertas (#1160) |
+| 20/12/2026 | Card "Meu portfólio" com a visibilidade e a lista do que falta (#1162) |
 
  
