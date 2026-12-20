@@ -2,6 +2,7 @@ import { Briefcase } from 'lucide-react';
 import { ProjectStatus } from '@prisma/client';
 import type { PortfolioPublicResponse } from '@/types/portfolio.types';
 import { Section } from '@/components/ui/section';
+import { PortfolioProjectLinks } from './PortfolioProjectLinks';
 
 interface PortfolioProjectsSectionProps {
   readonly data: PortfolioPublicResponse;
@@ -48,6 +49,8 @@ export function PortfolioProjectSectionInProgress({
                 ))}
               </div>
             )}
+
+            <PortfolioProjectLinks project={project} />
 
             <p className="text-[11px] text-muted-foreground">
               Prazo em{' '}

@@ -284,4 +284,35 @@ describe('ProjectDetails — designar stack (#1010)', () => {
       expect(screen.queryByText(/% do projeto/)).not.toBeInTheDocument();
     });
   });
+
+  describe('links do projeto (#1147)', () => {
+    it('mostra o projeto publicado ao lado do repositório, em nova aba', () => {
+      renderAs(
+        { id: 'user-3', role: 'USER' },
+        {
+          ...project(),
+          siteUrl: 'https://agenda.dev',
+          github: 'https://github.com/org/agenda',
+        }
+      );
+
+      const site = screen.getByRole('link', {
+        name: 'Link do projeto (abre em nova aba)',
+      });
+      expect(site).toHaveAttribute('href', 'https://agenda.dev');
+      expect(site).toHaveAttribute('target', '_blank');
+      expect(site).toHaveAttribute('rel', 'noopener noreferrer');
+      expect(
+        screen.getByRole('link', { name: 'Repositório (abre em nova aba)' })
+      ).toHaveAttribute('href', 'https://github.com/org/agenda');
+    });
+
+    it('não mostra os links que não foram cadastrados', () => {
+      renderAs({ id: 'user-3', role: 'USER' });
+
+      expect(
+        screen.queryByRole('link', { name: /Link do projeto|Repositório/ })
+      ).not.toBeInTheDocument();
+    });
+  });
 });

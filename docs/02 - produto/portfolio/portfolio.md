@@ -238,7 +238,9 @@ porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
 17. Cada projeto do portfólio traz os links que a dona do projeto cadastrou:
     o repositório (`github`) e o projeto publicado (`siteUrl`). Os dois aceitam
     só endereços `http://` ou `https://` e podem ser editados mesmo com o
-    projeto concluído (#1146).
+    projeto concluído (#1146). O cartão do projeto mostra "Link do projeto" e
+    "Repositório" só quando o link foi cadastrado, abrindo em nova aba; o
+    leitor de tela ouve também o nome do projeto (#1147).
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -337,6 +339,7 @@ Pontos relevantes:
 - **Selo "Avalia a equipe" na seção de feedback, abaixo dos comportamentos, só com `showFeedback`; sozinho faz a seção aparecer (16/12/2026, #1075, #1076).**
 - **Geração do `username` com número limitado de tentativas, nome base `usuario` quando o nome não tem letra nem número e sem hífens soltos; a geração passou a ✅ e o status segue 🟡 só pela edição de `username` (18/12/2026, #1129).**
 - **Projetos do portfólio público com os links do repositório e do projeto publicado, só `http` e `https` (19/12/2026, #1146).**
+- **Links "Link do projeto" e "Repositório" nos cartões de projeto do portfólio público e no detalhe do projeto; campo do projeto publicado no formulário (19/12/2026, #1147).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -356,6 +359,7 @@ Pontos relevantes:
 - ✅ Bloco de corroborações (#915, #920)
 - ✅ Exibição de texto de feedback escolhido pelo avaliado (#994)
 - ✅ Geração automática de `username` no cadastro (#617, #1129)
+- ✅ Links do repositório e do projeto publicado nos cartões de projeto (#1146, #1147)
 ### Pendente
  
 - 🟡 Edição de `username` pelo titular (#618)

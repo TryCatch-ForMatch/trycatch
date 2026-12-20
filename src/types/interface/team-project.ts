@@ -26,6 +26,8 @@ export interface ProjectDetailsType {
   deadline: string;
   totalValue: number;
   github?: string | null;
+  /** Link do projeto publicado (#1146). */
+  siteUrl?: string | null;
   owner: {
     id: string;
     name: string;

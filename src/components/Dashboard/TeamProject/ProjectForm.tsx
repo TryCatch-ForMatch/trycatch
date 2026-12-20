@@ -46,6 +46,7 @@ const projectSchema = z.object({
     { message: 'Data deve ser válida e futura' }
   ),
   github: optionalWebUrlSchema,
+  siteUrl: optionalWebUrlSchema,
   stacks: z
     .array(
       z.object({
@@ -78,6 +79,7 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
       description: '',
       deadline: '',
       github: '',
+      siteUrl: '',
       stacks: [{ id: null, stackId: '' }],
       skills: [],
     },
@@ -107,6 +109,7 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
         description: data.description,
         deadline: data.deadline,
         github: data.github,
+        siteUrl: data.siteUrl,
         skills: data.skills,
         stacks: data.stacks,
       };
@@ -165,6 +168,7 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
           description: data.description || '',
           deadline: data.deadline ? data.deadline.split('T')[0] : '',
           github: data.github ?? '',
+          siteUrl: data.siteUrl ?? '',
           stacks: (data.stacks || []).map((s) => ({
             id: s.id,
             stackId: s.stackId,
@@ -190,6 +194,7 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
       description: 'Descrição',
       deadline: 'Prazo',
       github: 'GitHub',
+      siteUrl: 'Link do projeto publicado',
       stacks: 'Stacks',
       skills: 'Skills',
     };
@@ -300,6 +305,29 @@ export function ProjectForm({ editIdProp }: { editIdProp?: string } = {}) {
             {errors.github && (
               <p className="text-sm text-destructive">
                 {errors.github.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <Label htmlFor="project-site-url" className="mb-1">
+              Link do projeto publicado (opcional)
+            </Label>
+            <InputField
+              id="project-site-url"
+              placeholder="https://meu-projeto.vercel.app"
+              aria-invalid={!!errors.siteUrl}
+              aria-describedby={
+                errors.siteUrl ? 'project-site-url-error' : undefined
+              }
+              {...register('siteUrl')}
+            />
+            {errors.siteUrl && (
+              <p
+                id="project-site-url-error"
+                className="text-sm text-destructive"
+              >
+                {errors.siteUrl.message}
               </p>
             )}
           </div>
