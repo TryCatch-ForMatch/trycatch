@@ -42,6 +42,8 @@ model User {
   password                String
   updatedAt               DateTime           @updatedAt
   bio                     String?
+  /// Título profissional do portfólio, até 80 caracteres (#1185).
+  headline                String?
   isActive                Boolean            @default(true)
   role                    UserRole           @default(USER)
   feedbacksGiven          Feedback[]         @relation("FeedbackGiver")

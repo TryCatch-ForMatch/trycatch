@@ -101,6 +101,8 @@ export interface PortfolioPublicResponse {
   bio: string | null;
   avatar: string | null;
   skills: Array<{ id: string; name: string; iconUrl: string | null }>;
+  /** Título profissional (#1185). Ausente quando não preenchido. */
+  headline?: string;
   // Campos condicionais — ausentes (não null) quando toggle = false
   email?: string;
   github?: string;

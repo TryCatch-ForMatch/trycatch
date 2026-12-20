@@ -61,6 +61,7 @@ export async function getPublicPortfolio(
       userName: true,
       name: true,
       bio: true,
+      headline: true,
       avatar: true,
       isActive: true,
       portfolioPublic: true,
@@ -157,6 +158,7 @@ export async function getPublicPortfolio(
     skills: user.skills.map((us) => us.skill),
   };
 
+  if (user.headline) response.headline = user.headline;
   if (user.showEmail && user.email) response.email = user.email;
   if (user.showGithub && user.github) response.github = user.github;
   if (user.showLinkedin && user.linkedin) response.linkedin = user.linkedin;
