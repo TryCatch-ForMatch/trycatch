@@ -28,6 +28,9 @@ interface ItemProps {
   readonly project: ProjectSummaryType;
 }
 
+/** Quantos projetos cada aba mostra antes do "Ver todos os projetos". */
+export const PROJECTS_PER_TAB = 3;
+
 function plural(count: number, singular: string, pluralForm: string) {
   return `${count} ${count === 1 ? singular : pluralForm}`;
 }
@@ -75,6 +78,15 @@ function roleOf(project: ProjectSummaryType) {
 const isCompleted = (project: ProjectSummaryType) =>
   project.status === 'CONCLUIDO';
 
+function Description({ text }: { readonly text: string | null | undefined }) {
+  if (!text) return null;
+  return (
+    <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+      {text}
+    </p>
+  );
+}
+
 function Meta({
   icon,
   label,
@@ -113,6 +125,7 @@ function InProgressItem({ project }: ItemProps) {
               </span>
             )}
           </div>
+          <Description text={project.description} />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <Meta
               icon={<Users aria-hidden className="size-3.5" />}
@@ -169,6 +182,7 @@ function CompletedItem({ project }: ItemProps) {
               Concluído
             </span>
           </div>
+          <Description text={project.description} />
           {(role || project.completedAt) && (
             <p className="text-xs text-muted-foreground">
               {role && (
@@ -261,17 +275,28 @@ function ProjectItem({ project }: ItemProps) {
   );
 }
 
+/**
+ * Até `PROJECTS_PER_TAB` projetos. Com mais, "Ver todos os projetos" leva à
+ * listagem, que ainda não filtra por aba (#1163).
+ */
 function ProjectList({
   projects,
 }: {
   readonly projects: readonly ProjectSummaryType[];
 }) {
   return (
-    <ul className="space-y-3">
-      {projects.map((project) => (
-        <ProjectItem key={project.id} project={project} />
-      ))}
-    </ul>
+    <div className="flex flex-1 flex-col gap-3">
+      <ul className="space-y-3">
+        {projects.slice(0, PROJECTS_PER_TAB).map((project) => (
+          <ProjectItem key={project.id} project={project} />
+        ))}
+      </ul>
+      {projects.length > PROJECTS_PER_TAB && (
+        <Button asChild variant="link" className="mt-auto self-start px-0">
+          <Link href="/dashboard/team-projects">Ver todos os projetos</Link>
+        </Button>
+      )}
+    </div>
   );
 }
 
@@ -298,14 +323,17 @@ export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
   return (
     <section
       aria-labelledby="projetos"
-      className="overflow-hidden rounded-xl border bg-card text-card-foreground"
+      className="flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground"
     >
-      <Tabs defaultValue={defaultTab} className="gap-0">
-        <div className="flex flex-col gap-3 border-b px-5 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
+      <Tabs defaultValue={defaultTab} className="flex-1 gap-0">
+        {/* As abas ficam sempre numa linha: ao lado do título quando cabem (xl),
+            embaixo dele e centralizadas quando não, e com rolagem lateral no
+            celular. */}
+        <div className="flex flex-col gap-3 border-b px-5 pt-5 pb-4 xl:flex-row xl:items-center xl:justify-between">
           <h2 id="projetos" className="text-base font-semibold text-foreground">
             Projetos
           </h2>
-          <TabsList className="h-auto flex-wrap self-start sm:self-auto">
+          <TabsList className="h-auto max-w-full justify-start self-center overflow-x-auto xl:self-auto">
             <TabsTrigger value="meus" className={TRIGGER_CLASS}>
               <TabLabel
                 label="Meus projetos"
@@ -339,7 +367,10 @@ export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
           </TabsList>
         </div>
 
-        <TabsContent value="meus" className="p-5">
+        <TabsContent
+          value="meus"
+          className="flex-col p-5 data-[state=active]:flex"
+        >
           {owned.length > 0 ? (
             <ProjectList projects={owned} />
           ) : (
@@ -350,7 +381,10 @@ export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
           )}
         </TabsContent>
 
-        <TabsContent value="andamento" className="p-5">
+        <TabsContent
+          value="andamento"
+          className="flex-col p-5 data-[state=active]:flex"
+        >
           {inProgress.length > 0 ? (
             <ProjectList projects={inProgress} />
           ) : (
@@ -360,7 +394,10 @@ export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
           )}
         </TabsContent>
 
-        <TabsContent value="concluidos" className="p-5">
+        <TabsContent
+          value="concluidos"
+          className="flex-col p-5 data-[state=active]:flex"
+        >
           {completed.length > 0 ? (
             <ProjectList projects={completed} />
           ) : (

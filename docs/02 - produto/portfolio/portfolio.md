@@ -198,7 +198,7 @@ Quem ainda não tem nenhum comportamento liberado nem o selo "Avalia a equipe"
 **não exibe a seção**, nem os textos publicados — não exibe seção vazia, nem "0
 avaliações", nem mensagem de incompletude. Com o selo e sem comportamento
 liberado, a seção aparece só com o selo. Ausência de evidência não é sinal negativo. Quem explica o
-porquê é o cartão "Feedbacks" do dashboard, que só a própria pessoa vê.
+porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
  
 ### 7.6 Acessibilidade
  

@@ -9,8 +9,8 @@ import {
   MemberDashboardGrid,
   MyProjectsCard,
   PortfolioCard,
+  RecognitionsCard,
 } from '@/components/Dashboard/MemberDashboard';
-import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { checkAuth } from '@/lib/check-auth';
 import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
@@ -90,9 +90,9 @@ function noticeProps(page: ReactElement) {
     { projects: unknown[] } | undefined;
 }
 
-// Props do cartão "Feedbacks" dentro do que a página devolve.
+// Props do card "Reconhecimentos" dentro do que a página devolve.
 function summaryProps(page: ReactElement) {
-  return findAll(page, FeedbackSummaryCard)[0]?.props as
+  return findAll(page, RecognitionsCard)[0]?.props as
     { summary: unknown } | undefined;
 }
 
@@ -237,7 +237,7 @@ describe('DashboardPage', () => {
     const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
 
     expect(findAll(grid.props?.main, MyProjectsCard)).toHaveLength(1);
-    expect(findAll(grid.props?.aside, FeedbackSummaryCard)).toHaveLength(1);
+    expect(findAll(grid.props?.aside, RecognitionsCard)).toHaveLength(1);
   });
 
   it('não manda nada para a coluna lateral sem portfólio nem resumo de feedback', async () => {
@@ -332,13 +332,13 @@ describe('DashboardPage', () => {
       // Uma busca só, na ordem em que os cards aparecem na lateral.
       const cards = findAll(grid.props?.aside, [
         PortfolioCard,
-        FeedbackSummaryCard,
+        RecognitionsCard,
       ]);
 
       expect(getPortfolioOverview).toHaveBeenCalledWith('user-1');
       expect(cards.map((card) => card.type)).toEqual([
         PortfolioCard,
-        FeedbackSummaryCard,
+        RecognitionsCard,
       ]);
       expect(cards[0].props?.overview).toEqual(overview);
     });

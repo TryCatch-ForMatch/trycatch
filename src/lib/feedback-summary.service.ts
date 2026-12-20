@@ -8,7 +8,7 @@ import type { PortfolioCorroboration } from '@/types/portfolio.types';
 export const SUMMARY_TOP_CORROBORATIONS = 3;
 
 /**
- * Resumo do cartão "Feedbacks" no dashboard do membro (seção 4.3 de
+ * Resumo do card "Reconhecimentos" no dashboard do membro (seção 4.3 de
  * `dashboard-membro.md`). Só contagens: nunca texto ou quem avaliou. Os
  * comportamentos vêm já agregados, com as mesmas regras do portfólio público.
  */

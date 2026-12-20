@@ -10,9 +10,10 @@ interface MemberDashboardGridProps {
 
 /**
  * Grade do dashboard do membro (#1157, seção 4 de `dashboard-membro.md`):
- * duas colunas a partir de `lg` (8/12 e 4/12) e uma só no celular, na ordem
- * do código: primeiro a principal, depois a lateral. Cada coluna empilha os
- * cards com a altura de cada um, sem amarrar as alturas entre as colunas.
+ * duas colunas a partir de `lg` (5/8 e 3/8 da largura) e uma só no celular,
+ * na ordem do código: primeiro a principal, depois a lateral. As colunas têm
+ * a mesma altura: o último card da principal se estica até o fim da lateral
+ * (#1163), para não sobrar espaço vazio embaixo dos projetos.
  *
  * Sem nada na lateral, a coluna principal ocupa a largura toda: bloco vazio
  * não é renderizado (regra 4).
@@ -23,21 +24,19 @@ export function MemberDashboardGrid({ main, aside }: MemberDashboardGridProps) {
   return (
     <div
       data-testid="member-dashboard-grid"
-      className="grid grid-cols-1 gap-6 lg:grid-cols-12"
+      className={cn(
+        'grid grid-cols-1 gap-6',
+        hasAside && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)]'
+      )}
     >
-      <div
-        className={cn(
-          'flex min-w-0 flex-col gap-6',
-          hasAside ? 'lg:col-span-8' : 'lg:col-span-12'
-        )}
-      >
+      <div className="flex min-w-0 flex-col gap-6 [&>:last-child]:flex-1">
         {main}
       </div>
 
       {hasAside && (
         <aside
           aria-label="Portfólio e reconhecimentos"
-          className="flex min-w-0 flex-col gap-6 lg:col-span-4"
+          className="flex min-w-0 flex-col gap-6"
         >
           {aside}
         </aside>

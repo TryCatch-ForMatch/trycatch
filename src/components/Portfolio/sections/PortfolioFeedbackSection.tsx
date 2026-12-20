@@ -53,7 +53,7 @@ function CorroborationItem({
  * Nunca mostra quem avaliou. Sem nota, estrela, barra, teto ou "x de y" (seção
  * 5.4). Sem nenhum comportamento confirmado, a seção inteira não aparece, nem
  * os textos, e sem aviso: ausência de evidência não é sinal negativo (seção
- * 7.5 de `portfolio.md`). Quem explica o porquê à dona é o cartão Feedbacks.
+ * 7.5 de `portfolio.md`). Quem explica o porquê à dona é o card Reconhecimentos.
  */
 export function PortfolioFeedbackSection({
   data,

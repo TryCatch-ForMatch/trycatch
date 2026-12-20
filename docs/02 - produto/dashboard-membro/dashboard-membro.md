@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Versão inicial proposta — requer validação
-**Status da implementação:** 🟡 parcial — bloco de projetos (#315), pendência de avaliação (#973) e cartão "Feedbacks" (#974) no ar; demais blocos pendentes
+**Status da implementação:** 🟡 parcial — bloco de projetos (#315), pendência de avaliação (#973), card "Meu portfólio" (#1162) e card "Reconhecimentos" (#1163) no ar; demais blocos pendentes
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 > 📌 **Este documento preenche uma lacuna.** Existe o épico
@@ -78,12 +78,13 @@ De cima para baixo (#1157):
    barra ou comparação; cada contagem tem uma frase completa para leitor de
    tela. Se a busca falhar, o dashboard abre sem a linha e o erro vai para o
    log.
-4. **Grade em duas colunas** a partir de `lg` (8/12 e 4/12), feita pelo
+4. **Grade em duas colunas** a partir de `lg` (5/8 e 3/8 da largura), feita pelo
    `MemberDashboardGrid` (`src/components/Dashboard/MemberDashboard/`):
    - coluna principal: Meus Projetos (4.2) e, abaixo, a análise dos projetos;
    - coluna lateral: Meu Portfólio e Reconhecimentos (4.3).
 
-   Cada coluna empilha os cards com a altura de cada um. No celular, uma
+   As duas colunas terminam na mesma altura: o último card da principal se
+   estica até o fim da lateral. No celular, uma
    coluna só: primeiro a principal, depois a lateral, na mesma ordem em que o
    teclado e o leitor de tela percorrem a página. Sem nada na lateral, ela não
    aparece e a principal ocupa a largura toda.
@@ -110,7 +111,9 @@ Pendências previstas:
 ### 4.2 Bloco de projetos
  
 Card "Projetos", com quatro abas, cada uma com a contagem. Cada projeto aparece
-numa aba só:
+numa aba só, com o nome e a descrição (até duas linhas). Cada aba mostra até 3
+projetos; com mais, "Ver todos os projetos" leva à listagem
+(`/dashboard/team-projects`), que ainda não filtra pela aba:
  
 - **Meus projetos** — os projetos que a pessoa criou, inclusive os concluídos,
   com os ativos primeiro. Os ativos mostram a equipe, o prazo e as vagas que
@@ -131,9 +134,12 @@ listagem de projetos abertos e para o cadastro de projeto próprio.
  
 ### 4.3 Bloco de reputação e portfólio
  
-- Contagem de feedbacks novos (**sem conteúdo**, respeitada a regra de liberação);
-- Estado do portfólio: público ou privado, com link para configuração;
-- Corroborações já exibidas publicamente.
+- Card "Meu portfólio": público ou privado, o que falta preencher e os links
+  para ver e editar o portfólio;
+- Card "Reconhecimentos — O que as equipes destacam sobre você": até 3
+  comportamentos mais reconhecidos, com o significado e "N pessoas · N
+  projetos", os avisos sobre a liberação do feedback e o link para todos os
+  feedbacks.
 > Este bloco **nunca** exibe nota, média ou barra de progresso. Ver
 > `feedback-reputacao.md`, seção 5.4.
  
@@ -218,7 +224,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 |---|---|---|
 | Projetos (4.2) | 🟡 | `src/components/Dashboard/MemberDashboard/MyProjectsCard.tsx` — falta o link para o feedback dos concluídos |
 | Pendências (4.1) | 🟡 | `src/components/Dashboard/Feedback/PendingFeedbackNotice.tsx` — só a pendência de avaliação; faltam perfil incompleto, projeto pronto para encerrar e convite não utilizado |
-| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/MemberDashboard/PortfolioCard.tsx` — card "Meu portfólio" (#1162); `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Feedbacks" com contagens e os comportamentos mais reconhecidos (#983), que a #1163 troca pelo card Reconhecimentos |
+| Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/MemberDashboard/PortfolioCard.tsx` — card "Meu portfólio" (#1162); `src/components/Dashboard/MemberDashboard/RecognitionsCard.tsx` — card "Reconhecimentos" (#1163) |
 | Primeiros passos (4.4) | 🔴 | — |
 
 - **Indicadores (#631):** `getDashboardSummary(userId)`, em
@@ -257,40 +263,32 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   (no horário de Brasília), o aviso obrigatório da seção 8 de
   `feedback-reputacao.md` e o botão "Avaliar a equipe". Se essa busca falhar, o
   dashboard abre sem o aviso e o erro vai para o log.
-- **Cartão "Feedbacks" (#974):** a página chama `getFeedbackSummary(userId)`
-  de `src/lib/feedback-summary.service.ts`, que devolve só contagens. As
-  recebidas seguem a regra de liberação da aba Recebidos
-  (`getReceivedFeedback`) e não contam as ocultadas pela administração. O
-  cartão mostra:
-  - "Você recebeu N avaliações em N projetos." ou "Você ainda não recebeu
-    avaliações.";
+- **Card "Reconhecimentos" (#974, #983, #1163):** a página chama
+  `getFeedbackSummary(userId)` de `src/lib/feedback-summary.service.ts`. O card
+  `RecognitionsCard` mostra:
+  - até 3 comportamentos, das mesmas corroborações do portfólio público
+    (`getCorroborations`: só projetos liberados, sem avaliações ocultadas, sem
+    mínimo de pessoas), cada um com o emoji, o nome, o significado oficial
+    (`FEEDBACK_ATTRIBUTE_LABELS`) e "N pessoas · N projetos". Aparecem mesmo
+    com `showFeedback` desligado, porque o dashboard é da própria pessoa. Sem
+    comportamento liberado, o card diz que eles vão aparecer ali;
   - "Avalie a sua equipe para ver o que recebeu.", se algum projeto ainda
     espera a pessoa avaliar;
   - como pedir a liberação por e-mail, se o prazo terminou em algum projeto;
-  - "Você enviou N avaliações em N projetos.", se a pessoa já avaliou alguém
-    (sem as ocultadas pela administração; conta avaliações, não pessoas, porque
-    a mesma pessoa pode ser avaliada em mais de um projeto);
-  - o estado do portfólio ("aparece no seu portfólio público", "não aparece no
-    seu portfólio" ou "Seu portfólio está privado"), com link para
-    `/dashboard/portfolio`. Com o portfólio público e o feedback ligado, mas
-    sem comportamento liberado, diz "Seu feedback vai aparecer no seu
+  - o botão "Ver todos os feedbacks", que leva a
+    `/dashboard/feedbacks?aba=recebidos`;
+  - o estado do feedback no portfólio ("aparece no seu portfólio público",
+    "não aparece no seu portfólio" ou "Seu portfólio está privado"), com link
+    para `/dashboard/portfolio`. Com o portfólio público e o feedback ligado,
+    mas sem comportamento liberado, diz "Seu feedback vai aparecer no seu
     portfólio público quando alguém reconhecer um comportamento seu em uma
     avaliação liberada." (liberar não basta: a avaliação pode vir sem nenhum
-    comportamento, seção 5.6 de `feedback-reputacao.md`): o
-    portfólio esconde a seção inteira sem avisar o visitante, então é aqui que
-    a pessoa entende o porquê;
-  - "O que as suas equipes mais reconhecem" (#983): até 3 comportamentos, com
-    "pessoas · projetos", das mesmas corroborações do portfólio público
-    (`getCorroborations`: só projetos liberados, sem avaliações ocultadas, sem
-    mínimo de pessoas). Aparece mesmo com `showFeedback` desligado, porque
-    o dashboard é da própria pessoa. Sem comportamento liberado, o trecho
-    não aparece (a linha do portfólio explica o porquê);
-  - o botão "Ver meus feedbacks", que leva a `/dashboard/feedbacks?aba=recebidos`.
+    comportamento, seção 5.6 de `feedback-reputacao.md`): o portfólio esconde
+    a seção inteira sem avisar o visitante, então é aqui que a pessoa entende
+    o porquê.
 
   Não aparece para quem nunca participou de projeto concluído. Se a busca
-  falhar, o dashboard abre sem o cartão e o erro vai para o log. A "contagem de
-  feedbacks novos" da seção 4.3 virou a contagem total: o sistema não registra
-  quais avaliações a pessoa já viu.
+  falhar, o dashboard abre sem o card e o erro vai para o log.
 - **Vagas abertas (#1152):** `getOpenVacancies(userId, limit = 3)`, em
   `src/lib/open-vacancies.service.ts`, devolve até 3 vagas (stacks sem
   ninguém), das dos projetos mais recentes primeiro, e o total de vagas
@@ -313,7 +311,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   `getPortfolioOverview(userId)` devolve a mesma lista com a visibilidade e o
   `username`, numa consulta só, para o card Meu portfólio.
 - **Card "Meu portfólio" (#1162):** `PortfolioCard`, na lateral, antes do
-  cartão de feedback. O botão Público/Privado anuncia o estado e a ação para o
+  card Reconhecimentos. O botão Público/Privado anuncia o estado e a ação para o
   leitor de tela, pede confirmação antes de tornar o portfólio privado e envia
   só `portfolioPublic` para `PATCH /api/portfolio/me`, que grava apenas o que
   recebe. Cada item feito tem ícone e texto; o que falta é um link para a tela
@@ -341,7 +339,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 | Depende de | Situação |
 |---|---|
 | Encerramento manual de projeto (#553) | 🔴 bloqueia a pendência de avaliação |
-| Modelo de feedback v2 | 🟢 cartão "Feedbacks" (#974) com os comportamentos mais reconhecidos (#983) |
+| Modelo de feedback v2 | 🟢 card "Reconhecimentos" (#1163) com os comportamentos mais reconhecidos |
 | Perfil e portfólio | 🟢 prontos |
 | Projetos | 🟡 bloco de projetos implementado (#315), sem o destaque da stack nem o link para o feedback |
  
@@ -387,6 +385,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Projetos do dashboard com a stack assumida, links e data de conclusão (#1151) |
 | 19/12/2026 | Card "Meus projetos" com as abas Em andamento, Concluídos e Vagas abertas (#1160) |
 | 20/12/2026 | Card "Meu portfólio" com a visibilidade e a lista do que falta (#1162) |
-
- 
 | 20/12/2026 | Card renomeado para "Projetos", com a aba "Meus projetos" para os projetos que a pessoa criou (#1199) |
+| 20/12/2026 | Cartão "Feedbacks" trocado pelo card "Reconhecimentos", com o significado de cada comportamento (#1163) |
+| 20/12/2026 | Grade em 5/8 e 3/8, com as colunas na mesma altura; card Projetos com a descrição e até 3 projetos por aba (#1163) |
