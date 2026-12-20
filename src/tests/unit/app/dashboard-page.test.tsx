@@ -74,7 +74,10 @@ function findAll(node: unknown, type: unknown): Element[] {
   if (Array.isArray(node)) return node.flatMap((child) => findAll(child, type));
   if (!node || typeof node !== 'object') return [];
   const element = node as Element;
-  const own = element.type === type ? [element] : [];
+  const matches = Array.isArray(type)
+    ? type.includes(element.type)
+    : element.type === type;
+  const own = matches ? [element] : [];
   const nested = Object.values(element.props ?? {}).flatMap((value) =>
     findAll(value, type)
   );
@@ -326,10 +329,11 @@ describe('DashboardPage', () => {
       (getFeedbackSummary as jest.Mock).mockResolvedValue({ receivedCount: 1 });
 
       const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
-      const cards = [
-        ...findAll(grid.props?.aside, PortfolioCard),
-        ...findAll(grid.props?.aside, FeedbackSummaryCard),
-      ];
+      // Uma busca só, na ordem em que os cards aparecem na lateral.
+      const cards = findAll(grid.props?.aside, [
+        PortfolioCard,
+        FeedbackSummaryCard,
+      ]);
 
       expect(getPortfolioOverview).toHaveBeenCalledWith('user-1');
       expect(cards.map((card) => card.type)).toEqual([

@@ -206,4 +206,22 @@ describe('PortfolioCard (#1162)', () => {
     ).toBeInTheDocument();
     expect(refresh).not.toHaveBeenCalled();
   });
+
+  it('acompanha a visibilidade quando a página é atualizada com outro valor', () => {
+    const { rerender } = render(
+      <PortfolioCard overview={overview({ portfolioPublic: false })} />
+    );
+    expect(
+      screen.getByRole('button', { name: /Portfólio Privado/ })
+    ).toBeInTheDocument();
+
+    rerender(<PortfolioCard overview={overview({ portfolioPublic: true })} />);
+
+    expect(
+      screen.getByRole('button', { name: 'Portfólio Público. Tornar privado' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /Ver público/ })
+    ).toBeInTheDocument();
+  });
 });

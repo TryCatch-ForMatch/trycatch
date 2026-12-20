@@ -68,6 +68,15 @@ export function PortfolioCard({ overview }: PortfolioCardProps) {
   const [isPublic, setIsPublic] = useState(overview.portfolioPublic);
   const [isSaving, setIsSaving] = useState(false);
 
+  // O servidor manda: quando a página é atualizada (`router.refresh()`) com
+  // outra visibilidade, por exemplo trocada em outra aba, o card passa a
+  // mostrar a nova. Durante uma troca feita aqui, vale a resposta dela.
+  const [serverPublic, setServerPublic] = useState(overview.portfolioPublic);
+  if (overview.portfolioPublic !== serverPublic) {
+    setServerPublic(overview.portfolioPublic);
+    if (!isSaving) setIsPublic(overview.portfolioPublic);
+  }
+
   const changeVisibility = async (portfolioPublic: boolean) => {
     setIsSaving(true);
     try {
