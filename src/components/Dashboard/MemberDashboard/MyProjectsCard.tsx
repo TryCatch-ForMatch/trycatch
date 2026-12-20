@@ -355,8 +355,7 @@ export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
             <ProjectList projects={inProgress} />
           ) : (
             <EmptyState>
-              Você ainda não está numa equipe. Que tal conhecer os projetos
-              abertos?
+              Nenhum projeto em andamento por aqui. Conheça os projetos abertos.
             </EmptyState>
           )}
         </TabsContent>

@@ -280,7 +280,7 @@ describe('MyProjectsCard (#1160, #1199)', () => {
     ];
 
     expect(
-      screen.getByText(/Você ainda não está numa equipe/)
+      screen.getByText(/Nenhum projeto em andamento por aqui/)
     ).toBeInTheDocument();
     expect(paths()).toHaveLength(2);
 
