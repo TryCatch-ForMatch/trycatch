@@ -50,6 +50,7 @@ let getPublicPortfolio: (username: string) => Promise<{
     projects: number;
   }>;
   certificates?: Array<{ id: string; date: string }>;
+  headline?: string;
 }>;
 
 beforeAll(async () => {
@@ -426,6 +427,55 @@ describe('getPublicPortfolio', () => {
         '13/2024',
         '00/2024',
       ]);
+    });
+  });
+
+  describe('título profissional (#1185)', () => {
+    const userWithHeadline = (headline: string | null) => ({
+      id: 'user-id-1',
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      headline,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: false,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [],
+      certificates: [],
+      feedbacksReceived: [],
+    });
+
+    it('busca o título e devolve quando está preenchido', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithHeadline('Desenvolvedora Frontend')
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(
+        (prisma.user.findUnique as jest.Mock).mock.calls[0][0].select.headline
+      ).toBe(true);
+      expect(response.headline).toBe('Desenvolvedora Frontend');
+    });
+
+    it('sem título, o campo não vem na resposta', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithHeadline(null)
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response).not.toHaveProperty('headline');
     });
   });
 });

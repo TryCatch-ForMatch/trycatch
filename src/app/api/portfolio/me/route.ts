@@ -6,6 +6,7 @@ import {
   optionalWebUrlSchema,
   webUrlSchema,
 } from '@/lib/validations/web-url.schema';
+import { headlineSchema } from '@/lib/validations/headline.schema';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -45,6 +46,7 @@ const updatePortfolioSchema = z.object({
   showProjects: z.boolean().optional(),
   showFeedback: z.boolean().optional(),
   portfolioPublic: z.boolean().optional(),
+  headline: headlineSchema.optional(),
 });
 
 type PortfolioUpdateData = {
@@ -59,6 +61,7 @@ type PortfolioUpdateData = {
   showProjects?: boolean;
   showFeedback?: boolean;
   portfolioPublic?: boolean;
+  headline?: string | null;
 };
 
 export async function GET() {
@@ -80,6 +83,7 @@ export async function GET() {
         github: true,
         linkedin: true,
         bio: true,
+        headline: true,
         avatar: true,
         showEmail: true,
         showGithub: true,
@@ -177,6 +181,7 @@ export async function PATCH(request: NextRequest) {
     showProjects,
     showFeedback,
     portfolioPublic,
+    headline,
   } = parsed.data;
 
   try {
@@ -195,6 +200,7 @@ export async function PATCH(request: NextRequest) {
     if (showFeedback !== undefined) updateData.showFeedback = showFeedback;
     if (portfolioPublic !== undefined)
       updateData.portfolioPublic = portfolioPublic;
+    if (headline !== undefined) updateData.headline = headline;
 
     // Tudo ou nada (#843): skills e certificados são trocados apagando e
     // criando de novo; se a criação falhasse fora de uma transação, a pessoa

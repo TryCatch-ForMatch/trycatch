@@ -98,7 +98,7 @@ junto.
  
 Seções, exibidas conforme os toggles:
  
-1. **Identidade** — avatar, nome, bio, email, GitHub, LinkedIn
+1. **Identidade** — avatar, nome, título profissional, bio, email, GitHub, LinkedIn
 2. **Tecnologias** — skills cadastradas
 3. **Projetos Concluídos** — apenas status `CONCLUIDO`
 4. **Certificados** — do mais recente para o mais antigo pela data de conclusão
@@ -241,6 +241,12 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     projeto concluído (#1146). O cartão do projeto mostra "Link do projeto" e
     "Repositório" só quando o link foi cadastrado, abrindo em nova aba; o
     leitor de tela ouve também o nome do projeto (#1147).
+18. O título profissional (`headline`, "Desenvolvedora Frontend · React,
+    Next.js & TypeScript") é texto simples numa linha só, com até 80
+    caracteres, sem os espaços das pontas. Texto vazio apaga o título. É
+    gravado por `PATCH /api/portfolio/me`, devolvido por
+    `GET /api/portfolio/me` e, quando preenchido, pelo portfólio público, sem
+    toggle próprio (#1185).
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -252,6 +258,7 @@ Todas aplicadas no backend e testáveis.
  
 | Dado | Controle |
 |---|---|
+| Título profissional | Aparece quando preenchido |
 | Email | `showEmail`; nunca no resumo |
 | GitHub / LinkedIn | `showGithub` / `showLinkedin` |
 | Corroborações | `showFeedback` + avaliações liberadas; avaliador sempre anônimo |
@@ -340,6 +347,7 @@ Pontos relevantes:
 - **Geração do `username` com número limitado de tentativas, nome base `usuario` quando o nome não tem letra nem número e sem hífens soltos; a geração passou a ✅ e o status segue 🟡 só pela edição de `username` (18/12/2026, #1129).**
 - **Projetos do portfólio público com os links do repositório e do projeto publicado, só `http` e `https` (19/12/2026, #1146).**
 - **Links "Link do projeto" e "Repositório" nos cartões de projeto do portfólio público e no detalhe do projeto; campo do projeto publicado no formulário (19/12/2026, #1147).**
+- **Título profissional no cabeçalho do portfólio: campo `headline` de até 80 caracteres, numa linha, sem toggle próprio (20/12/2026, #1185).**
 ---
  
 ## 15. Status e Próximos Passos
