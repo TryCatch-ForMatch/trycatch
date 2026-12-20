@@ -1,6 +1,6 @@
 'use client';
 
-import { Calendar, Github, User } from 'lucide-react';
+import { ArrowUpRight, Calendar, Github, User } from 'lucide-react';
 import Image from 'next/image';
 import { toast } from 'sonner';
 import { useCurrentUser } from '@/hooks/useCurrentUser';
@@ -142,15 +142,28 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {project.siteUrl && (
+              <a
+                href={project.siteUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary-light/50"
+              >
+                <ArrowUpRight aria-hidden className="h-4 w-4" />
+                <span>Link do projeto</span>
+                <span className="sr-only">(abre em nova aba)</span>
+              </a>
+            )}
             {project.github && (
               <a
                 href={project.github}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-primary-light/50"
               >
-                <Github className="h-4 w-4" />
+                <Github aria-hidden className="h-4 w-4" />
                 <span>Repositório</span>
+                <span className="sr-only">(abre em nova aba)</span>
               </a>
             )}
             {user && user.id === project.owner.id && (
