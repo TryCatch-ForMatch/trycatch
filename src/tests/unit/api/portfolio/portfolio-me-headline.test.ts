@@ -89,6 +89,9 @@ describe('Título profissional em /api/portfolio/me (#1185)', () => {
   it.each([
     ['quebra de linha', 'Desenvolvedora\nFrontend'],
     ['tabulação', 'Desenvolvedora\tFrontend'],
+    ['separador de linha (U+2028)', 'Desenvolvedora\u2028Frontend'],
+    ['separador de parágrafo (U+2029)', 'Desenvolvedora\u2029Frontend'],
+    ['próxima linha (U+0085)', 'Desenvolvedora\u0085Frontend'],
   ])('recusa %s: o título é uma linha só', async (_, headline) => {
     const response = await patch({ headline });
 
@@ -107,6 +110,12 @@ describe('Título profissional em /api/portfolio/me (#1185)', () => {
       where: { id: 'user-1' },
       data: { headline: null },
     });
+  });
+
+  it('aceita emoji composto, que usa caractere de formatação', async () => {
+    const response = await patch({ headline: '👩‍💻 Desenvolvedora Frontend' });
+
+    expect(response?.status).toBe(200);
   });
 
   it('sem o campo, não mexe no título', async () => {

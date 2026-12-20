@@ -17,8 +17,11 @@ export const headlineSchema = z
   .string()
   .trim()
   .max(HEADLINE_MAX_LENGTH, HEADLINE_MESSAGES.MAX)
-  // Sem quebra de linha nem caractere de controle: o título é uma linha.
-  .refine((value) => !/[\u0000-\u001F\u007F]/.test(value), {
+  // O título é uma linha: recusa caracteres de controle (\p{Cc}, inclusive
+  // \n, \t e U+0085) e os separadores de linha e de parágrafo do Unicode
+  // (U+2028, U+2029). Os de formatação (\p{Cf}) ficam, porque juntam emojis
+  // compostos, como 👩‍💻.
+  .refine((value) => !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value), {
     message: HEADLINE_MESSAGES.SINGLE_LINE,
   })
   .transform((value) => value || null);
