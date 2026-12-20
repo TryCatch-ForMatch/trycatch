@@ -27,12 +27,25 @@ const filled = (value: string | null) => Boolean(value?.trim());
  * 3. skills cadastradas;
  * 4. ao menos um certificado.
  */
-export async function getPortfolioChecklist(
+export interface PortfolioOverview {
+  /** Para o link do portfólio público; `null` em conta sem `username`. */
+  username: string | null;
+  portfolioPublic: boolean;
+  checklist: PortfolioChecklistItem[];
+}
+
+/**
+ * Dados do card Meu Portfólio (#1162): visibilidade, `username` e a lista
+ * de `getPortfolioChecklist`, numa consulta só.
+ */
+export async function getPortfolioOverview(
   userId: string
-): Promise<PortfolioChecklistItem[]> {
+): Promise<PortfolioOverview> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     select: {
+      userName: true,
+      portfolioPublic: true,
       bio: true,
       avatar: true,
       github: true,
@@ -45,27 +58,37 @@ export async function getPortfolioChecklist(
 
   const hasAvatar = filled(user.avatar);
 
-  return [
-    {
-      key: 'BIO_AND_AVATAR',
-      done: filled(user.bio) && hasAvatar,
-      // Sem foto, leva para Perfil, onde ela se troca; senão, para a bio.
-      href: hasAvatar ? PORTFOLIO_HREF : PROFILE_HREF,
-    },
-    {
-      key: 'GITHUB_AND_LINKEDIN',
-      done: filled(user.github) && filled(user.linkedin),
-      href: PORTFOLIO_HREF,
-    },
-    {
-      key: 'SKILLS',
-      done: user._count.skills > 0,
-      href: PORTFOLIO_HREF,
-    },
-    {
-      key: 'CERTIFICATE',
-      done: user._count.certificates > 0,
-      href: PORTFOLIO_HREF,
-    },
-  ];
+  return {
+    username: user.userName,
+    portfolioPublic: user.portfolioPublic,
+    checklist: [
+      {
+        key: 'BIO_AND_AVATAR',
+        done: filled(user.bio) && hasAvatar,
+        // Sem foto, leva para Perfil, onde ela se troca; senão, para a bio.
+        href: hasAvatar ? PORTFOLIO_HREF : PROFILE_HREF,
+      },
+      {
+        key: 'GITHUB_AND_LINKEDIN',
+        done: filled(user.github) && filled(user.linkedin),
+        href: PORTFOLIO_HREF,
+      },
+      {
+        key: 'SKILLS',
+        done: user._count.skills > 0,
+        href: PORTFOLIO_HREF,
+      },
+      {
+        key: 'CERTIFICATE',
+        done: user._count.certificates > 0,
+        href: PORTFOLIO_HREF,
+      },
+    ],
+  };
+}
+
+export async function getPortfolioChecklist(
+  userId: string
+): Promise<PortfolioChecklistItem[]> {
+  return (await getPortfolioOverview(userId)).checklist;
 }

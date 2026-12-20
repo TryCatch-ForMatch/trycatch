@@ -8,6 +8,7 @@ import {
   DashboardIndicators,
   MemberDashboardGrid,
   MyProjectsCard,
+  PortfolioCard,
 } from '@/components/Dashboard/MemberDashboard';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
@@ -17,6 +18,7 @@ import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
 import { getOpenVacancies } from '@/lib/open-vacancies.service';
+import { getPortfolioOverview } from '@/lib/portfolio-checklist.service';
 import { redirect } from 'next/navigation';
 
 jest.mock('@/lib/check-auth', () => ({
@@ -38,6 +40,10 @@ jest.mock('@/lib/feedback-summary.service', () => ({
 
 jest.mock('@/lib/open-vacancies.service', () => ({
   getOpenVacancies: jest.fn(),
+}));
+
+jest.mock('@/lib/portfolio-checklist.service', () => ({
+  getPortfolioOverview: jest.fn(),
 }));
 
 jest.mock('@/lib/logger', () => ({
@@ -103,6 +109,9 @@ describe('DashboardPage', () => {
     (getFeedbackSummary as jest.Mock).mockResolvedValue(null);
     (getDashboardSummary as jest.Mock).mockResolvedValue(null);
     (getOpenVacancies as jest.Mock).mockResolvedValue({ items: [], total: 0 });
+    (getPortfolioOverview as jest.Mock).mockRejectedValue(
+      new Error('Sem portfólio no teste')
+    );
   });
 
   it('redireciona para o login quem não tem sessão', async () => {
@@ -228,7 +237,7 @@ describe('DashboardPage', () => {
     expect(findAll(grid.props?.aside, FeedbackSummaryCard)).toHaveLength(1);
   });
 
-  it('não manda nada para a coluna lateral sem o resumo de feedback', async () => {
+  it('não manda nada para a coluna lateral sem portfólio nem resumo de feedback', async () => {
     authorize('USER');
     (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
 
@@ -301,5 +310,60 @@ describe('DashboardPage', () => {
       'DashboardPage',
       { error: 'Banco fora' }
     );
+  });
+
+  describe('card Meu portfólio (#1162)', () => {
+    const overview = {
+      username: 'ada',
+      portfolioPublic: true,
+      checklist: [],
+    };
+
+    it('vai para a lateral, antes do cartão de feedback', async () => {
+      authorize('USER');
+      (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+      (getPortfolioOverview as jest.Mock).mockResolvedValue(overview);
+      (getFeedbackSummary as jest.Mock).mockResolvedValue({ receivedCount: 1 });
+
+      const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
+      const cards = [
+        ...findAll(grid.props?.aside, PortfolioCard),
+        ...findAll(grid.props?.aside, FeedbackSummaryCard),
+      ];
+
+      expect(getPortfolioOverview).toHaveBeenCalledWith('user-1');
+      expect(cards.map((card) => card.type)).toEqual([
+        PortfolioCard,
+        FeedbackSummaryCard,
+      ]);
+      expect(cards[0].props?.overview).toEqual(overview);
+    });
+
+    it('sozinho, também ocupa a lateral', async () => {
+      authorize('USER');
+      (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+      (getPortfolioOverview as jest.Mock).mockResolvedValue(overview);
+
+      const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
+
+      expect(findAll(grid.props?.aside, PortfolioCard)).toHaveLength(1);
+    });
+
+    it('abre o dashboard sem o card quando a busca falha', async () => {
+      authorize('USER');
+      (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+      (getPortfolioOverview as jest.Mock).mockRejectedValue(
+        new Error('Banco fora')
+      );
+
+      const page = await DashboardPage();
+
+      expect(findAll(page, PortfolioCard)).toHaveLength(0);
+      expect(logger.error).toHaveBeenCalledWith(
+        'Erro ao buscar o portfólio',
+        'DashboardPage',
+        { error: 'Banco fora' }
+      );
+    });
   });
 });
