@@ -82,6 +82,29 @@ describe('PATCH /api/portfolio/me', () => {
     expect(body.success).toBe(true);
   });
 
+  it('PATCH só com a visibilidade não apaga skills nem certificados (#1162)', async () => {
+    jest.clearAllMocks();
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+    (prisma.user.update as jest.Mock).mockResolvedValue({ id: 'user-1' });
+
+    const request = {
+      json: async () => ({ portfolioPublic: false }),
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+
+    expect(response.status).toBe(200);
+    expect(prisma.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { portfolioPublic: false },
+    });
+    expect(prisma.userSkill.deleteMany).not.toHaveBeenCalled();
+    expect(prisma.userCertificate.deleteMany).not.toHaveBeenCalled();
+  });
+
   it('should replace skills when skills are provided', async () => {
     (checkAuth as jest.Mock).mockResolvedValue({
       authorized: true,
@@ -161,5 +184,38 @@ describe('PATCH /api/portfolio/me', () => {
     expect(prisma.user.update).not.toHaveBeenCalled();
     expect(prisma.userSkill.deleteMany).not.toHaveBeenCalled();
     expect(response.status).toBe(500);
+  });
+
+  it.each([
+    ['github', { github: 'javascript:alert(1)' }],
+    ['linkedin', { linkedin: 'ftp://linkedin.com/in/pessoa' }],
+    [
+      'link do certificado',
+      {
+        certificates: [
+          {
+            title: 'React',
+            issuer: 'Alura',
+            url: 'javascript:alert(1)',
+            date: '03/2025',
+          },
+        ],
+      },
+    ],
+  ])('recusa %s que não seja http ou https (#1150)', async (_, payload) => {
+    jest.clearAllMocks();
+    (checkAuth as jest.Mock).mockResolvedValue({
+      authorized: true,
+      session: { user: { id: 'user-1' } },
+    });
+
+    const request = {
+      json: async () => payload,
+    } as unknown as NextRequest;
+
+    const response = (await PATCH(request))!;
+
+    expect(response.status).toBe(400);
+    expect(prisma.user.update).not.toHaveBeenCalled();
   });
 });

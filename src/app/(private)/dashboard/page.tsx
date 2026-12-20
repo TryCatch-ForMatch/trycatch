@@ -2,14 +2,21 @@ import { ShieldCheck } from 'lucide-react';
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
-import { UserProjects } from '@/components/Dashboard/UserProjects';
+import {
+  DashboardIndicators,
+  MemberDashboardGrid,
+  MyProjectsCard,
+  PortfolioCard,
+  RecognitionsCard,
+} from '@/components/Dashboard/MemberDashboard';
 import { checkAuth } from '@/lib/check-auth';
-import { getUserProjects } from '@/lib/dashboard.service';
+import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
+import { getOpenVacancies } from '@/lib/open-vacancies.service';
+import { getPortfolioOverview } from '@/lib/portfolio-checklist.service';
 import { ROLES } from '@/lib/roles';
 
 export const metadata: Metadata = {
@@ -24,7 +31,14 @@ export default async function Page() {
     redirect('/login');
   }
 
-  const [projects, pendingFeedback, feedbackSummary] = await Promise.all([
+  const [
+    projects,
+    pendingFeedback,
+    feedbackSummary,
+    dashboardSummary,
+    openVacancies,
+    portfolioOverview,
+  ] = await Promise.all([
     getUserProjects(session.user.id),
     // O aviso é complementar: se a busca falhar, o dashboard abre sem ele.
     getPendingFeedback(session.user.id).catch((error: unknown) => {
@@ -40,16 +54,43 @@ export default async function Page() {
       });
       return null;
     }),
+    // Os indicadores também: sem eles, o dashboard abre normalmente.
+    getDashboardSummary(session.user.id).catch((error: unknown) => {
+      logger.error('Erro ao buscar os indicadores', 'DashboardPage', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }),
+    // As vagas também: sem elas, o card de projetos abre sem a aba.
+    getOpenVacancies(session.user.id).catch((error: unknown) => {
+      logger.error('Erro ao buscar as vagas abertas', 'DashboardPage', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }),
+    // O card do portfólio também: sem ele, a lateral fica só com o feedback.
+    getPortfolioOverview(session.user.id).catch((error: unknown) => {
+      logger.error('Erro ao buscar o portfólio', 'DashboardPage', {
+        error: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }),
   ]);
   const firstName = session.user.name?.split(' ')[0];
   const isAdmin = session.user.role === ROLES.ADMIN;
 
   return (
     <div className="space-y-6 pt-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl leading-tight font-medium text-foreground">
-          {firstName ? `Olá, ${firstName}` : 'Olá'}
-        </h1>
+      <header className="flex flex-wrap items-start justify-between gap-2">
+        <div className="space-y-1">
+          <h1 className="text-2xl leading-tight font-medium text-foreground">
+            {firstName ? `Olá, ${firstName}` : 'Olá'}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Acompanhe seus projetos em equipe, seu portfólio e o que precisa da
+            sua atenção hoje.
+          </p>
+        </div>
         {isAdmin && (
           <Link
             href="/dashboard/admin"
@@ -59,10 +100,24 @@ export default async function Page() {
             Painel administrativo
           </Link>
         )}
-      </div>
+      </header>
       <PendingFeedbackNotice projects={pendingFeedback} />
-      <FeedbackSummaryCard summary={feedbackSummary} />
-      <UserProjects projects={projects} />
+      {dashboardSummary && <DashboardIndicators summary={dashboardSummary} />}
+      <MemberDashboardGrid
+        main={<MyProjectsCard projects={projects} vacancies={openVacancies} />}
+        aside={
+          portfolioOverview || feedbackSummary ? (
+            <>
+              {portfolioOverview && (
+                <PortfolioCard overview={portfolioOverview} />
+              )}
+              {feedbackSummary && (
+                <RecognitionsCard summary={feedbackSummary} />
+              )}
+            </>
+          ) : null
+        }
+      />
     </div>
   );
 }

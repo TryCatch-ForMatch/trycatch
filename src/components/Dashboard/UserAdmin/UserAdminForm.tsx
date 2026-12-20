@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Input } from '@/components/ui/input';
@@ -37,8 +38,8 @@ const userAdminSchema = z.object({
   name: z.string().min(2, 'Nome deve ter pelo menos 2 caracteres'),
   email: z.email('Email inválido'),
   password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
-  linkedin: z.url('URL inválida').optional().or(z.literal('')),
-  github: z.url('URL inválida').optional().or(z.literal('')),
+  linkedin: optionalWebUrlSchema,
+  github: optionalWebUrlSchema,
   bio: z.string().optional(),
   role: z.enum(Object.values(ROLES) as [Role, ...Role[]]),
   skills: z.array(z.string()).optional(),

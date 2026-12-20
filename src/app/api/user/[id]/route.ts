@@ -3,6 +3,7 @@ import { hash } from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
 import { z } from 'zod';
+import { webUrlSchema } from '@/lib/validations/web-url.schema';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -18,8 +19,8 @@ const updateUserSchema = z.object({
     ])
     .optional(),
   avatar: z.union([z.url(), z.literal('')]).nullable(),
-  linkedin: z.union([z.url().optional(), z.literal('')]),
-  github: z.union([z.url().optional(), z.literal('')]),
+  linkedin: z.union([webUrlSchema.optional(), z.literal('')]),
+  github: z.union([webUrlSchema.optional(), z.literal('')]),
   bio: z.string().optional(),
 });
 

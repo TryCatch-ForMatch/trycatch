@@ -4,22 +4,21 @@ import { getReleaseInfo, isReleased } from '@/lib/feedback-received.service';
 import { FEEDBACK_ATTRIBUTES } from '@/lib/validations/feedback.schema';
 import type { PortfolioCorroboration } from '@/types/portfolio.types';
 
+type AttributeEntry = { people: Set<string>; projects: Set<string> };
+
 /**
- * Corroborações públicas da pessoa (seções 5.3 e 12.2 do documento de
- * feedback): por comportamento, quantas pessoas distintas e em quantos projetos
- * distintos o atestaram. Não há mínimo de pessoas: um comportamento aparece
- * a partir do primeiro atestado (decisão de 10/12/2026).
+ * Agrega as avaliações recebidas por comportamento, com as pessoas e os
+ * projetos distintos que o atestaram.
  *
  * - Só entram projetos em que as avaliações recebidas foram liberadas para a
  *   pessoa, pela mesma regra da aba Recebidos (seção 8);
- * - avaliações ocultadas pela administração não contam;
- * - nunca sai quem avaliou, só as contagens;
- * - ordem: mais pessoas primeiro, depois mais projetos, depois a ordem fixa
- *   dos comportamentos.
+ * - avaliações ocultadas pela administração não contam.
  */
-export async function getCorroborations(
+async function aggregateReleased(
   userId: string
-): Promise<PortfolioCorroboration[]> {
+): Promise<Map<FeedbackAttrEnum, AttributeEntry>> {
+  const byAttribute = new Map<FeedbackAttrEnum, AttributeEntry>();
+
   const received = await prisma.feedback.findMany({
     where: { toUserId: userId, hiddenByAdmin: false },
     select: {
@@ -28,7 +27,7 @@ export async function getCorroborations(
       attributes: { select: { attribute: true } },
     },
   });
-  if (received.length === 0) return [];
+  if (received.length === 0) return byAttribute;
 
   const projectIds = [...new Set(received.map(({ projectId }) => projectId))];
   const releaseInfo = await getReleaseInfo(userId, projectIds);
@@ -38,11 +37,6 @@ export async function getCorroborations(
       return info !== undefined && isReleased(info);
     })
   );
-
-  const byAttribute = new Map<
-    FeedbackAttrEnum,
-    { people: Set<string>; projects: Set<string> }
-  >();
 
   for (const feedback of received) {
     if (!released.has(feedback.projectId)) continue;
@@ -57,6 +51,25 @@ export async function getCorroborations(
     }
   }
 
+  return byAttribute;
+}
+
+/**
+ * Corroborações públicas da pessoa (seções 5.3 e 12.2 do documento de
+ * feedback): por comportamento, quantas pessoas distintas e em quantos projetos
+ * distintos o atestaram. Não há mínimo de pessoas: um comportamento aparece
+ * a partir do primeiro atestado (decisão de 10/12/2026).
+ *
+ * - Mesmas regras de `aggregateReleased` (liberação e avaliações ocultadas);
+ * - nunca sai quem avaliou, só as contagens;
+ * - ordem: mais pessoas primeiro, depois mais projetos, depois a ordem fixa
+ *   dos comportamentos.
+ */
+export async function getCorroborations(
+  userId: string
+): Promise<PortfolioCorroboration[]> {
+  const byAttribute = await aggregateReleased(userId);
+
   return [...byAttribute.entries()]
     .map(([attribute, { people, projects }]) => ({
       attribute,
@@ -70,4 +83,29 @@ export async function getCorroborations(
         FEEDBACK_ATTRIBUTES.indexOf(a.attribute) -
           FEEDBACK_ATTRIBUTES.indexOf(b.attribute)
     );
+}
+
+export type RecognizedBehaviors = {
+  /** Comportamentos diferentes reconhecidos ao menos uma vez. */
+  count: number;
+  /** Projetos distintos em que algum desses comportamentos foi reconhecido. */
+  projects: number;
+};
+
+/**
+ * Totais para o indicador "Comportamentos reconhecidos" do dashboard (#631):
+ * quantos comportamentos diferentes e em quantos projetos, com as mesmas
+ * regras das corroborações. Um projeto em que vários comportamentos foram
+ * reconhecidos conta uma vez só.
+ */
+export async function getRecognizedBehaviors(
+  userId: string
+): Promise<RecognizedBehaviors> {
+  const byAttribute = await aggregateReleased(userId);
+  const projects = new Set<string>();
+  for (const entry of byAttribute.values()) {
+    for (const projectId of entry.projects) projects.add(projectId);
+  }
+
+  return { count: byAttribute.size, projects: projects.size };
 }

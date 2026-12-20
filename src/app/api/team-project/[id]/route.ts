@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { checkProjectStatus } from '@/lib/check-project-status';
 import { ROLE_GROUPS } from '@/lib/roles';
+import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
 import { logger } from '@/lib/logger';
 import { planProjectStackChanges } from '@/lib/project-stack-update';
 
@@ -30,7 +31,8 @@ const updateProjectSchema = z.object({
     })
     .optional(),
   skills: z.array(z.string().min(1, 'ID inválido.')),
-  github: z.string().url('URL inválida').optional().or(z.literal('')),
+  github: optionalWebUrlSchema,
+  siteUrl: optionalWebUrlSchema,
   stacks: z
     .array(
       z.object({
@@ -204,6 +206,7 @@ export async function GET(
       name: project.name,
       description: project.description,
       github: project.github || null,
+      siteUrl: project.siteUrl || null,
       deadline: project.deadline.toISOString(),
       totalValue: project.totalValue,
       status: project.status,
@@ -306,8 +309,16 @@ export async function PUT(
       });
     }
 
-    const { name, description, deadline, totalValue, skills, stacks, github } =
-      parse.data;
+    const {
+      name,
+      description,
+      deadline,
+      totalValue,
+      skills,
+      stacks,
+      github,
+      siteUrl,
+    } = parse.data;
 
     const { invalidIds } = planProjectStackChanges(existing.stacks, stacks);
     if (invalidIds.length > 0) {
@@ -381,6 +392,9 @@ export async function PUT(
           deadline: new Date(deadline),
           totalValue,
           github: github || null,
+          // Omitido, o link fica como está: formulários que ainda não enviam
+          // o campo não apagam o link (#1146).
+          ...(siteUrl !== undefined && { siteUrl: siteUrl || null }),
           skills: {
             deleteMany: {},
             create: skills?.map((skillId: string) => ({

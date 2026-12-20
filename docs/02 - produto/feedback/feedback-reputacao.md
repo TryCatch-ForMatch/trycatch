@@ -439,8 +439,8 @@ Restrições:
 ### 10.2 Receber
  
 1. Notificação por e-mail: existe feedback novo (sem conteúdo);
-2. Acessa `/dashboard/feedbacks`, aba "Recebidos", pelo botão "Ver meus
-   feedbacks" do cartão "Feedbacks" do painel;
+2. Acessa `/dashboard/feedbacks`, aba "Recebidos", pelo botão "Ver todos
+   os feedbacks" do card "Reconhecimentos" do painel;
 3. Se ainda não cumpriu o mínimo da seção 8 e a janela está aberta, vê apenas a
    contagem e o que falta para liberar. Quando a janela fecha, as avaliações são
    liberadas; se a pessoa não avaliou nenhum colega, vê também o registro
@@ -772,4 +772,5 @@ Documentos técnicos relacionados:
 | 15/12/2026 | O caminho para `/dashboard/feedbacks` é o painel: o aviso de avaliações pendentes e o cartão "Feedbacks". O item no menu (#922) e o aviso com selo "Avaliar" no detalhe do projeto (#948) foram descartados por redundância |
 | 16/12/2026 | **Incentivos para avaliar (seção 8.1):** com a liberação automática, esperar o prazo parecia não custar nada. Entram a contagem de colegas que já avaliaram, o tempo estimado, o lembrete por e-mail 3 dias antes do prazo e o registro privado "Você não avaliou a sua equipe neste projeto". Nenhum deles é público (#1077, #1078, #1079) |
 | 16/12/2026 | **Selo "Avalia a equipe" (seção 8.2):** registro da plataforma, público no portfólio com `showFeedback`, para quem avaliou todos os colegas dentro da janela. Mostra só o total de projetos e sozinho faz a seção de feedback aparecer. Selo único, sem níveis (#1075, #1076) |
+| 20/12/2026 | O cartão "Feedbacks" do painel virou o card "Reconhecimentos", com o botão "Ver todos os feedbacks" (#1163) |
 | 16/12/2026 | A tabela `FeedbackRelease` é removida (#1073), depois que a #1066 tirar do código a consulta a ela e estiver em produção. A ordem evita que o código no ar procure uma tabela que não existe mais |

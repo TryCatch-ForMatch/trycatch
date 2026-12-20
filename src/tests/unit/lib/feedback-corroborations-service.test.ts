@@ -2,7 +2,10 @@
  * @jest-environment node
  */
 
-import { getCorroborations } from '@/lib/feedback-corroborations.service';
+import {
+  getCorroborations,
+  getRecognizedBehaviors,
+} from '@/lib/feedback-corroborations.service';
 import { getReleaseInfo } from '@/lib/feedback-received.service';
 import { prisma } from '@/lib/prisma';
 
@@ -159,5 +162,48 @@ describe('getCorroborations', () => {
       { attribute: 'ENTREGA_O_COMBINADO', people: 4, projects: 2 },
       { attribute: 'COMUNICA_IMPEDIMENTOS', people: 3, projects: 2 },
     ]);
+  });
+});
+
+describe('getRecognizedBehaviors (#631)', () => {
+  it('conta comportamentos diferentes e cada projeto uma vez só', async () => {
+    findReceived.mockResolvedValue([
+      feedback('p1', 'ana', 'COMUNICA_IMPEDIMENTOS', 'ENTREGA_O_COMBINADO'),
+      feedback('p1', 'bia', 'ENTREGA_O_COMBINADO'),
+      feedback('p2', 'ana', 'APOIA_A_EQUIPE'),
+    ]);
+
+    await expect(getRecognizedBehaviors('luana')).resolves.toEqual({
+      count: 3,
+      projects: 2,
+    });
+  });
+
+  it('não conta projeto sem liberação nem avaliação sem comportamento', async () => {
+    releaseMap({ p1: released, p2: notReleased, p3: released });
+    findReceived.mockResolvedValue([
+      feedback('p1', 'ana', 'ENTREGA_O_COMBINADO'),
+      feedback('p2', 'bia', 'APOIA_A_EQUIPE'),
+      feedback('p3', 'caio'),
+    ]);
+
+    await expect(getRecognizedBehaviors('luana')).resolves.toEqual({
+      count: 1,
+      projects: 1,
+    });
+  });
+
+  it('busca só avaliações não ocultadas', async () => {
+    findReceived.mockResolvedValue([]);
+
+    await expect(getRecognizedBehaviors('luana')).resolves.toEqual({
+      count: 0,
+      projects: 0,
+    });
+    expect(findReceived).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { toUserId: 'luana', hiddenByAdmin: false },
+      })
+    );
   });
 });

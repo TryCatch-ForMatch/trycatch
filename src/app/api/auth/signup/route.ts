@@ -1,6 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { hash } from 'bcryptjs';
 import { z } from 'zod';
+import { webUrlSchema } from '@/lib/validations/web-url.schema';
 import { NextRequest } from 'next/server';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { logger } from '@/lib/logger';
@@ -11,8 +12,8 @@ const createUserSchema = z.object({
   email: z.email('Email inválido.'),
   password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.'),
   avatar: z.string(),
-  linkedin: z.union([z.url(), z.literal('')]).nullable(),
-  github: z.union([z.url(), z.literal('')]).nullable(),
+  linkedin: z.union([webUrlSchema, z.literal('')]).nullable(),
+  github: z.union([webUrlSchema, z.literal('')]).nullable(),
   bio: z.string().optional(),
   inviteCode: z.string(),
 });

@@ -121,6 +121,73 @@ describe('getPublicPortfolio', () => {
     );
   });
 
+  it('devolve o GitHub e o link publicado de cada projeto, em andamento ou concluído (#1146)', async () => {
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: true,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [
+        {
+          stackId: 'stack-1',
+          stack: { name: 'Frontend' },
+          project: {
+            id: 'project-1',
+            name: 'Em andamento',
+            description: 'Descrição',
+            deadline: new Date('2026-08-01T00:00:00.000Z'),
+            status: ProjectStatus.EM_ANDAMENTO,
+            github: 'https://github.com/time/em-andamento',
+            siteUrl: null,
+          },
+        },
+        {
+          stackId: 'stack-2',
+          stack: { name: 'Backend' },
+          project: {
+            id: 'project-2',
+            name: 'Concluído',
+            description: 'Descrição 2',
+            deadline: new Date('2025-01-01T00:00:00.000Z'),
+            status: ProjectStatus.CONCLUIDO,
+            github: 'https://github.com/time/concluido',
+            siteUrl: 'https://concluido.vercel.app',
+          },
+        },
+      ],
+      certificates: [],
+      feedbacksReceived: [],
+    });
+
+    const response = await getPublicPortfolio('user-1');
+
+    expect(response.projects?.[0]).toMatchObject({
+      github: 'https://github.com/time/em-andamento',
+      siteUrl: null,
+    });
+    expect(response.projects?.[1]).toMatchObject({
+      github: 'https://github.com/time/concluido',
+      siteUrl: 'https://concluido.vercel.app',
+    });
+    const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+    expect(select.stacksTaken.select.project.select).toMatchObject({
+      github: true,
+      siteUrl: true,
+    });
+  });
+
   describe('feedback público', () => {
     beforeEach(() => {
       mockGetCorroborations.mockResolvedValue([

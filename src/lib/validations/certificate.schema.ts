@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  optionalWebUrlSchema,
+  webUrlSchema,
+} from '@/lib/validations/web-url.schema';
 
 /** Mês e ano de conclusão, como a API grava: `MM/AAAA`. */
 const CERTIFICATE_DATE = /^(0[1-9]|1[0-2])\/(\d{4})$/;
@@ -24,7 +28,7 @@ export const certificateSchema = z.object({
     .min(1, 'Data obrigatória')
     .regex(CERTIFICATE_DATE, 'Use o formato MM/AAAA, por exemplo 03/2025')
     .refine(isNotFuture, 'A data de conclusão não pode ser no futuro'),
-  url: z.url('URL inválida').optional().or(z.literal('')),
+  url: optionalWebUrlSchema,
   description: z
     .string()
     .max(300, 'Máximo 300 caracteres')
@@ -41,7 +45,7 @@ export type CertificateFormData = z.infer<typeof certificateSchema>;
 /** `POST /api/user-certificate`. */
 export const createCertificateApiSchema = z.object({
   title: z.string().min(1, 'Título obrigatório'),
-  url: z.url('URL inválida').optional(),
+  url: webUrlSchema.optional(),
   issuer: z.string().min(1, 'Emissor obrigatório'),
   date: z.string().min(1, 'Data obrigatória'), // mês/ano
   description: z.string().optional(),
@@ -57,7 +61,7 @@ export type CreateCertificateApiData = z.infer<
  */
 export const updateCertificateApiSchema = z.object({
   title: z.string().min(1).optional(),
-  url: z.url().nullable().optional(),
+  url: webUrlSchema.nullable().optional(),
   issuer: z.string().min(1).optional(),
   date: z.string().optional(),
   description: z.string().nullable().optional(),
