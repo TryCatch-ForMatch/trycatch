@@ -98,12 +98,16 @@ junto.
  
 Seções, exibidas conforme os toggles:
  
-1. **Identidade** — avatar, nome, bio, email, GitHub, LinkedIn
+1. **Cabeçalho** — foto ao lado do nome (sem foto, as iniciais), `@username`,
+   título profissional, bio e os botões GitHub, LinkedIn e "Entre em
+   contato". O contato abre um diálogo com LinkedIn, GitHub, e-mail e
+   "Copiar link do portfólio"; cada canal só aparece com o toggle ligado, e
+   sem nenhum canal o botão não aparece (#1190)
 2. **Tecnologias** — skills cadastradas
 3. **Projetos Concluídos** — apenas status `CONCLUIDO`
-4. **Certificados** — do mais recente para o mais antigo pela data de conclusão
+4. **Corroborações** — ver seção 7
+5. **Certificados** — do mais recente para o mais antigo pela data de conclusão
    (texto `MM/aaaa`; no mesmo mês, o cadastrado por último vem antes)
-5. **Corroborações** — ver seção 7
 ### 6.3 Configuração privada
  
 1. Acessa `/dashboard/portfolio`;
@@ -246,8 +250,8 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     caracteres, sem os espaços das pontas. Texto vazio apaga o título. É
     gravado por `PATCH /api/portfolio/me`, devolvido por
     `GET /api/portfolio/me` e, quando preenchido, pelo serviço do portfólio
-    público, sem toggle próprio (#1185). A página pública ainda não o exibe:
-    o cabeçalho com o título entra na #1190.
+    público, sem toggle próprio (#1185). Aparece no cabeçalho, ao lado do
+    `@username`, e se edita em Meu portfólio, com contador (#1190).
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -259,7 +263,7 @@ Todas aplicadas no backend e testáveis.
  
 | Dado | Controle |
 |---|---|
-| Título profissional | Devolvido pelo serviço público quando preenchido; a página o exibe a partir da #1190 |
+| Título profissional | Aparece no cabeçalho quando preenchido |
 | Email | `showEmail`; nunca no resumo |
 | GitHub / LinkedIn | `showGithub` / `showLinkedin` |
 | Corroborações | `showFeedback` + avaliações liberadas; avaliador sempre anônimo |
@@ -349,6 +353,7 @@ Pontos relevantes:
 - **Projetos do portfólio público com os links do repositório e do projeto publicado, só `http` e `https` (19/12/2026, #1146).**
 - **Links "Link do projeto" e "Repositório" nos cartões de projeto do portfólio público e no detalhe do projeto; campo do projeto publicado no formulário (19/12/2026, #1147).**
 - **Título profissional no backend: campo `headline` de até 80 caracteres, numa linha, sem toggle próprio, gravado por `PATCH /api/portfolio/me` e devolvido pelo serviço público (20/12/2026, #1185).**
+- **Cabeçalho novo do portfólio público, com o título profissional, o diálogo "Entre em contato" e a página na largura `max-w-5xl`; a seção de feedback passa para antes dos certificados, na ordem do design (20/12/2026, #1190).**
 ---
  
 ## 15. Status e Próximos Passos

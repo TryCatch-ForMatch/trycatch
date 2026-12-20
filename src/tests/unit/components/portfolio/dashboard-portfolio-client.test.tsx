@@ -12,6 +12,7 @@ jest.mock('@/hooks/api/usePortfolioSettings', () => ({
     form: useForm<PortfolioFormData>({
       defaultValues: {
         bio: 'Olá',
+        headline: 'Dev',
         github: '',
         linkedin: '',
         skills: ['s1'],
@@ -83,6 +84,21 @@ describe('DashboardPortfolioClient (layout #1006)', () => {
 
     expect(screen.getByText('/portfolio/ada')).toBeInTheDocument();
     expect(screen.getByText('3/500 caracteres')).toBeInTheDocument();
+  });
+
+  it('tem o campo Título profissional com contador (#1190)', async () => {
+    render(<DashboardPortfolioClient />);
+
+    const field = screen.getByRole('textbox', { name: 'Título profissional' });
+    expect(field).toHaveValue('Dev');
+    expect(screen.getByText('3/80 caracteres')).toBeInTheDocument();
+
+    await userEvent.type(field, 'eloper');
+
+    expect(screen.getByText('9/80 caracteres')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Salvar alterações' })
+    ).toBeEnabled();
   });
 
   it('deixa o cartão de certificados fora do formulário do portfólio', () => {

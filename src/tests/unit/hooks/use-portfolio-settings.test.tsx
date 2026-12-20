@@ -21,6 +21,7 @@ const mockedApi = apiTryCatch as unknown as {
 const apiPortfolio = {
   userName: 'maria',
   bio: 'Dev front-end',
+  headline: 'Desenvolvedora Frontend',
   github: 'https://github.com/maria',
   linkedin: null,
   skills: [{ skill: { id: 's1' } }, { skill: { id: 's2' } }],
@@ -55,6 +56,7 @@ describe('usePortfolioSettings', () => {
     expect(result.current.username).toBe('maria');
     expect(result.current.form.getValues()).toMatchObject({
       bio: 'Dev front-end',
+      headline: 'Desenvolvedora Frontend',
       github: 'https://github.com/maria',
       linkedin: '',
       skills: ['s1', 's2'],
@@ -75,6 +77,7 @@ describe('usePortfolioSettings', () => {
     expect(result.current.username).toBeNull();
     expect(result.current.form.getValues()).toEqual({
       bio: '',
+      headline: '',
       github: '',
       linkedin: '',
       skills: [],

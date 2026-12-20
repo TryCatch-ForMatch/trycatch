@@ -22,6 +22,7 @@ import {
 import { ToggleField } from '@/components/ui/toggle-field';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
   InputGroup,
@@ -33,6 +34,7 @@ import { usePortfolioSettings } from '@/hooks/api/usePortfolioSettings';
 import { SkillSelector } from '@/components/shared/SkillSelector';
 import { CertificatesCard } from './CertificatesCard';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import { HEADLINE_MAX_LENGTH } from '@/lib/validations/headline.schema';
 
 export default function DashboardPortfolioClient() {
   const {
@@ -135,6 +137,20 @@ export default function DashboardPortfolioClient() {
               <SettingsCardHeader icon={<User />} title="Dados pessoais" />
 
               <div className="space-y-4 py-4">
+                <FormField
+                  label="Título profissional"
+                  htmlFor="portfolio-headline"
+                  error={errors.headline?.message}
+                  hint={`${watch('headline')?.length ?? 0}/${HEADLINE_MAX_LENGTH} caracteres`}
+                >
+                  <Input
+                    id="portfolio-headline"
+                    {...register('headline')}
+                    aria-invalid={Boolean(errors.headline)}
+                    placeholder="Ex.: Desenvolvedora Frontend · React e TypeScript"
+                  />
+                </FormField>
+
                 <FormField
                   label="Bio"
                   htmlFor="portfolio-bio"
