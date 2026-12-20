@@ -109,14 +109,19 @@ Pendências previstas:
  
 ### 4.2 Bloco de projetos
  
-Card "Meus projetos", com três abas, cada uma com a contagem:
+Card "Projetos", com quatro abas, cada uma com a contagem. Cada projeto aparece
+numa aba só:
  
-- **Em andamento** — projetos `BUSCANDO` e `EM_ANDAMENTO` em que a pessoa
-  participa, com a stack assumida em destaque, a equipe, o prazo, as
-  tecnologias e o link do repositório; os que ela criou e ainda buscam equipe
-  mostram as vagas que faltam;
-- **Concluídos** — o papel da pessoa, o mês da entrega, os links do projeto
-  publicado e do repositório e o link para o feedback daquele projeto;
+- **Meus projetos** — os projetos que a pessoa criou, inclusive os concluídos,
+  com os ativos primeiro. Os ativos mostram a equipe, o prazo e as vagas que
+  faltam; os concluídos, o mês da entrega e os links. É a aba aberta ao entrar,
+  quando a pessoa tem projeto dela; se não tiver, abre Em andamento;
+- **Em andamento** — projetos `BUSCANDO` e `EM_ANDAMENTO` de outras pessoas em
+  que ela entrou numa vaga, com a stack assumida em destaque, a equipe, o
+  prazo, as tecnologias e o link do repositório;
+- **Concluídos** — projetos de outras pessoas em que ela entrou numa vaga, com o
+  papel, o mês da entrega, o "Link do projeto" publicado, o repositório e o
+  link para o feedback daquele projeto;
 - **Vagas abertas** — vagas em projetos de outras pessoas, com "Assumir vaga",
   que pede confirmação antes. Participar segue as regras de
   `POST /api/stack-taken`.
@@ -235,8 +240,10 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   serviço diretamente, sem fetch interno.
 - **API:** `GET /api/team-project/user` usa o mesmo serviço; a regra não fica
   duplicada entre rota e página.
-- **Card "Meus projetos" (#1160):** `MyProjectsCard` recebe da página os
-  projetos de `getUserProjects` e as vagas de `getOpenVacancies`. As abas usam
+- **Card "Projetos" (#1160, #1199):** `MyProjectsCard` recebe da página os
+  projetos de `getUserProjects` e as vagas de `getOpenVacancies`. "Meus
+  projetos" usa `createdProjects`; "Em andamento" e "Concluídos" usam
+  `joinedProjects`. As abas usam
   o `Tabs` do shadcn. A contagem de cada aba é lida por extenso no leitor de
   tela, e os links externos abrem em nova aba com `rel="noopener noreferrer"`.
   Prazo e entrega aparecem como mês e ano (`Jun/2026`): o prazo em UTC,
@@ -382,3 +389,4 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 20/12/2026 | Card "Meu portfólio" com a visibilidade e a lista do que falta (#1162) |
 
  
+| 20/12/2026 | Card renomeado para "Projetos", com a aba "Meus projetos" para os projetos que a pessoa criou (#1199) |

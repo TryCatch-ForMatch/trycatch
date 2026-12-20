@@ -24,9 +24,8 @@ interface MyProjectsCardProps {
   readonly vacancies: OpenVacancies | null;
 }
 
-interface UserProject {
-  project: ProjectSummaryType;
-  isOwner: boolean;
+interface ItemProps {
+  readonly project: ProjectSummaryType;
 }
 
 function plural(count: number, singular: string, pluralForm: string) {
@@ -67,12 +66,14 @@ function ProjectLink({ id }: { readonly id: string }) {
   );
 }
 
-/** Papel da pessoa: as stacks que assumiu ou, sem stack, que criou o projeto. */
-function roleOf({ project, isOwner }: UserProject) {
+/** Papel da pessoa: as stacks que assumiu no projeto. */
+function roleOf(project: ProjectSummaryType) {
   const stacks = project.myStacks ?? [];
-  if (stacks.length > 0) return stacks.join(', ');
-  return isOwner ? 'Criou o projeto' : null;
+  return stacks.length > 0 ? stacks.join(', ') : null;
 }
+
+const isCompleted = (project: ProjectSummaryType) =>
+  project.status === 'CONCLUIDO';
 
 function Meta({
   icon,
@@ -91,9 +92,8 @@ function Meta({
   );
 }
 
-function InProgressItem(item: UserProject) {
-  const { project } = item;
-  const role = roleOf(item);
+function InProgressItem({ project }: ItemProps) {
+  const role = roleOf(project);
   const filled = project.stacksFilled ?? 0;
   const total = project.stacksTotal ?? 0;
   const missing = total - filled;
@@ -153,9 +153,8 @@ function InProgressItem(item: UserProject) {
   );
 }
 
-function CompletedItem(item: UserProject) {
-  const { project } = item;
-  const role = roleOf(item);
+function CompletedItem({ project }: ItemProps) {
+  const role = roleOf(project);
   const hasExternalLinks = Boolean(project.siteUrl || project.github);
 
   return (
@@ -194,7 +193,7 @@ function CompletedItem(item: UserProject) {
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {project.siteUrl && (
-            <ExternalLink href={project.siteUrl}>Ver no ar</ExternalLink>
+            <ExternalLink href={project.siteUrl}>Link do projeto</ExternalLink>
           )}
           {project.github && (
             <ExternalLink href={project.github}>Repositório</ExternalLink>
@@ -254,36 +253,66 @@ function TabLabel({
 const TRIGGER_CLASS =
   'px-3 py-1.5 text-xs text-muted-foreground data-[state=active]:border-border data-[state=active]:text-foreground data-[state=active]:shadow-none';
 
+function ProjectItem({ project }: ItemProps) {
+  return isCompleted(project) ? (
+    <CompletedItem project={project} />
+  ) : (
+    <InProgressItem project={project} />
+  );
+}
+
+function ProjectList({
+  projects,
+}: {
+  readonly projects: readonly ProjectSummaryType[];
+}) {
+  return (
+    <ul className="space-y-3">
+      {projects.map((project) => (
+        <ProjectItem key={project.id} project={project} />
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Card "Meus projetos" do dashboard do membro (#1160, seção 4.2 de
- * `dashboard-membro.md`): abas Em andamento (inclui os projetos que ainda
- * buscam equipe), Concluídos e Vagas abertas, com os dados de
- * `getUserProjects` (#1151) e `getOpenVacancies` (#1152).
+ * Card "Projetos" do dashboard do membro (#1160 e #1199, seção 4.2 de
+ * `dashboard-membro.md`), com os dados de `getUserProjects` (#1151) e
+ * `getOpenVacancies` (#1152). Cada projeto aparece numa aba só:
+ * - Meus projetos: os que a pessoa criou, os ativos antes dos concluídos;
+ * - Em andamento e Concluídos: os de outras pessoas em que ela entrou numa vaga;
+ * - Vagas abertas: vagas em projetos de outras pessoas.
  */
 export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
-  const all: UserProject[] = [
-    ...projects.createdProjects.map((project) => ({ project, isOwner: true })),
-    ...projects.joinedProjects.map((project) => ({ project, isOwner: false })),
+  const owned = [
+    ...projects.createdProjects.filter((project) => !isCompleted(project)),
+    ...projects.createdProjects.filter(isCompleted),
   ];
-  const inProgress = all.filter(
-    ({ project }) => project.status !== 'CONCLUIDO'
+  const inProgress = projects.joinedProjects.filter(
+    (project) => !isCompleted(project)
   );
-  const completed = all.filter(({ project }) => project.status === 'CONCLUIDO');
+  const completed = projects.joinedProjects.filter(isCompleted);
+  // Quem não criou projeto não começa numa aba vazia.
+  const defaultTab = owned.length > 0 ? 'meus' : 'andamento';
 
   return (
     <section
-      aria-labelledby="meus-projetos"
+      aria-labelledby="projetos"
       className="overflow-hidden rounded-xl border bg-card text-card-foreground"
     >
-      <Tabs defaultValue="andamento" className="gap-0">
+      <Tabs defaultValue={defaultTab} className="gap-0">
         <div className="flex flex-col gap-3 border-b px-5 pt-5 pb-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2
-            id="meus-projetos"
-            className="text-base font-semibold text-foreground"
-          >
-            Meus projetos
+          <h2 id="projetos" className="text-base font-semibold text-foreground">
+            Projetos
           </h2>
           <TabsList className="h-auto flex-wrap self-start sm:self-auto">
+            <TabsTrigger value="meus" className={TRIGGER_CLASS}>
+              <TabLabel
+                label="Meus projetos"
+                count={owned.length}
+                unit={['projeto', 'projetos']}
+              />
+            </TabsTrigger>
             <TabsTrigger value="andamento" className={TRIGGER_CLASS}>
               <TabLabel
                 label="Em andamento"
@@ -310,28 +339,31 @@ export function MyProjectsCard({ projects, vacancies }: MyProjectsCardProps) {
           </TabsList>
         </div>
 
-        <TabsContent value="andamento" className="p-5">
-          {inProgress.length > 0 ? (
-            <ul className="space-y-3">
-              {inProgress.map((item) => (
-                <InProgressItem key={item.project.id} {...item} />
-              ))}
-            </ul>
+        <TabsContent value="meus" className="p-5">
+          {owned.length > 0 ? (
+            <ProjectList projects={owned} />
           ) : (
             <EmptyState>
-              Você não tem projetos em andamento. Que tal conhecer os projetos
-              abertos ou cadastrar o seu?
+              Os projetos que você cadastrar aparecem aqui. Que tal começar o
+              seu?
+            </EmptyState>
+          )}
+        </TabsContent>
+
+        <TabsContent value="andamento" className="p-5">
+          {inProgress.length > 0 ? (
+            <ProjectList projects={inProgress} />
+          ) : (
+            <EmptyState>
+              Você ainda não está numa equipe. Que tal conhecer os projetos
+              abertos?
             </EmptyState>
           )}
         </TabsContent>
 
         <TabsContent value="concluidos" className="p-5">
           {completed.length > 0 ? (
-            <ul className="space-y-3">
-              {completed.map((item) => (
-                <CompletedItem key={item.project.id} {...item} />
-              ))}
-            </ul>
+            <ProjectList projects={completed} />
           ) : (
             <EmptyState>
               Os projetos que você entregar com a sua equipe aparecem aqui.
