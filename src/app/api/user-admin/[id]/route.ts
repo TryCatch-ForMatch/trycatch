@@ -146,7 +146,7 @@ export async function PUT(
       data: {
         name,
         email,
-        avatar,
+        avatar: avatar || null,
         linkedin,
         github,
         bio,

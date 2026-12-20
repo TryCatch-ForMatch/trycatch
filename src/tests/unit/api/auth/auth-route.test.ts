@@ -180,7 +180,8 @@ describe('POST /api/auth/signup', () => {
         userName: 'maria-silva',
         email: 'maria@example.com',
         password: 'hashed-password',
-        avatar: '',
+        // Avatar vazio é gravado como null: sem foto, aparecem as iniciais (#1211).
+        avatar: null,
         linkedin: '',
         github: '',
         bio: 'Frontend developer',
@@ -190,6 +191,34 @@ describe('POST /api/auth/signup', () => {
     expect(prisma.invite.update).toHaveBeenCalledWith({
       where: { id: 'invite-1' },
       data: { used: true },
+    });
+  });
+
+  it('cria a conta sem avatar quando o campo não vem (#1211)', async () => {
+    (prisma.invite.findFirst as jest.Mock).mockResolvedValue({
+      id: 'invite-1',
+      email: 'maria@example.com',
+      code: 'INVITE123',
+      role: 'USER',
+      used: false,
+    });
+    (prisma.user.findUnique as jest.Mock).mockResolvedValue(null);
+    (prisma.user.create as jest.Mock).mockResolvedValue({ id: 'user-1' });
+
+    const response = await POST_SIGNUP(
+      createRequest({
+        name: 'Maria Silva',
+        email: 'maria@example.com',
+        password: 'secret123',
+        linkedin: '',
+        github: '',
+        inviteCode: 'INVITE123',
+      })
+    );
+
+    expect(response.status).toBe(201);
+    expect(prisma.user.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({ avatar: null }),
     });
   });
 
