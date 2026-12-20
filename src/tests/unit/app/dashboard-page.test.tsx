@@ -7,8 +7,8 @@ import DashboardPage from '@/app/(private)/dashboard/page';
 import {
   DashboardIndicators,
   MemberDashboardGrid,
+  MyProjectsCard,
 } from '@/components/Dashboard/MemberDashboard';
-import { UserProjects } from '@/components/Dashboard/UserProjects';
 import { FeedbackSummaryCard } from '@/components/Dashboard/Feedback/FeedbackSummaryCard';
 import { PendingFeedbackNotice } from '@/components/Dashboard/Feedback/PendingFeedbackNotice';
 import { checkAuth } from '@/lib/check-auth';
@@ -16,6 +16,7 @@ import { getDashboardSummary, getUserProjects } from '@/lib/dashboard.service';
 import { getPendingFeedback } from '@/lib/feedback-pending.service';
 import { getFeedbackSummary } from '@/lib/feedback-summary.service';
 import { logger } from '@/lib/logger';
+import { getOpenVacancies } from '@/lib/open-vacancies.service';
 import { redirect } from 'next/navigation';
 
 jest.mock('@/lib/check-auth', () => ({
@@ -35,6 +36,10 @@ jest.mock('@/lib/feedback-summary.service', () => ({
   getFeedbackSummary: jest.fn(),
 }));
 
+jest.mock('@/lib/open-vacancies.service', () => ({
+  getOpenVacancies: jest.fn(),
+}));
+
 jest.mock('@/lib/logger', () => ({
   logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn() },
 }));
@@ -43,6 +48,7 @@ jest.mock('next/navigation', () => ({
   redirect: jest.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT ${url}`);
   }),
+  useRouter: jest.fn(),
 }));
 
 const authorize = (role: string) =>
@@ -96,6 +102,7 @@ describe('DashboardPage', () => {
     (getPendingFeedback as jest.Mock).mockResolvedValue([]);
     (getFeedbackSummary as jest.Mock).mockResolvedValue(null);
     (getDashboardSummary as jest.Mock).mockResolvedValue(null);
+    (getOpenVacancies as jest.Mock).mockResolvedValue({ items: [], total: 0 });
   });
 
   it('redireciona para o login quem não tem sessão', async () => {
@@ -217,7 +224,7 @@ describe('DashboardPage', () => {
 
     const [grid] = findAll(await DashboardPage(), MemberDashboardGrid);
 
-    expect(findAll(grid.props?.main, UserProjects)).toHaveLength(1);
+    expect(findAll(grid.props?.main, MyProjectsCard)).toHaveLength(1);
     expect(findAll(grid.props?.aside, FeedbackSummaryCard)).toHaveLength(1);
   });
 
@@ -261,6 +268,36 @@ describe('DashboardPage', () => {
     expect(findAll(page, DashboardIndicators)).toHaveLength(0);
     expect(logger.error).toHaveBeenCalledWith(
       'Erro ao buscar os indicadores',
+      'DashboardPage',
+      { error: 'Banco fora' }
+    );
+  });
+
+  it('passa ao card de projetos as vagas abertas da própria pessoa (#1160)', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    const vacancies = { items: [], total: 4 };
+    (getOpenVacancies as jest.Mock).mockResolvedValue(vacancies);
+
+    const page = await DashboardPage();
+
+    expect(getOpenVacancies).toHaveBeenCalledWith('user-1');
+    expect(findAll(page, MyProjectsCard)[0]?.props).toEqual({
+      projects: noProjects,
+      vacancies,
+    });
+  });
+
+  it('abre o card de projetos sem as vagas quando a busca falha', async () => {
+    authorize('USER');
+    (getUserProjects as jest.Mock).mockResolvedValue(noProjects);
+    (getOpenVacancies as jest.Mock).mockRejectedValue(new Error('Banco fora'));
+
+    const page = await DashboardPage();
+
+    expect(findAll(page, MyProjectsCard)[0]?.props?.vacancies).toBeNull();
+    expect(logger.error).toHaveBeenCalledWith(
+      'Erro ao buscar as vagas abertas',
       'DashboardPage',
       { error: 'Banco fora' }
     );

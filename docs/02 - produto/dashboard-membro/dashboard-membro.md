@@ -109,13 +109,20 @@ Pendências previstas:
  
 ### 4.2 Bloco de projetos
  
-Projetos em que a pessoa participa, agrupados por status:
+Card "Meus projetos", com três abas, cada uma com a contagem:
  
-- `BUSCANDO` — projetos que ela criou e aguardam equipe;
-- `EM_ANDAMENTO` — participação ativa, com a stack assumida em destaque;
-- `CONCLUIDO` — últimos concluídos, com link para o feedback daquele projeto.
-Estado vazio: quem não participa de nenhum projeto vê um caminho, não um vazio —
-link para a listagem de projetos abertos e para o cadastro de projeto próprio.
+- **Em andamento** — projetos `BUSCANDO` e `EM_ANDAMENTO` em que a pessoa
+  participa, com a stack assumida em destaque, a equipe, o prazo, as
+  tecnologias e o link do repositório; os que ela criou e ainda buscam equipe
+  mostram as vagas que faltam;
+- **Concluídos** — o papel da pessoa, o mês da entrega, os links do projeto
+  publicado e do repositório e o link para o feedback daquele projeto;
+- **Vagas abertas** — vagas em projetos de outras pessoas, com "Assumir vaga",
+  que pede confirmação antes. Participar segue as regras de
+  `POST /api/stack-taken`.
+ 
+Estado vazio: cada aba vazia mostra um caminho, não um vazio — link para a
+listagem de projetos abertos e para o cadastro de projeto próprio.
  
 ### 4.3 Bloco de reputação e portfólio
  
@@ -204,7 +211,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
 
 | Bloco | Situação | Onde |
 |---|---|---|
-| Projetos (4.2) | 🟡 | `src/components/Dashboard/UserProjects/` — faltam o destaque da stack assumida e o link para o feedback dos concluídos |
+| Projetos (4.2) | 🟡 | `src/components/Dashboard/MemberDashboard/MyProjectsCard.tsx` — falta o link para o feedback dos concluídos |
 | Pendências (4.1) | 🟡 | `src/components/Dashboard/Feedback/PendingFeedbackNotice.tsx` — só a pendência de avaliação; faltam perfil incompleto, projeto pronto para encerrar e convite não utilizado |
 | Reputação e portfólio (4.3) | 🟡 | `src/components/Dashboard/Feedback/FeedbackSummaryCard.tsx` — cartão "Feedbacks" com contagens, os comportamentos mais reconhecidos (#983) e estado do portfólio |
 | Primeiros passos (4.4) | 🔴 | — |
@@ -228,11 +235,15 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   serviço diretamente, sem fetch interno.
 - **API:** `GET /api/team-project/user` usa o mesmo serviço; a regra não fica
   duplicada entre rota e página.
-- **Bloco de projetos:** agrupado em Abertos (`BUSCANDO`), Em produção
-  (`EM_ANDAMENTO`) e Finalizados (`CONCLUIDO`), sem grupo vazio. Cada card
-  indica, em texto, se a pessoa criou ou assumiu o projeto e leva a
-  `/dashboard/team-projects/[id]`, onde está a ação de concluir. Sem projetos,
-  a pessoa vê os caminhos para a listagem e para o cadastro.
+- **Card "Meus projetos" (#1160):** `MyProjectsCard` recebe da página os
+  projetos de `getUserProjects` e as vagas de `getOpenVacancies`. As abas usam
+  o `Tabs` do shadcn. A contagem de cada aba é lida por extenso no leitor de
+  tela, e os links externos abrem em nova aba com `rel="noopener noreferrer"`.
+  Prazo e entrega aparecem como mês e ano (`Jun/2026`): o prazo em UTC,
+  porque é só data; a entrega no horário de Brasília. Os selos com texto ("1
+  vaga aberta", "Concluído") não dependem só da cor. "Assumir vaga" (`OpenVacancyItem`) pede confirmação,
+  mostra a mensagem da API se não conseguir e atualiza a página depois. Se a
+  busca das vagas falhar, o card abre sem essa aba e o erro vai para o log.
 - **Pendência de avaliação:** a página chama `getPendingFeedback(userId)` de
   `src/lib/feedback-pending.service.ts` junto com `getUserProjects`. O aviso
   soma os colegas a avaliar de todos os projetos, mostra o prazo mais próximo
@@ -280,7 +291,7 @@ Conforme o Documento Estratégico — Acessibilidade e Inclusão Digital:
   em `POST /api/stack-taken`, que só recusa projeto concluído; ficam fora os
   projetos da própria pessoa e aqueles em que ela já assumiu stack. Cada vaga
   traz o que a tela precisa para assumir (`projectStackId`, `stackId`,
-  `projectId`). A aba "Vagas abertas" entra na #1160.
+  `projectId`). A aba "Vagas abertas" do card de projetos usa este serviço.
 - **Onde você tem atuado (#1153):** `getUserStackHistory(userId)`, em
   `src/lib/user-stack-history.service.ts`, devolve em quantos projetos a pessoa
   assumiu cada stack, do maior número para o menor (empate em ordem
@@ -358,5 +369,6 @@ primeiros passos não dependem do feedback e podem ir ao ar antes.
 | 19/12/2026 | Serviço de "Onde você tem atuado" (#1153) |
 | 19/12/2026 | Itens que definem o portfólio completo viram a regra 7, sem percentual; serviço da lista do que falta (#635) |
 | 19/12/2026 | Projetos do dashboard com a stack assumida, links e data de conclusão (#1151) |
+| 19/12/2026 | Card "Meus projetos" com as abas Em andamento, Concluídos e Vagas abertas (#1160) |
 
  
