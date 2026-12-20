@@ -124,7 +124,7 @@ export function PortfolioContactDialog({
           Entre em contato
         </Button>
       </DialogTrigger>
-      <DialogContent showCloseButton={false} className="max-w-md gap-0 p-0">
+      <DialogContent showCloseButton={false} className="gap-0 p-0 sm:max-w-md">
         <DialogHeader className="flex-row items-start justify-between gap-3 border-b px-5 py-4 text-left">
           <div className="space-y-0.5">
             <DialogTitle className="text-base font-bold">
