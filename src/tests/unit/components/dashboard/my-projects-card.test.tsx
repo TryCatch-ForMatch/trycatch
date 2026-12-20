@@ -62,7 +62,7 @@ async function openTab(name: RegExp) {
   await userEvent.click(screen.getByRole('tab', { name }));
 }
 
-describe('MyProjectsCard (#1160)', () => {
+describe('MyProjectsCard (#1160, #1199)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -79,17 +79,84 @@ describe('MyProjectsCard (#1160)', () => {
     );
 
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Meus projetos' })
+      screen.getByRole('heading', { level: 2, name: 'Projetos' })
     ).toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      expect.stringContaining('Meus projetos, 1 projeto'),
+      expect.stringContaining('Em andamento, 0 projetos'),
+      expect.stringContaining('Concluídos, 1 projeto'),
+      expect.stringContaining('Vagas abertas, 4 vagas'),
+    ]);
+    expect(
+      screen.getByRole('tab', { name: 'Meus projetos, 1 projeto' })
+    ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('abre em Em andamento quando a pessoa não criou projeto', () => {
+    render(
+      <MyProjectsCard
+        projects={{ createdProjects: [], joinedProjects: [project()] }}
+        vacancies={null}
+      />
+    );
+
     expect(
       screen.getByRole('tab', { name: 'Em andamento, 1 projeto' })
     ).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('cada projeto aparece numa aba só', async () => {
+    render(
+      <MyProjectsCard
+        projects={{
+          createdProjects: [
+            project({ id: 'c1', name: 'Meu ativo' }),
+            project({ id: 'c2', name: 'Meu concluído', status: 'CONCLUIDO' }),
+          ],
+          joinedProjects: [
+            project({ id: 'j1', name: 'Equipe ativa' }),
+            project({ id: 'j2', name: 'Equipe entregue', status: 'CONCLUIDO' }),
+          ],
+        }}
+        vacancies={null}
+      />
+    );
+
+    const names = () =>
+      screen
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent);
+
+    expect(names()).toEqual(['Meu ativo', 'Meu concluído']);
+
+    await openTab(/Em andamento/);
+    expect(names()).toEqual(['Equipe ativa']);
+
+    await openTab(/Concluídos/);
+    expect(names()).toEqual(['Equipe entregue']);
+  });
+
+  it('meus projetos mostra os ativos antes dos concluídos', () => {
+    render(
+      <MyProjectsCard
+        projects={{
+          createdProjects: [
+            project({ id: 'c1', name: 'Entregue', status: 'CONCLUIDO' }),
+            project({ id: 'c2', name: 'Buscando', status: 'BUSCANDO' }),
+            project({ id: 'c3', name: 'Andando' }),
+          ],
+          joinedProjects: [],
+        }}
+        vacancies={null}
+      />
+    );
+
     expect(
-      screen.getByRole('tab', { name: 'Concluídos, 1 projeto' })
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('tab', { name: 'Vagas abertas, 4 vagas' })
-    ).toBeInTheDocument();
+      screen
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    ).toEqual(['Buscando', 'Andando', 'Entregue']);
+    expect(screen.getByText('Concluído')).toBeInTheDocument();
   });
 
   it('em andamento mostra stack assumida, equipe, prazo, tecnologias e links', () => {
@@ -128,7 +195,7 @@ describe('MyProjectsCard (#1160)', () => {
     expect(github).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('mantém o projeto criado que busca equipe, com as vagas que faltam', () => {
+  it('meus projetos mostra o projeto que busca equipe, com as vagas que faltam', () => {
     render(
       <MyProjectsCard
         projects={{
@@ -141,7 +208,6 @@ describe('MyProjectsCard (#1160)', () => {
       />
     );
 
-    expect(screen.getByText('Criou o projeto')).toBeInTheDocument();
     expect(screen.getByText('1/3 vagas')).toBeInTheDocument();
     expect(screen.getByText('2 vagas abertas')).toBeInTheDocument();
     expect(
@@ -173,7 +239,7 @@ describe('MyProjectsCard (#1160)', () => {
     expect(screen.getByText('Back-end')).toBeInTheDocument();
     expect(screen.getByText('Nov/2026')).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: 'Ver no ar (abre em nova aba)' })
+      screen.getByRole('link', { name: 'Link do projeto (abre em nova aba)' })
     ).toHaveAttribute('href', 'https://agenda.dev');
     expect(
       screen.getByRole('link', { name: 'Repositório (abre em nova aba)' })
@@ -184,8 +250,8 @@ describe('MyProjectsCard (#1160)', () => {
     render(
       <MyProjectsCard
         projects={{
-          createdProjects: [project({ status: 'CONCLUIDO' })],
-          joinedProjects: [],
+          createdProjects: [],
+          joinedProjects: [project({ status: 'CONCLUIDO' })],
         }}
         vacancies={null}
       />
@@ -214,7 +280,13 @@ describe('MyProjectsCard (#1160)', () => {
     ];
 
     expect(
-      screen.getByText(/Você não tem projetos em andamento/)
+      screen.getByText(/Nenhum projeto em andamento por aqui/)
+    ).toBeInTheDocument();
+    expect(paths()).toHaveLength(2);
+
+    await openTab(/Meus projetos/);
+    expect(
+      screen.getByText(/Os projetos que você cadastrar aparecem aqui/)
     ).toBeInTheDocument();
     expect(paths()).toHaveLength(2);
 
