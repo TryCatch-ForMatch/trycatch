@@ -14,6 +14,7 @@ import { portfolioKeys } from './portfolioKeys';
 
 const DEFAULT_VALUES: PortfolioFormData = {
   bio: '',
+  headline: '',
   github: '',
   linkedin: '',
   skills: [],
@@ -38,6 +39,7 @@ async function fetchPortfolioSettings(): Promise<PortfolioSettings> {
     username: data.userName ?? null,
     values: {
       bio: data.bio ?? '',
+      headline: data.headline ?? '',
       github: data.github ?? '',
       linkedin: data.linkedin ?? '',
       skills:

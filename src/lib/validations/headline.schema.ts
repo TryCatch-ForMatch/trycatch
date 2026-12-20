@@ -11,9 +11,11 @@ export const HEADLINE_MESSAGES = {
 /**
  * Título profissional do portfólio ("Desenvolvedora Frontend · React"):
  * texto simples numa linha só, sem espaços nas pontas e com até 80
- * caracteres. Texto vazio vira `null`, que apaga o título (#1185).
+ * caracteres (#1185). O formulário de Meu portfólio usa esta regra como está
+ * (#1190); a API usa `headlineSchema`, que ainda troca o texto vazio por
+ * `null`.
  */
-export const headlineSchema = z
+export const headlineTextSchema = z
   .string()
   .trim()
   .max(HEADLINE_MAX_LENGTH, HEADLINE_MESSAGES.MAX)
@@ -23,5 +25,9 @@ export const headlineSchema = z
   // compostos, como 👩‍💻.
   .refine((value) => !/[\p{Cc}\p{Zl}\p{Zp}]/u.test(value), {
     message: HEADLINE_MESSAGES.SINGLE_LINE,
-  })
-  .transform((value) => value || null);
+  });
+
+/** Regra da API: texto vazio vira `null`, que apaga o título (#1185). */
+export const headlineSchema = headlineTextSchema.transform(
+  (value) => value || null
+);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
+import { headlineTextSchema } from '@/lib/validations/headline.schema';
 
 export const portfolioSchema = z.object({
   bio: z
@@ -7,6 +8,7 @@ export const portfolioSchema = z.object({
     .max(500, 'Máximo 500 caracteres')
     .optional()
     .or(z.literal('')),
+  headline: headlineTextSchema,
   github: optionalWebUrlSchema,
   linkedin: optionalWebUrlSchema,
   skills: z.array(z.string()).optional(),
