@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SeekingLevel, WorkMode } from '@prisma/client';
+import { WorkMode } from '@prisma/client';
 import { LINE_BREAK_PATTERN } from '@/lib/validations/headline.schema';
 
 /** Tamanho máximo da localização do portfólio (#1186). */
@@ -32,11 +32,6 @@ export const locationSchema = locationTextSchema.transform(
 function uniqueList<T extends string>(values: readonly [T, ...T[]]) {
   return z.array(z.enum(values)).transform((list) => Array.from(new Set(list)));
 }
-
-/** Níveis de vaga procurados: estágio, trainee e júnior (#1186). */
-export const seekingLevelsSchema = uniqueList(
-  Object.values(SeekingLevel) as [SeekingLevel, ...SeekingLevel[]]
-);
 
 /** Formatos de trabalho aceitos: remoto, híbrido e presencial (#1186). */
 export const workModesSchema = uniqueList(

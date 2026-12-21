@@ -1,11 +1,6 @@
 // src/types/portfolio.types.ts
 
-import {
-  ProjectStatus,
-  SeekingLevel,
-  UserRole,
-  WorkMode,
-} from '@prisma/client';
+import { ProjectStatus, UserRole, WorkMode } from '@prisma/client';
 import type { FeedbackAttribute } from '@/lib/validations/feedback.schema';
 
 // ---------------------------------------------------------------------------
@@ -110,11 +105,9 @@ export interface PortfolioPublicResponse {
   headline?: string;
   /**
    * Oportunidades profissionais (#1186). Cada campo fica ausente quando não
-   * foi preenchido; `openToWork` só vem quando ligado, e `seekingLevels` só
-   * vem junto dele.
+   * foi preenchido; `openToWork` só vem quando ligado.
    */
   openToWork?: true;
-  seekingLevels?: SeekingLevel[];
   workModes?: WorkMode[];
   location?: string;
   // Campos condicionais — ausentes (não null) quando toggle = false

@@ -52,7 +52,6 @@ let getPublicPortfolio: (username: string) => Promise<{
   certificates?: Array<{ id: string; date: string }>;
   headline?: string;
   openToWork?: true;
-  seekingLevels?: string[];
   workModes?: string[];
   location?: string;
 }>;
@@ -78,7 +77,6 @@ describe('getPublicPortfolio', () => {
       isActive: true,
       portfolioPublic: true,
       openToWork: false,
-      seekingLevels: [],
       workModes: [],
       location: null,
       showEmail: false,
@@ -139,7 +137,6 @@ describe('getPublicPortfolio', () => {
       isActive: true,
       portfolioPublic: true,
       openToWork: false,
-      seekingLevels: [],
       workModes: [],
       location: null,
       showEmail: false,
@@ -216,7 +213,6 @@ describe('getPublicPortfolio', () => {
       isActive: true,
       portfolioPublic: true,
       openToWork: false,
-      seekingLevels: [],
       workModes: [],
       location: null,
       showEmail: false,
@@ -378,7 +374,6 @@ describe('getPublicPortfolio', () => {
       isActive: true,
       portfolioPublic: true,
       openToWork: false,
-      seekingLevels: [],
       workModes: [],
       location: null,
       showEmail: false,
@@ -461,7 +456,6 @@ describe('getPublicPortfolio', () => {
       isActive: true,
       portfolioPublic: true,
       openToWork: false,
-      seekingLevels: [],
       workModes: [],
       location: null,
       showEmail: false,
@@ -505,7 +499,6 @@ describe('getPublicPortfolio', () => {
   describe('oportunidades profissionais (#1186)', () => {
     type Opportunities = {
       openToWork: boolean;
-      seekingLevels: string[];
       workModes: string[];
       location: string | null;
     };
@@ -519,7 +512,6 @@ describe('getPublicPortfolio', () => {
       isActive: true,
       portfolioPublic: true,
       openToWork: false,
-      seekingLevels: [],
       workModes: [],
       location: null,
       ...opportunities,
@@ -538,7 +530,7 @@ describe('getPublicPortfolio', () => {
       feedbacksReceived: [],
     });
 
-    it('busca os quatro campos', async () => {
+    it('busca os três campos', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
         userWithOpportunities({})
       );
@@ -548,7 +540,6 @@ describe('getPublicPortfolio', () => {
       const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
       expect(select).toMatchObject({
         openToWork: true,
-        seekingLevels: true,
         workModes: true,
         location: true,
       });
@@ -562,16 +553,14 @@ describe('getPublicPortfolio', () => {
       const response = await getPublicPortfolio('user-1');
 
       expect(response).not.toHaveProperty('openToWork');
-      expect(response).not.toHaveProperty('seekingLevels');
       expect(response).not.toHaveProperty('workModes');
       expect(response).not.toHaveProperty('location');
     });
 
-    it('com tudo preenchido, devolve os quatro campos', async () => {
+    it('com tudo preenchido, devolve os três campos', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
         userWithOpportunities({
           openToWork: true,
-          seekingLevels: ['JUNIOR', 'ESTAGIO'],
           workModes: ['REMOTO', 'HIBRIDO'],
           location: 'Brasil',
         })
@@ -580,16 +569,14 @@ describe('getPublicPortfolio', () => {
       const response = await getPublicPortfolio('user-1');
 
       expect(response.openToWork).toBe(true);
-      expect(response.seekingLevels).toEqual(['JUNIOR', 'ESTAGIO']);
       expect(response.workModes).toEqual(['REMOTO', 'HIBRIDO']);
       expect(response.location).toBe('Brasil');
     });
 
-    it('com a disponibilidade desligada, o nível de vaga não vem', async () => {
+    it('com a disponibilidade desligada, devolve o resto do que foi preenchido', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
         userWithOpportunities({
           openToWork: false,
-          seekingLevels: ['JUNIOR'],
           workModes: ['REMOTO'],
           location: 'Recife, PE',
         })
@@ -598,20 +585,8 @@ describe('getPublicPortfolio', () => {
       const response = await getPublicPortfolio('user-1');
 
       expect(response).not.toHaveProperty('openToWork');
-      expect(response).not.toHaveProperty('seekingLevels');
       expect(response.workModes).toEqual(['REMOTO']);
       expect(response.location).toBe('Recife, PE');
-    });
-
-    it('disponível sem nível escolhido devolve só a disponibilidade', async () => {
-      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
-        userWithOpportunities({ openToWork: true })
-      );
-
-      const response = await getPublicPortfolio('user-1');
-
-      expect(response.openToWork).toBe(true);
-      expect(response).not.toHaveProperty('seekingLevels');
     });
   });
 });

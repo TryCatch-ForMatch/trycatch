@@ -30,13 +30,6 @@ enum RequestStatus {
   REJECTED
 }
 
-/// Nível de vaga que a pessoa procura (#1186).
-enum SeekingLevel {
-  ESTAGIO
-  TRAINEE
-  JUNIOR
-}
-
 /// Formato de trabalho aceito (#1186).
 enum WorkMode {
   REMOTO
@@ -61,7 +54,6 @@ model User {
   /// Oportunidades profissionais no cabeçalho do portfólio (#1186). Não
   /// confundir com a disponibilidade de horários para projetos.
   openToWork              Boolean            @default(false)
-  seekingLevels           SeekingLevel[]     @default([])
   workModes               WorkMode[]         @default([])
   /// Cidade e estado, ou país; nunca endereço. Até 60 caracteres (#1186).
   location                String?

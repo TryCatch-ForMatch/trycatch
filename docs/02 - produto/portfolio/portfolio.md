@@ -256,19 +256,20 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     (#1186). Não se confundem com a disponibilidade de horários para
     projetos (#1104, #1105):
     - `openToWork`: disponível para oportunidades (desligado por padrão);
-    - `seekingLevels`: nível de vaga procurado, entre estágio, trainee e
-      júnior (`ESTAGIO`, `TRAINEE`, `JUNIOR`);
     - `workModes`: formato de trabalho, entre remoto, híbrido e presencial
       (`REMOTO`, `HIBRIDO`, `PRESENCIAL`);
     - `location`: cidade e estado, ou país, nunca endereço; texto numa linha
       só, com até 60 caracteres, sem os espaços das pontas. Texto vazio apaga
       a localização.
 
-    Opção repetida nas listas conta uma vez, e lista vazia apaga a escolha. Os
-    quatro campos são gravados por `PATCH /api/portfolio/me` e devolvidos por
+    Opção repetida na lista conta uma vez, e lista vazia apaga a escolha. Os
+    três campos são gravados por `PATCH /api/portfolio/me` e devolvidos por
     `GET /api/portfolio/me`. O serviço do portfólio público devolve só o que
-    foi preenchido: `openToWork` só quando ligado, `seekingLevels` só junto
-    dele, e `workModes` e `location` por si, sem toggle próprio.
+    foi preenchido (`openToWork` só quando ligado), sem toggle próprio.
+
+    O portfólio não tem nível de vaga (estágio, júnior...). Uma etiqueta
+    autodeclarada pode limitar a pessoa e ancorar quem recruta; o que mostra
+    a maturidade profissional são as corroborações de quem trabalhou com ela.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -371,7 +372,7 @@ Pontos relevantes:
 - **Links "Link do projeto" e "Repositório" nos cartões de projeto do portfólio público e no detalhe do projeto; campo do projeto publicado no formulário (19/12/2026, #1147).**
 - **Título profissional no backend: campo `headline` de até 80 caracteres, numa linha, sem toggle próprio, gravado por `PATCH /api/portfolio/me` e devolvido pelo serviço público (20/12/2026, #1185).**
 - **Cabeçalho novo do portfólio público, com o título profissional, o diálogo "Entre em contato" e a página na largura `max-w-5xl`; a seção de feedback passa para antes dos certificados, na ordem do design (20/12/2026, #1190).**
-- **Oportunidades profissionais no backend: disponibilidade, nível de vaga, formato de trabalho e localização, todos opcionais; o nível de vaga só fica público com a disponibilidade ligada (21/12/2026, #1186).**
+- **Oportunidades profissionais no backend: disponibilidade, formato de trabalho e localização, todos opcionais. Sem nível de vaga: a etiqueta autodeclarada limita a pessoa e ancora quem recruta, e a maturidade aparece nas corroborações (21/12/2026, #1186).**
 ---
  
 ## 15. Status e Próximos Passos

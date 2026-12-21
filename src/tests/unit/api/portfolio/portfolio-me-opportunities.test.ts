@@ -50,7 +50,6 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
     (prisma.user.findUnique as jest.Mock).mockResolvedValue({
       id: 'user-1',
       openToWork: true,
-      seekingLevels: ['JUNIOR'],
       workModes: ['REMOTO'],
       location: 'Brasil',
       skills: [],
@@ -59,10 +58,9 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
     });
   });
 
-  it('grava os quatro campos', async () => {
+  it('grava os três campos', async () => {
     const response = await patch({
       openToWork: true,
-      seekingLevels: ['ESTAGIO', 'JUNIOR'],
       workModes: ['REMOTO', 'HIBRIDO'],
       location: '  Recife, PE  ',
     });
@@ -70,7 +68,6 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
     expect(response?.status).toBe(200);
     expectSaved({
       openToWork: true,
-      seekingLevels: ['ESTAGIO', 'JUNIOR'],
       workModes: ['REMOTO', 'HIBRIDO'],
       location: 'Recife, PE',
     });
@@ -84,29 +81,24 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
   });
 
   it('lista vazia apaga a escolha', async () => {
-    const response = await patch({ seekingLevels: [], workModes: [] });
+    const response = await patch({ workModes: [] });
 
     expect(response?.status).toBe(200);
-    expectSaved({ seekingLevels: [], workModes: [] });
+    expectSaved({ workModes: [] });
   });
 
   it('opção repetida conta uma vez', async () => {
     const response = await patch({
-      seekingLevels: ['JUNIOR', 'JUNIOR'],
       workModes: ['REMOTO', 'REMOTO', 'PRESENCIAL'],
     });
 
     expect(response?.status).toBe(200);
-    expectSaved({
-      seekingLevels: ['JUNIOR'],
-      workModes: ['REMOTO', 'PRESENCIAL'],
-    });
+    expectSaved({ workModes: ['REMOTO', 'PRESENCIAL'] });
   });
 
   it.each([
-    ['nível de vaga desconhecido', { seekingLevels: ['SENIOR'] }],
     ['formato de trabalho desconhecido', { workModes: ['NOMADE'] }],
-    ['nível de vaga fora de lista', { seekingLevels: 'JUNIOR' }],
+    ['formato de trabalho fora de lista', { workModes: 'REMOTO' }],
     ['disponibilidade que não é sim ou não', { openToWork: 'sim' }],
     ['localização que não é texto', { location: 42 }],
     ['localização com mais de 60 caracteres', { location: 'a'.repeat(61) }],
@@ -142,14 +134,13 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
     expectSaved({ bio: 'Nova bio' });
   });
 
-  it('GET devolve os quatro campos', async () => {
+  it('GET devolve os três campos', async () => {
     const response = await GET();
     const body = await response?.json();
 
     expect(response?.status).toBe(200);
     expect(body).toMatchObject({
       openToWork: true,
-      seekingLevels: ['JUNIOR'],
       workModes: ['REMOTO'],
       location: 'Brasil',
     });
@@ -157,7 +148,6 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
       (prisma.user.findUnique as jest.Mock).mock.calls[0][0].select
     ).toMatchObject({
       openToWork: true,
-      seekingLevels: true,
       workModes: true,
       location: true,
     });
