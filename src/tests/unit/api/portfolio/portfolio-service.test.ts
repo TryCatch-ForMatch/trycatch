@@ -22,6 +22,9 @@ jest.mock('@/lib/prisma', () => ({
     user: {
       findUnique: jest.fn(),
     },
+    projectSkill: {
+      groupBy: jest.fn(),
+    },
   },
 }));
 
@@ -31,7 +34,10 @@ jest.mock('@/lib/feedback-corroborations.service', () => ({
 }));
 
 let ProjectStatus: typeof import('@prisma/client').ProjectStatus;
-let prisma: { user: { findUnique: jest.Mock } };
+let prisma: {
+  user: { findUnique: jest.Mock };
+  projectSkill: { groupBy: jest.Mock };
+};
 let getPublicPortfolio: (username: string) => Promise<{
   projects?: Array<{
     projectName: string;
@@ -54,6 +60,7 @@ let getPublicPortfolio: (username: string) => Promise<{
   openToWork?: true;
   workModes?: string[];
   location?: string;
+  skills: Array<{ id: string; name: string; projects: number }>;
 }>;
 
 beforeAll(async () => {
@@ -66,6 +73,7 @@ describe('getPublicPortfolio', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetCorroborations.mockResolvedValue([]);
+    prisma.projectSkill.groupBy.mockResolvedValue([]);
   });
 
   it('should include projects in progress when the user assumed stacks there', async () => {
@@ -587,6 +595,129 @@ describe('getPublicPortfolio', () => {
       expect(response).not.toHaveProperty('openToWork');
       expect(response.workModes).toEqual(['REMOTO']);
       expect(response.location).toBe('Recife, PE');
+    });
+  });
+  describe('tecnologias com o número de projetos (#1187)', () => {
+    const skill = (id: string, name: string) => ({
+      skill: { id, name, iconUrl: null },
+    });
+    const userWithSkills = (skills: ReturnType<typeof skill>[]) => ({
+      id: 'user-id-1',
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      headline: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: false,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills,
+      stacksTaken: [],
+      certificates: [],
+      feedbacksReceived: [],
+    });
+
+    it('conta só projetos em andamento ou concluídos em que a pessoa assumiu stack', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithSkills([skill('react', 'React'), skill('node', 'Node.js')])
+      );
+
+      await getPublicPortfolio('user-1');
+
+      expect(prisma.projectSkill.groupBy).toHaveBeenCalledTimes(1);
+      expect(prisma.projectSkill.groupBy).toHaveBeenCalledWith({
+        by: ['skillId', 'projectId'],
+        where: {
+          skillId: { in: ['react', 'node'] },
+          project: {
+            status: {
+              in: [ProjectStatus.EM_ANDAMENTO, ProjectStatus.CONCLUIDO],
+            },
+            stacksTaken: { some: { userId: 'user-id-1' } },
+          },
+        },
+      });
+    });
+
+    it('devolve o número de projetos de cada skill, contando cada projeto uma vez', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithSkills([skill('react', 'React'), skill('node', 'Node.js')])
+      );
+      prisma.projectSkill.groupBy.mockResolvedValue([
+        { skillId: 'react', projectId: 'p1' },
+        { skillId: 'react', projectId: 'p2' },
+        { skillId: 'node', projectId: 'p1' },
+      ]);
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.skills).toEqual([
+        { id: 'react', name: 'React', iconUrl: null, projects: 2 },
+        { id: 'node', name: 'Node.js', iconUrl: null, projects: 1 },
+      ]);
+    });
+
+    it('skill sem projeto vem com zero', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithSkills([skill('figma', 'Figma')])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.skills).toEqual([
+        { id: 'figma', name: 'Figma', iconUrl: null, projects: 0 },
+      ]);
+    });
+
+    it('ordena por mais projetos e, no empate, pelo nome em português', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithSkills([
+          skill('ts', 'TypeScript'),
+          skill('css', 'CSS'),
+          skill('angular', 'Ágil'),
+          skill('react', 'React'),
+          skill('figma', 'Figma'),
+        ])
+      );
+      prisma.projectSkill.groupBy.mockResolvedValue([
+        { skillId: 'react', projectId: 'p1' },
+        { skillId: 'react', projectId: 'p2' },
+        { skillId: 'ts', projectId: 'p1' },
+        { skillId: 'css', projectId: 'p2' },
+        { skillId: 'angular', projectId: 'p3' },
+      ]);
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.skills.map((s) => [s.name, s.projects])).toEqual([
+        ['React', 2],
+        ['Ágil', 1],
+        ['CSS', 1],
+        ['TypeScript', 1],
+        ['Figma', 0],
+      ]);
+    });
+
+    it('sem skills cadastradas, não consulta os projetos', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithSkills([])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(prisma.projectSkill.groupBy).not.toHaveBeenCalled();
+      expect(response.skills).toEqual([]);
     });
   });
 });

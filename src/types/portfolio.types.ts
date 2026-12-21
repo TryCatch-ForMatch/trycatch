@@ -100,7 +100,17 @@ export interface PortfolioPublicResponse {
   name: string;
   bio: string | null;
   avatar: string | null;
-  skills: Array<{ id: string; name: string; iconUrl: string | null }>;
+  /**
+   * Skills cadastradas, com em quantos projetos em andamento ou concluídos a
+   * pessoa as usou (`0` quando nenhum). Mais projetos primeiro, depois o
+   * nome (#1187).
+   */
+  skills: Array<{
+    id: string;
+    name: string;
+    iconUrl: string | null;
+    projects: number;
+  }>;
   /** Título profissional (#1185). Ausente quando não preenchido. */
   headline?: string;
   /**

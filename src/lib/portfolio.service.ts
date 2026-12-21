@@ -47,6 +47,43 @@ function baseWhere(): Prisma.UserWhereInput {
   return { isActive: true, portfolioPublic: true };
 }
 
+// Projetos que contam para "Na prática": os que saíram do papel (#1187).
+const PRACTICE_PROJECT_STATUSES = [
+  ProjectStatus.EM_ANDAMENTO,
+  ProjectStatus.CONCLUIDO,
+];
+
+/**
+ * Em quantos projetos a pessoa usou cada skill (#1187): projetos em andamento
+ * ou concluídos em que ela assumiu stack e que têm a skill. Uma consulta só,
+ * agrupada por skill e projeto: o mesmo par pode se repetir em
+ * `ProjectSkill`, que não tem restrição de unicidade, e cada projeto conta
+ * uma vez.
+ */
+async function countProjectsBySkill(
+  userId: string,
+  skillIds: string[]
+): Promise<Map<string, number>> {
+  const counts = new Map<string, number>();
+  if (skillIds.length === 0) return counts;
+
+  const pairs = await prisma.projectSkill.groupBy({
+    by: ['skillId', 'projectId'],
+    where: {
+      skillId: { in: skillIds },
+      project: {
+        status: { in: PRACTICE_PROJECT_STATUSES },
+        stacksTaken: { some: { userId } },
+      },
+    },
+  });
+
+  for (const { skillId } of pairs) {
+    counts.set(skillId, (counts.get(skillId) ?? 0) + 1);
+  }
+  return counts;
+}
+
 // ---------------------------------------------------------------------------
 // Busca o portfólio público por username
 // Lança erros específicos para que o handler possa retornar os status corretos
@@ -132,6 +169,21 @@ export async function getPublicPortfolio(
     throw new PortfolioNotFoundError();
   }
 
+  // Tecnologias com o número de projetos (#1187): mais projetos primeiro,
+  // depois o nome em ordem alfabética.
+  const projectsBySkill = await countProjectsBySkill(
+    user.id,
+    user.skills.map((us) => us.skill.id)
+  );
+  const skills = user.skills
+    .map((us) => ({
+      ...us.skill,
+      projects: projectsBySkill.get(us.skill.id) ?? 0,
+    }))
+    .sort(
+      (a, b) => b.projects - a.projects || a.name.localeCompare(b.name, 'pt-BR')
+    );
+
   // Agrupamento de stacks por projeto (regra §6, item 15)
   const projectMap = new Map<string, PortfolioProject>();
   for (const st of user.stacksTaken) {
@@ -158,7 +210,7 @@ export async function getPublicPortfolio(
     name: user.name,
     bio: user.bio,
     avatar: user.avatar,
-    skills: user.skills.map((us) => us.skill),
+    skills,
   };
 
   if (user.headline) response.headline = user.headline;

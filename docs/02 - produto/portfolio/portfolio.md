@@ -271,13 +271,20 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     O portfólio não tem nível de vaga (estágio, júnior...). Uma etiqueta
     autodeclarada pode limitar a pessoa e ancorar quem recruta; o que mostra
     a maturidade profissional são as corroborações de quem trabalhou com ela.
+20. Cada skill do portfólio público vem com `projects`: em quantos projetos
+    em andamento ou concluídos a pessoa assumiu stack e o projeto tem a skill
+    (`ProjectSkill`). Projeto `BUSCANDO` e projeto em que ela não assumiu
+    stack não contam, e cada projeto conta uma vez. Skill sem projeto vem com
+    `0`, e a tela a mostra sem número. A ordem é por mais projetos e, no
+    empate, pelo nome (pt-BR). A contagem é uma consulta só para todas as
+    skills (#1187).
 Todas aplicadas no backend e testáveis.
  
 ---
  
 ## 9. Impactos em Dados
  
-**Entidades:** `User`, `UserSkill`, `UserCertificate`, `Feedback`,
+**Entidades:** `User`, `UserSkill`, `ProjectSkill`, `UserCertificate`, `Feedback`,
 `FeedbackAttribute`, `StackTaken`, `Project`.
  
 | Dado | Controle |
@@ -374,6 +381,7 @@ Pontos relevantes:
 - **Título profissional no backend: campo `headline` de até 80 caracteres, numa linha, sem toggle próprio, gravado por `PATCH /api/portfolio/me` e devolvido pelo serviço público (20/12/2026, #1185).**
 - **Cabeçalho novo do portfólio público, com o título profissional, o diálogo "Entre em contato" e a página na largura `max-w-5xl`; a seção de feedback passa para antes dos certificados, na ordem do design (20/12/2026, #1190).**
 - **Oportunidades profissionais no backend: disponibilidade, formato de trabalho e localização, todos opcionais. Sem nível de vaga: a etiqueta autodeclarada limita a pessoa e ancora quem recruta, e a maturidade aparece nas corroborações (21/12/2026, #1186).**
+- **Skills do portfólio público com o número de projetos em andamento ou concluídos em que a pessoa as usou, ordenadas por esse número (21/12/2026, #1187).**
 ---
  
 ## 15. Status e Próximos Passos
