@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
         name,
         email,
         password: hashedPassword,
-        avatar,
+        avatar: avatar || null,
         linkedin,
         github,
         bio,

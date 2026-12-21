@@ -32,7 +32,8 @@
   caracteres, numa linha; texto vazio vira `null`, #1186);
 - **github** — URL (nullable; string vazia convertida para `null` no backend);
 - **linkedin** — URL (nullable; mesma regra);
-- **avatar** — URL do avatar.
+- **avatar** — URL do avatar (nullable; sem foto, `null`, e a interface mostra
+  as iniciais do nome; string vazia é convertida para `null`, #1211).
 #### Campos de Controle de Visibilidade
  
 - **showEmail**, **showGithub**, **showLinkedin**, **showCertificates**,
@@ -272,3 +273,4 @@ garantindo consistência da coleção.
 | `totalValue` e `ProjectStack.percentage` fora da interface (11/12/2026); `totalValue` descrito como coluna legada, porque o TryCatch não tem projetos remunerados (15/12/2026) |
 | `User.headline`, o título profissional do portfólio (20/12/2026, #1185) |
 | `User.openToWork`, `User.seekingLevels`, `User.workModes` e `User.location`, as oportunidades profissionais do portfólio, com os enums `SeekingLevel` e `WorkMode` (21/12/2026, #1186) |
+| `User.avatar` sem imagem padrão: vazio vira `null` e a migration `20261220210000_avatar_padrao_vira_iniciais` limpa a imagem padrão das contas existentes (20/12/2026, #1211) |
