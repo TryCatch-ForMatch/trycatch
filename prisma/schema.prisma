@@ -309,6 +309,8 @@ model Invite {
   createdAt DateTime  @default(now())
   usedAt    DateTime?
   role      UserRole
+  /// Último envio do convite por e-mail pela plataforma (#1178).
+  sentAt    DateTime?
 }
 
 model UserAvailability {

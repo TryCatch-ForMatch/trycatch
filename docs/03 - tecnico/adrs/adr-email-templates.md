@@ -44,11 +44,13 @@ lib/
       contact-sender.tsx      
       invite-request-confirmation.tsx
       invite-request-receiver.tsx
+      invite-code.tsx
       invite-request-sender.tsx      
       reset-password.tsx
     resend.ts
     send-invite-request-confirmation-email.ts
     send-invite-request-email.ts
+    send-invite-code-email.ts
     send-reset-password-email.ts
 ```
 
@@ -70,6 +72,14 @@ a variável de ambiente não estava disponível em build time.
 
 Os helpers de envio de email chamam `getResend()` internamente. Testes
 devem mockar `getResend` em vez de uma instância global `resend`.
+
+### Falha no envio
+
+O `emails.send` do SDK do Resend **não lança erro** quando o envio falha
+(limite do plano, remetente recusado, domínio não verificado): devolve
+`{ data: null, error }`. Quem precisa saber se o e-mail saiu confere o
+`error` da resposta. `send-invite-code-email.ts` transforma essa falha em
+`InviteEmailError`, e a rota responde 502 sem registrar o envio (#1178).
 
 ## Consequências
 

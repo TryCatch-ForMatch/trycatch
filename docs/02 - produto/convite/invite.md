@@ -47,6 +47,7 @@ Campos:
 -   role (UserRole)
 -   createdAt
 -   usedAt (opcional)
+-   sentAt (opcional): último envio do convite por e-mail pela plataforma
 
 ------------------------------------------------------------------------
 
@@ -60,7 +61,9 @@ Campos:
 -   Registra quem criou o convite (quando aplicável);
 -   Valida convite antes de permitir cadastro;
 -   Marca convite como utilizado após uso;
--   Registra data de utilização (usedAt).
+-   Registra data de utilização (usedAt);
+-   Envia o convite por e-mail pela plataforma, com o link de cadastro já
+    preenchido, e registra a data do último envio (sentAt).
 
 ### 4.2 O que a funcionalidade não faz
 
@@ -93,8 +96,25 @@ Restrições:
 
 1.  ADMIN cria convite no painel administrativo;
 2.  Sistema gera código único;
-3.  Código é compartilhado com e-mail definido;
-4.  Usuário informa código na tela de primeiro acesso;
+3.  ADMIN envia o convite por e-mail pela plataforma
+    (`POST /api/invite/[id]/send`, só ADMIN):
+    -   o e-mail sai de `TryCatch <no-reply@trycatch.app.br>`, com resposta
+        para `contato@trycatch.app.br` e assunto "Seu acesso ao TryCatch foi
+        aprovado 🐝";
+    -   cumprimenta pelo primeiro nome de quem pediu o acesso
+        (InviteRequest com o mesmo e-mail); convite criado sem pedido
+        cumprimenta com "Olá!";
+    -   o botão "Criar minha conta" leva a
+        `/signup?email=<email>&inviteCode=<código>&role=<papel>`, com os
+        campos já preenchidos; o código também aparece no corpo, com o
+        endereço `/register`, para quem preferir digitar;
+    -   o envio grava `sentAt` e, se o convite ainda não tiver autor,
+        `invitedBy` com quem enviou;
+    -   convite já usado não é enviado (409); se o serviço de e-mail falhar,
+        a rota responde 502, não grava `sentAt` e o convite continua criado;
+    -   pode ser reenviado; cada envio atualiza `sentAt`;
+4.  Usuário clica no botão do e-mail ou informa o código na tela de
+    primeiro acesso (`/register`);
 5.  Sistema valida:
     -   Código existente;
     -   Código não utilizado;
@@ -120,7 +140,8 @@ Estados relevantes:
 -   invite.email deve corresponder ao e-mail do cadastro;
 -   used deve impedir reutilização;
 -   usedAt deve ser preenchido no momento da utilização;
--   role definido no convite deve ser atribuído ao novo usuário.
+-   role definido no convite deve ser atribuído ao novo usuário;
+-   o código do convite nunca é registrado em log.
 
 ------------------------------------------------------------------------
 
@@ -193,4 +214,6 @@ não detalhes de implementação técnica.
 -   Associação de role inicial ao convite;
 -   Registro de invitedBy para rastreabilidade;
 -   Registro de usedAt para auditoria;
--   Separação entre convite e solicitação pública (InviteRequest).
+-   Separação entre convite e solicitação pública (InviteRequest);
+-   Envio do convite por e-mail pela plataforma, com o link de cadastro
+    preenchido, no lugar do e-mail montado à mão (21/12/2026, #1178).
