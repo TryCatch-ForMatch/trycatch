@@ -259,8 +259,9 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     - `workModes`: formato de trabalho, entre remoto, híbrido e presencial
       (`REMOTO`, `HIBRIDO`, `PRESENCIAL`);
     - `location`: cidade e estado, ou país, nunca endereço; texto numa linha
-      só, com até 60 caracteres, sem os espaços das pontas. Texto vazio apaga
-      a localização.
+      só, com até 60 caracteres, sem os espaços das pontas e sem números
+      (número da casa, CEP e apartamento são o sinal mais claro de endereço).
+      Texto vazio apaga a localização.
 
     Opção repetida na lista conta uma vez, e lista vazia apaga a escolha. Os
     três campos são gravados por `PATCH /api/portfolio/me` e devolvidos por

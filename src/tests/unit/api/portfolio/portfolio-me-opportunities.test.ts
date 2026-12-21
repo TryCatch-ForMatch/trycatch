@@ -103,11 +103,24 @@ describe('Oportunidades profissionais em /api/portfolio/me (#1186)', () => {
     ['localização que não é texto', { location: 42 }],
     ['localização com mais de 60 caracteres', { location: 'a'.repeat(61) }],
     ['localização em mais de uma linha', { location: 'Recife\nPE' }],
+    ['localização com número de endereço', { location: 'Rua das Flores, 123' }],
+    ['localização com CEP', { location: 'Recife 50000-000' }],
   ])('recusa %s', async (_, body) => {
     const response = await patch(body);
 
     expect(response?.status).toBe(400);
     expect(prisma.user.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['cidade e estado', 'São Paulo, SP'],
+    ['país', 'Brasil'],
+    ['cidade com hífen e apóstrofo', "Pau-d'Alho, PE"],
+  ])('aceita localização: %s', async (_, location) => {
+    const response = await patch({ location });
+
+    expect(response?.status).toBe(200);
+    expectSaved({ location });
   });
 
   it('aceita localização com exatamente 60 caracteres', async () => {

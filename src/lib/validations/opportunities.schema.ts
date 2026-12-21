@@ -8,12 +8,16 @@ export const LOCATION_MAX_LENGTH = 60;
 export const LOCATION_MESSAGES = {
   MAX: `Use no máximo ${LOCATION_MAX_LENGTH} caracteres.`,
   SINGLE_LINE: 'Escreva a localização em uma linha só.',
+  NO_ADDRESS: 'Informe só cidade e estado, ou país, sem endereço.',
 } as const;
 
 /**
  * Localização do portfólio: cidade e estado, ou país ("Recife, PE",
  * "Brasil"). Nunca endereço. Texto simples numa linha só, sem espaços nas
- * pontas e com até 60 caracteres (#1186).
+ * pontas, com até 60 caracteres e sem números (#1186). Números são o sinal
+ * mais claro de endereço (número da casa, CEP, apartamento) e não aparecem
+ * em nome de cidade, estado ou país. A regra não pega endereço escrito só
+ * com letras; a orientação do formulário cobre o resto.
  */
 export const locationTextSchema = z
   .string()
@@ -21,6 +25,9 @@ export const locationTextSchema = z
   .max(LOCATION_MAX_LENGTH, LOCATION_MESSAGES.MAX)
   .refine((value) => !LINE_BREAK_PATTERN.test(value), {
     message: LOCATION_MESSAGES.SINGLE_LINE,
+  })
+  .refine((value) => !/\p{N}/u.test(value), {
+    message: LOCATION_MESSAGES.NO_ADDRESS,
   });
 
 /** Regra da API: texto vazio vira `null`, que apaga a localização. */

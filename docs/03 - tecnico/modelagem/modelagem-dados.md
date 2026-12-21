@@ -27,7 +27,7 @@
 - **workModes** — formatos de trabalho aceitos, lista do enum `WorkMode`
   (`REMOTO`, `HIBRIDO`, `PRESENCIAL`; padrão lista vazia, #1186);
 - **location** — cidade e estado, ou país, nunca endereço (nullable; até 60
-  caracteres, numa linha; texto vazio vira `null`, #1186);
+  caracteres, numa linha, sem números; texto vazio vira `null`, #1186);
 - **github** — URL (nullable; string vazia convertida para `null` no backend);
 - **linkedin** — URL (nullable; mesma regra);
 - **avatar** — URL do avatar (nullable; sem foto, `null`, e a interface mostra
