@@ -54,6 +54,20 @@ describe('UserEdit — avatar', () => {
     mockedPut.mockResolvedValue({ data: {} });
   });
 
+  it('sem foto, mostra as iniciais do nome (#1211)', () => {
+    const { Wrapper } = createQueryWrapper();
+    render(<UserEdit user={{ ...user, avatar: undefined }} />, {
+      wrapper: Wrapper,
+    });
+
+    expect(
+      screen.queryByRole('img', { name: 'Avatar Preview' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('img', { name: user.name })).toHaveTextContent(
+      'AL'
+    );
+  });
+
   it('mostra o preview local sem enviar a imagem ao selecionar', async () => {
     renderEdit();
 

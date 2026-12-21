@@ -193,7 +193,7 @@ export async function PUT(
         name,
         email,
         ...(hashedPassword && { password: hashedPassword }),
-        avatar,
+        avatar: avatar || null,
         linkedin,
         github,
         bio,
