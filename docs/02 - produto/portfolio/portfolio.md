@@ -3,7 +3,7 @@
 **Classificação:** Documento de Produto / Funcionalidade
 **Camada:** 2 — Documentos de Produto e Funcionalidades
 **Status do documento:** Consolidado — seção de Feedback atualizada para o modelo v2
-**Status da implementação:** 🟡 parcial — portfólio, listagem, visibilidade e seção de feedback prontos; falta a edição de `username`
+**Status da implementação:** 🟢 completa — portfólio, listagem, visibilidade, seção de feedback e edição de `username` prontos
 **Estado consolidado:** ver [estado-das-funcionalidades.md](../estado-das-funcionalidades.md)
  
 ---
@@ -271,6 +271,16 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     O portfólio não tem nível de vaga (estágio, júnior...). Uma etiqueta
     autodeclarada pode limitar a pessoa e ancorar quem recruta; o que mostra
     a maturidade profissional são as corroborações de quem trabalhou com ela.
+20. A pessoa pode mudar o próprio `username` em Meu portfólio (#618):
+    - de 3 a 30 caracteres, só letras minúsculas sem acento, números e hífens
+      simples entre eles; `me` e `summary` são reservados, porque colidem com
+      rotas de `/api/portfolio/`;
+    - nome em uso é recusado com 409 por `PATCH /api/portfolio/me`, e a
+      mensagem aparece no campo;
+    - o link antigo passa a dar 404, sem redirecionamento, e o nome antigo fica
+      livre para outra pessoa; a tela avisa antes de salvar;
+    - um nome gerado no cadastro fora desse tamanho continua valendo enquanto
+      a pessoa não o mudar.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -374,6 +384,7 @@ Pontos relevantes:
 - **Título profissional no backend: campo `headline` de até 80 caracteres, numa linha, sem toggle próprio, gravado por `PATCH /api/portfolio/me` e devolvido pelo serviço público (20/12/2026, #1185).**
 - **Cabeçalho novo do portfólio público, com o título profissional, o diálogo "Entre em contato" e a página na largura `max-w-5xl`; a seção de feedback passa para antes dos certificados, na ordem do design (20/12/2026, #1190).**
 - **Oportunidades profissionais no backend: disponibilidade, formato de trabalho e localização, todos opcionais. Sem nível de vaga: a etiqueta autodeclarada limita a pessoa e ancora quem recruta, e a maturidade aparece nas corroborações (21/12/2026, #1186).**
+- **Edição do `username` pela própria pessoa em Meu portfólio, sem redirecionar o link antigo; o status passa a 🟢 (21/12/2026, #618).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -394,9 +405,9 @@ Pontos relevantes:
 - ✅ Exibição de texto de feedback escolhido pelo avaliado (#994)
 - ✅ Geração automática de `username` no cadastro (#617, #1129)
 - ✅ Links do repositório e do projeto publicado nos cartões de projeto (#1146, #1147)
+- ✅ Edição de `username` pelo titular (#618)
 ### Pendente
  
-- 🟡 Edição de `username` pelo titular (#618)
 - ⚪ Selo "Avalia a equipe" na seção de feedback (#1075, #1076)
 - ⚪ Versão interna ampliada para formação de equipes
 - ⚪ Revisão de padronização visual

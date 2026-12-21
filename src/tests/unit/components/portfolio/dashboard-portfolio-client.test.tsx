@@ -11,6 +11,7 @@ jest.mock('@/hooks/api/usePortfolioSettings', () => ({
     // O formulário real, para o layout ler e gravar os valores de verdade.
     form: useForm<PortfolioFormData>({
       defaultValues: {
+        userName: 'ada',
         bio: 'Olá',
         headline: 'Dev',
         github: '',
@@ -96,6 +97,27 @@ describe('DashboardPortfolioClient (layout #1006)', () => {
     await userEvent.type(field, 'eloper');
 
     expect(screen.getByText('9/80 caracteres')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Salvar alterações' })
+    ).toBeEnabled();
+  });
+
+  it('edita o nome de usuário e avisa que o link atual deixa de funcionar (#618)', async () => {
+    const user = userEvent.setup();
+    render(<DashboardPortfolioClient />);
+
+    const field = screen.getByRole('textbox', { name: 'Nome de usuário' });
+    expect(field).toHaveValue('ada');
+    expect(screen.queryByText(/deixa de funcionar/)).not.toBeInTheDocument();
+
+    await user.type(field, '-dev');
+
+    expect(field).toHaveAccessibleDescription(
+      /o link \/portfolio\/ada deixa de funcionar/
+    );
+    expect(
+      screen.getByRole('link', { name: 'Ver portfólio (abre em nova aba)' })
+    ).toHaveAttribute('href', '/portfolio/ada');
     expect(
       screen.getByRole('button', { name: 'Salvar alterações' })
     ).toBeEnabled();

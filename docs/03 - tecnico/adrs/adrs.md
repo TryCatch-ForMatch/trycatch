@@ -198,8 +198,9 @@ usuário inativo e usuário inexistente retornam **404 idêntico**.
 de contas).
  
 **Consequências.** Não é possível descobrir se uma conta existe pela rota pública;
-`username` precisa ser único e sua alteração quebra links externos — geração
-automática no cadastro e edição pelo titular seguem pendentes.
+`username` precisa ser único e sua alteração quebra links externos. A geração
+automática no cadastro (#617) e a edição pelo titular (#618) estão prontas; o
+link antigo não redireciona.
  
 ---
  
