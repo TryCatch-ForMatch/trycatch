@@ -7,6 +7,12 @@ import {
   webUrlSchema,
 } from '@/lib/validations/web-url.schema';
 import { headlineSchema } from '@/lib/validations/headline.schema';
+import {
+  locationSchema,
+  seekingLevelsSchema,
+  workModesSchema,
+} from '@/lib/validations/opportunities.schema';
+import { SeekingLevel, WorkMode } from '@prisma/client';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -47,6 +53,10 @@ const updatePortfolioSchema = z.object({
   showFeedback: z.boolean().optional(),
   portfolioPublic: z.boolean().optional(),
   headline: headlineSchema.optional(),
+  openToWork: z.boolean().optional(),
+  seekingLevels: seekingLevelsSchema.optional(),
+  workModes: workModesSchema.optional(),
+  location: locationSchema.optional(),
 });
 
 type PortfolioUpdateData = {
@@ -62,6 +72,10 @@ type PortfolioUpdateData = {
   showFeedback?: boolean;
   portfolioPublic?: boolean;
   headline?: string | null;
+  openToWork?: boolean;
+  seekingLevels?: SeekingLevel[];
+  workModes?: WorkMode[];
+  location?: string | null;
 };
 
 export async function GET() {
@@ -84,6 +98,10 @@ export async function GET() {
         linkedin: true,
         bio: true,
         headline: true,
+        openToWork: true,
+        seekingLevels: true,
+        workModes: true,
+        location: true,
         avatar: true,
         showEmail: true,
         showGithub: true,
@@ -182,6 +200,10 @@ export async function PATCH(request: NextRequest) {
     showFeedback,
     portfolioPublic,
     headline,
+    openToWork,
+    seekingLevels,
+    workModes,
+    location,
   } = parsed.data;
 
   try {
@@ -201,6 +223,10 @@ export async function PATCH(request: NextRequest) {
     if (portfolioPublic !== undefined)
       updateData.portfolioPublic = portfolioPublic;
     if (headline !== undefined) updateData.headline = headline;
+    if (openToWork !== undefined) updateData.openToWork = openToWork;
+    if (seekingLevels !== undefined) updateData.seekingLevels = seekingLevels;
+    if (workModes !== undefined) updateData.workModes = workModes;
+    if (location !== undefined) updateData.location = location;
 
     // Tudo ou nada (#843): skills e certificados são trocados apagando e
     // criando de novo; se a criação falhasse fora de uma transação, a pessoa

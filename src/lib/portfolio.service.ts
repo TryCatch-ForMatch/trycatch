@@ -62,6 +62,10 @@ export async function getPublicPortfolio(
       name: true,
       bio: true,
       headline: true,
+      openToWork: true,
+      seekingLevels: true,
+      workModes: true,
+      location: true,
       avatar: true,
       isActive: true,
       portfolioPublic: true,
@@ -159,6 +163,17 @@ export async function getPublicPortfolio(
   };
 
   if (user.headline) response.headline = user.headline;
+  // Oportunidades (#1186): só o que foi preenchido. O nível de vaga só
+  // aparece com "disponível para oportunidades" ligado; formato de trabalho e
+  // localização valem por si.
+  if (user.openToWork) {
+    response.openToWork = true;
+    if (user.seekingLevels.length > 0) {
+      response.seekingLevels = user.seekingLevels;
+    }
+  }
+  if (user.workModes.length > 0) response.workModes = user.workModes;
+  if (user.location) response.location = user.location;
   if (user.showEmail && user.email) response.email = user.email;
   if (user.showGithub && user.github) response.github = user.github;
   if (user.showLinkedin && user.linkedin) response.linkedin = user.linkedin;
