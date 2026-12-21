@@ -11,7 +11,7 @@ import {
   locationSchema,
   workModesSchema,
 } from '@/lib/validations/opportunities.schema';
-import { WorkMode } from '@prisma/client';
+import type { WorkMode } from '@prisma/client';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';

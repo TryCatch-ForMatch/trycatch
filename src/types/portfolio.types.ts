@@ -1,6 +1,6 @@
 // src/types/portfolio.types.ts
 
-import { ProjectStatus, UserRole, WorkMode } from '@prisma/client';
+import { ProjectStatus, UserRole, type WorkMode } from '@prisma/client';
 import type { FeedbackAttribute } from '@/lib/validations/feedback.schema';
 
 // ---------------------------------------------------------------------------

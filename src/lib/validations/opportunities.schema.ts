@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { WorkMode } from '@prisma/client';
+import type { WorkMode } from '@prisma/client';
 import { LINE_BREAK_PATTERN } from '@/lib/validations/headline.schema';
 
 /** Tamanho máximo da localização do portfólio (#1186). */
@@ -28,12 +28,25 @@ export const locationSchema = locationTextSchema.transform(
   (value) => value || null
 );
 
-/** Lista sem repetição: a mesma opção enviada duas vezes conta uma vez. */
-function uniqueList<T extends string>(values: readonly [T, ...T[]]) {
-  return z.array(z.enum(values)).transform((list) => Array.from(new Set(list)));
-}
+/**
+ * Formatos de trabalho aceitos (#1186). A lista fica aqui, e não vem do
+ * enum do Prisma em tempo de execução, para a validação funcionar mesmo sem
+ * o Prisma Client gerado (build com cache antigo) e no navegador. O
+ * `satisfies` e o tipo abaixo fazem o `tsc` acusar se a lista e o enum
+ * `WorkMode` do schema deixarem de ter os mesmos valores.
+ */
+export const WORK_MODES = [
+  'REMOTO',
+  'HIBRIDO',
+  'PRESENCIAL',
+] as const satisfies readonly WorkMode[];
 
-/** Formatos de trabalho aceitos: remoto, híbrido e presencial (#1186). */
-export const workModesSchema = uniqueList(
-  Object.values(WorkMode) as [WorkMode, ...WorkMode[]]
-);
+type MissingWorkMode = Exclude<WorkMode, (typeof WORK_MODES)[number]>;
+const workModesCoverEnum: [MissingWorkMode] extends [never] ? true : never =
+  true;
+void workModesCoverEnum;
+
+/** Lista sem repetição: a mesma opção enviada duas vezes conta uma vez. */
+export const workModesSchema = z
+  .array(z.enum(WORK_MODES))
+  .transform((list) => Array.from(new Set(list)));
