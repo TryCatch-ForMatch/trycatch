@@ -28,12 +28,18 @@ import {
 type EmailLayoutProps = {
   title: string;
   previewText?: string;
+  /**
+   * E-mail que aceita resposta (com `replyTo`): esconde o aviso "Não responda
+   * a esta mensagem", que contradiria o convite para responder.
+   */
+  acceptsReplies?: boolean;
   children: React.ReactNode;
 };
 
 export function EmailLayout({
   title,
   previewText,
+  acceptsReplies = false,
   children,
 }: EmailLayoutProps) {
   return (
@@ -65,9 +71,11 @@ export function EmailLayout({
               © {new Date().getFullYear()} TryCatch
             </Text>
 
-            <Text style={footerTextStyle}>
-              Este é um email automático. Não responda a esta mensagem.
-            </Text>
+            {!acceptsReplies && (
+              <Text style={footerTextStyle}>
+                Este é um email automático. Não responda a esta mensagem.
+              </Text>
+            )}
 
             <Text style={footerTextStyle}>
               <Link

@@ -28,6 +28,7 @@ export function InviteCodeEmail({
     <EmailLayout
       title="Seu acesso foi aprovado"
       previewText="Seu pedido para participar do TryCatch 4Match foi aprovado."
+      acceptsReplies
     >
       <Text>{firstName ? `Olá, ${firstName}!` : 'Olá!'}</Text>
 

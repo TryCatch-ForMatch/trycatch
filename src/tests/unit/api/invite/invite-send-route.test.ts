@@ -13,7 +13,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    invite: { findUnique: jest.fn(), update: jest.fn() },
+    invite: {
+      findUnique: jest.fn(),
+      update: jest.fn(),
+      updateMany: jest.fn(),
+    },
     inviteRequest: { findUnique: jest.fn() },
   },
 }));
@@ -109,13 +113,19 @@ describe('POST /api/invite/[id]/send (#1178)', () => {
     );
     expect(prisma.invite.update).toHaveBeenCalledWith({
       where: { id: 'invite-1' },
-      data: { sentAt: expect.any(Date), invitedBy: 'admin-1' },
+      data: { sentAt: expect.any(Date) },
       select: { id: true, sentAt: true },
+    });
+    expect(prisma.invite.updateMany).toHaveBeenCalledWith({
+      where: { id: 'invite-1', invitedBy: null },
+      data: { invitedBy: 'admin-1' },
     });
     expect(body.data.sentAt).toBe('2026-12-21T18:00:00.000Z');
   });
 
-  it('não troca o autor de um convite que já tem autor', async () => {
+  it('grava o autor só se ainda estiver vazio, com a condição no banco', async () => {
+    // O `where` com `invitedBy: null` é conferido pelo banco na hora de
+    // gravar: se outro ADMIN gravou o autor antes, nada muda.
     (prisma.invite.findUnique as jest.Mock).mockResolvedValue({
       ...INVITE,
       invitedBy: 'outro-admin',
@@ -123,6 +133,10 @@ describe('POST /api/invite/[id]/send (#1178)', () => {
 
     await send();
 
+    expect(prisma.invite.updateMany).toHaveBeenCalledWith({
+      where: { id: 'invite-1', invitedBy: null },
+      data: { invitedBy: 'admin-1' },
+    });
     expect(prisma.invite.update).toHaveBeenCalledWith(
       expect.objectContaining({ data: { sentAt: expect.any(Date) } })
     );
@@ -179,6 +193,7 @@ describe('POST /api/invite/[id]/send (#1178)', () => {
     expect(response?.status).toBe(502);
     expect(body.message).toMatch(/O convite continua criado/);
     expect(prisma.invite.update).not.toHaveBeenCalled();
+    expect(prisma.invite.updateMany).not.toHaveBeenCalled();
   });
 
   it('erro lançado pelo Resend também responde 502', async () => {

@@ -46,6 +46,13 @@ describe('InviteCodeEmail (#1178)', () => {
     expect(emailHtml(null).html).toContain('Olá!');
   });
 
+  it('convida a responder sem o aviso de "não responda" do rodapé', () => {
+    const { html } = emailHtml();
+
+    expect(html).toContain('É só responder este e-mail.');
+    expect(html).not.toContain('Não responda a esta mensagem');
+  });
+
   it('usa fonte sem serifa', async () => {
     expect(emailHtml().html).toContain('Arial, sans-serif');
   });

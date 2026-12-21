@@ -113,13 +113,19 @@ Restrições:
     -   convite já usado não é enviado (409); se o serviço de e-mail falhar,
         a rota responde 502, não grava `sentAt` e o convite continua criado;
     -   pode ser reenviado; cada envio atualiza `sentAt`;
-4.  Usuário clica no botão do e-mail ou informa o código na tela de
-    primeiro acesso (`/register`);
-5.  Sistema valida:
+4.  Usuário chega ao cadastro por um de dois caminhos:
+    -   **pelo botão do e-mail:** abre direto o formulário de cadastro
+        (`/signup`), com e-mail, código e papel preenchidos. O convite é
+        validado quando o formulário é enviado;
+    -   **digitando o código** na tela de primeiro acesso (`/register`): o
+        convite é validado antes, e, se for válido, a pessoa segue para o
+        formulário de cadastro já preenchido;
+5.  Nos dois caminhos, o sistema valida:
     -   Código existente;
     -   Código não utilizado;
     -   E-mail correspondente;
-6.  Se válido, usuário prossegue para cadastro;
+6.  Com o convite válido, a conta é criada; com o convite inválido, o
+    cadastro é recusado;
 7.  Após cadastro concluído:
     -   used é marcado como true;
     -   usedAt é registrado.

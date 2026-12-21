@@ -77,13 +77,16 @@ export async function POST(
 
     const updated = await prisma.invite.update({
       where: { id },
-      data: {
-        sentAt: new Date(),
-        // Quem envia passa a constar como autor só se o convite ainda não
-        // tiver autor registrado.
-        ...(invite.invitedBy ? {} : { invitedBy: adminId }),
-      },
+      data: { sentAt: new Date() },
       select: { id: true, sentAt: true },
+    });
+
+    // Quem envia passa a constar como autor só se o convite ainda não tiver
+    // autor. A condição fica no próprio `where`, conferida pelo banco na hora
+    // de gravar: dois envios ao mesmo tempo não trocam o autor já gravado.
+    await prisma.invite.updateMany({
+      where: { id, invitedBy: null },
+      data: { invitedBy: adminId },
     });
 
     logger.info('Invite email sent', CONTEXT, { inviteId: id, adminId });
