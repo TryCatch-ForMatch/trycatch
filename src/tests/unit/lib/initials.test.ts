@@ -22,4 +22,12 @@ describe('getInitials (#1211)', () => {
   it('não corta emoji ao meio', () => {
     expect(getInitials('🦊 Raposa')).toBe('🦊R');
   });
+
+  it('mantém o acento digitado separado da letra', () => {
+    expect(getInitials('A\u0301gata I\u0301ris')).toBe('ÁÍ');
+  });
+
+  it('não corta emoji composto ao meio', () => {
+    expect(getInitials('👩‍💻 Silva')).toBe('👩‍💻S');
+  });
 });
