@@ -51,8 +51,8 @@ export default function UserSignupForm() {
       role: '',
       linkedin: '',
       github: '',
-      avatar:
-        'https://res.cloudinary.com/daxa1bpny/image/upload/v1755176016/default-avatar1_woxb42.png',
+      // Sem foto no cadastro: o avatar mostra as iniciais do nome (#1211).
+      avatar: '',
       bio: '',
       inviteCode: '',
     },

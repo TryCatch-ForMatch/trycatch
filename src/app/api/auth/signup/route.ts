@@ -11,7 +11,8 @@ const createUserSchema = z.object({
   name: z.string().min(1, 'O nome é obrigatório.'),
   email: z.email('Email inválido.'),
   password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres.'),
-  avatar: z.string(),
+  // Opcional: sem foto, o avatar mostra as iniciais do nome (#1211).
+  avatar: z.string().optional(),
   linkedin: z.union([webUrlSchema, z.literal('')]).nullable(),
   github: z.union([webUrlSchema, z.literal('')]).nullable(),
   bio: z.string().optional(),
@@ -92,7 +93,7 @@ export async function POST(request: NextRequest) {
         userName,
         email,
         password: hashedPassword,
-        avatar,
+        avatar: avatar || null,
         linkedin,
         github,
         bio,

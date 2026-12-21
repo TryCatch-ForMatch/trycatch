@@ -15,6 +15,7 @@ import {
   MessageCircleQuestion,
   UserRound,
 } from 'lucide-react';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useSidebar } from '@/Context/SidebarContextOpenClose';
@@ -109,14 +110,10 @@ export function Navbar() {
           aria-label={user ? undefined : 'Meu perfil'}
           className="mt-8 mb-8 flex items-center gap-3"
         >
-          {user?.avatar ? (
-            <Image
-              src={user.avatar}
-              alt={user.name || 'Avatar'}
-              width={45}
-              height={45}
-              className="rounded-full"
-            />
+          {/* Com a pessoa carregada: foto ou iniciais (#1211). Antes disso,
+              o ícone genérico. */}
+          {user ? (
+            <Avatar name={user.name} src={user.avatar} size="md" />
           ) : (
             <span className="flex size-[45px] shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
               <UserRound aria-hidden size={22} />

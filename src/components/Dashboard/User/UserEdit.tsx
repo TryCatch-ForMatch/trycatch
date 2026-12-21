@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
+import { Avatar } from '@/components/ui/avatar';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
@@ -155,7 +156,7 @@ export function UserEdit({ user }: UserEditProps) {
               Avatar
             </Label>
 
-            {avatarPreview && (
+            {avatarPreview ? (
               <Image
                 src={avatarPreview}
                 alt="Avatar Preview"
@@ -163,6 +164,9 @@ export function UserEdit({ user }: UserEditProps) {
                 height={96}
                 className="h-24 w-24 rounded-full border object-cover"
               />
+            ) : (
+              // Sem foto, as iniciais do nome salvo (#1211).
+              <Avatar name={user.name} src={null} size="xl" />
             )}
 
             <Button
