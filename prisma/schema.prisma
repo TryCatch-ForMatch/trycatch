@@ -30,6 +30,13 @@ enum RequestStatus {
   REJECTED
 }
 
+/// Formato de trabalho aceito (#1186).
+enum WorkMode {
+  REMOTO
+  HIBRIDO
+  PRESENCIAL
+}
+
 model User {
   id                      String             @id @default(cuid())
   name                    String
@@ -44,6 +51,12 @@ model User {
   bio                     String?
   /// Título profissional do portfólio, até 80 caracteres (#1185).
   headline                String?
+  /// Oportunidades profissionais no cabeçalho do portfólio (#1186). Não
+  /// confundir com a disponibilidade de horários para projetos.
+  openToWork              Boolean            @default(false)
+  workModes               WorkMode[]         @default([])
+  /// Cidade e estado, ou país; nunca endereço. Até 60 caracteres (#1186).
+  location                String?
   isActive                Boolean            @default(true)
   role                    UserRole           @default(USER)
   feedbacksGiven          Feedback[]         @relation("FeedbackGiver")
