@@ -9,6 +9,7 @@ import { NextRequest } from 'next/server';
 
 // A rota grava dentro de `prisma.$transaction`; o mock roda o callback com o
 // próprio `prisma` como `tx`. O teste de falha usa um `tx` separado.
+
 jest.mock('@/lib/prisma', () => {
   const prisma = {
     user: {
@@ -207,9 +208,7 @@ describe('PATCH /api/portfolio/me', () => {
     expect(response.status).toBe(400);
     expect(prisma.user.update).not.toHaveBeenCalled();
 
-    expect(body.errors.bio._errors).toContain(
-      'Máximo 500 caracteres'
-    );
+    expect(body.errors.bio._errors).toContain('Máximo 500 caracteres');
   });
 
   it.each([
