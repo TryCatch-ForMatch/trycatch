@@ -312,6 +312,19 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     - as skills marcadas são a fonte da contagem "Na prática" (#1187):
       participar de um projeto que usa uma tecnologia não quer dizer ter
       trabalhado com ela.
+22. Tecnologias "Na prática" (#1187): cada skill do portfólio público vem
+    com `projects`, o número de projetos concluídos em que a pessoa marcou
+    essa skill na contribuição (regra 21):
+    - só conta a marcação cuja skill ainda está no projeto (`ProjectSkill`);
+    - skill marcada, mas não cadastrada nas skills da pessoa, também
+      aparece: o projeto é a evidência;
+    - skill cadastrada sem nenhuma marcação vem com `0`, e a tela a mostra
+      sem número;
+    - a ordem é por mais projetos e, no empate, pelo nome (pt-BR);
+    - a contagem usa as contribuições que o portfólio já carrega, sem
+      consulta a mais;
+    - a contagem aparece mesmo com os projetos ocultos (`showProjects`
+      desligado): o número não diz quais são os projetos.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -418,6 +431,7 @@ Pontos relevantes:
 - **Oportunidades profissionais no backend: disponibilidade, formato de trabalho e localização, todos opcionais. Sem nível de vaga: a etiqueta autodeclarada limita a pessoa e ancora quem recruta, e a maturidade aparece nas corroborações (21/12/2026, #1186).**
 - **Edição do `username` pela própria pessoa em Meu portfólio, sem redirecionar o link antigo; o status passa a 🟢 (21/12/2026, #618).**
 - **Contribuição no projeto: texto e skills do projeto marcadas pela própria pessoa, só em projeto concluído; as skills marcadas passam a ser a fonte da contagem "Na prática" (22/12/2026, #1189).**
+- **Tecnologias "Na prática": cada skill do portfólio público com o número de projetos concluídos em que a pessoa a marcou na contribuição, ordenadas por esse número (22/12/2026, #1187).**
 ---
  
 ## 15. Status e Próximos Passos

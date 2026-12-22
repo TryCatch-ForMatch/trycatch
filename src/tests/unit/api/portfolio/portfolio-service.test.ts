@@ -59,12 +59,20 @@ let getPublicPortfolio: (username: string) => Promise<{
   openToWork?: true;
   workModes?: string[];
   location?: string;
+  skills?: Array<{
+    id: string;
+    name: string;
+    iconUrl: string | null;
+    projects: number;
+  }>;
 }>;
+let skillsWithProjects: typeof import('@/lib/portfolio.service').skillsWithProjects;
 
 beforeAll(async () => {
   ({ ProjectStatus } = await import('@prisma/client'));
   ({ prisma } = await import('@/lib/prisma'));
-  ({ getPublicPortfolio } = await import('@/lib/portfolio.service'));
+  ({ getPublicPortfolio, skillsWithProjects } =
+    await import('@/lib/portfolio.service'));
 });
 
 describe('getPublicPortfolio', () => {
@@ -649,6 +657,7 @@ describe('getPublicPortfolio', () => {
       contributions: contributions.map(({ projectSkillIds, ...c }) => ({
         ...c,
         project: {
+          status: 'CONCLUIDO',
           skills: (projectSkillIds ?? c.skills.map((cs) => cs.skill.id)).map(
             (skillId) => ({ skillId })
           ),
@@ -745,6 +754,121 @@ describe('getPublicPortfolio', () => {
       const response = await getPublicPortfolio('user-1');
 
       expect(response.projects).toBeUndefined();
+    });
+  });
+
+  describe('tecnologias com o número de projetos (#1187)', () => {
+    type Skill = { id: string; name: string; iconUrl: string | null };
+    const react: Skill = { id: 'react', name: 'React', iconUrl: null };
+    const css = { id: 'css', name: 'CSS', iconUrl: null };
+    const vue = { id: 'vue', name: 'Vue', iconUrl: 'vue.svg' };
+    const angular = { id: 'angular', name: 'Angular', iconUrl: null };
+
+    const contribution = (
+      projectId: string,
+      marked: Skill[],
+      options: { status?: string; projectSkillIds?: string[] } = {}
+    ) => ({
+      projectId,
+      skills: marked.map((skill) => ({ skill })),
+      project: {
+        status: (options.status ?? 'CONCLUIDO') as 'CONCLUIDO',
+        skills: (options.projectSkillIds ?? marked.map((s) => s.id)).map(
+          (skillId) => ({ skillId })
+        ),
+      },
+    });
+
+    it('conta em quantos projetos concluídos a pessoa marcou cada skill', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }, { skill: css }],
+        [contribution('p1', [react, css]), contribution('p2', [react])]
+      );
+
+      expect(result).toEqual([
+        { ...react, projects: 2 },
+        { ...css, projects: 1 },
+      ]);
+    });
+
+    it('skill cadastrada sem marcação vem com 0', () => {
+      const result = skillsWithProjects([{ skill: css }], []);
+
+      expect(result).toEqual([{ ...css, projects: 0 }]);
+    });
+
+    it('skill só marcada, sem estar cadastrada, também aparece', () => {
+      const result = skillsWithProjects([], [contribution('p1', [vue])]);
+
+      expect(result).toEqual([{ ...vue, projects: 1 }]);
+    });
+
+    it('projeto que não está concluído não conta', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }],
+        [contribution('p1', [react], { status: 'EM_ANDAMENTO' })]
+      );
+
+      expect(result).toEqual([{ ...react, projects: 0 }]);
+    });
+
+    it('skill que saiu do projeto não conta', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }],
+        [contribution('p1', [react, vue], { projectSkillIds: ['css'] })]
+      );
+
+      // React cadastrada fica com 0; Vue, só marcada e fora do projeto, não entra.
+      expect(result).toEqual([{ ...react, projects: 0 }]);
+    });
+
+    it('empate no número de projetos vai pelo nome (pt-BR)', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }, { skill: angular }, { skill: css }],
+        [contribution('p1', [react, angular])]
+      );
+
+      expect(result.map((s) => s.name)).toEqual(['Angular', 'React', 'CSS']);
+    });
+
+    it('o portfólio público devolve as skills com a contagem', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        id: 'user-id-1',
+        userName: 'user-1',
+        name: 'Test User',
+        bio: null,
+        headline: null,
+        avatar: null,
+        isActive: true,
+        portfolioPublic: true,
+        openToWork: false,
+        workModes: [],
+        location: null,
+        showEmail: false,
+        showGithub: false,
+        showLinkedin: false,
+        showCertificates: false,
+        showProjects: false,
+        showFeedback: false,
+        email: null,
+        github: null,
+        linkedin: null,
+        skills: [{ skill: css }],
+        stacksTaken: [],
+        certificates: [],
+        contributions: [contribution('p1', [react, css])],
+        feedbacksReceived: [],
+      });
+
+      const response = await getPublicPortfolio('user-1');
+
+      // As contribuições vêm pela relação do próprio usuário: marcação de
+      // outra pessoa nunca chega aqui. Mesmo com os projetos ocultos, a
+      // contagem aparece, sem dizer quais são os projetos.
+      expect(response.skills).toEqual([
+        { ...css, projects: 1 },
+        { ...react, projects: 1 },
+      ]);
     });
   });
 });

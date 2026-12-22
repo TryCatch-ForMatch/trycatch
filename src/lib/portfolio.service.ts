@@ -47,6 +47,51 @@ function baseWhere(): Prisma.UserWhereInput {
   return { isActive: true, portfolioPublic: true };
 }
 
+type SkillRow = { id: string; name: string; iconUrl: string | null };
+
+type ContributionForCount = {
+  projectId: string;
+  skills: Array<{ skill: SkillRow }>;
+  project: { status: ProjectStatus; skills: Array<{ skillId: string }> };
+};
+
+/**
+ * Tecnologias "Na prática" (#1187): cada skill com em quantos projetos
+ * concluídos a pessoa a marcou na contribuição (#1189). Só conta a marcação
+ * cuja skill ainda está no projeto. Skill só marcada, sem estar cadastrada,
+ * também entra: o projeto é a evidência. Skill cadastrada sem marcação vem
+ * com `0`. Mais projetos primeiro, depois o nome (pt-BR).
+ *
+ * Usa as contribuições que `getPublicPortfolio` já carrega: nenhuma consulta
+ * a mais, qualquer que seja o número de skills.
+ */
+export function skillsWithProjects(
+  userSkills: Array<{ skill: SkillRow }>,
+  contributions: ContributionForCount[]
+): Array<SkillRow & { projects: number }> {
+  const bySkill = new Map<string, SkillRow & { projects: number }>();
+  for (const { skill } of userSkills) {
+    bySkill.set(skill.id, { ...skill, projects: 0 });
+  }
+
+  for (const contribution of contributions) {
+    if (contribution.project.status !== ProjectStatus.CONCLUIDO) continue;
+    const projectSkillIds = new Set(
+      contribution.project.skills.map((ps) => ps.skillId)
+    );
+    for (const { skill } of contribution.skills) {
+      if (!projectSkillIds.has(skill.id)) continue;
+      const entry = bySkill.get(skill.id) ?? { ...skill, projects: 0 };
+      entry.projects += 1;
+      bySkill.set(skill.id, entry);
+    }
+  }
+
+  return Array.from(bySkill.values()).sort(
+    (a, b) => b.projects - a.projects || a.name.localeCompare(b.name, 'pt-BR')
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Busca o portfólio público por username
 // Lança erros específicos para que o handler possa retornar os status corretos
@@ -117,11 +162,15 @@ export async function getPublicPortfolio(
           projectId: true,
           text: true,
           skills: {
-            select: { skill: { select: { id: true, name: true } } },
+            select: {
+              skill: { select: { id: true, name: true, iconUrl: true } },
+            },
           },
           // Skills que o projeto tem hoje: marcação de skill que saiu do
-          // projeto fica guardada, mas não aparece.
-          project: { select: { skills: { select: { skillId: true } } } },
+          // projeto fica guardada, mas não aparece nem conta.
+          project: {
+            select: { status: true, skills: { select: { skillId: true } } },
+          },
         },
       },
       // Só o texto que pode ser público (governanca-dados-lgpd.md, 6.6 a 6.8):
@@ -175,7 +224,7 @@ export async function getPublicPortfolio(
       contribution.project.skills.map((ps) => ps.skillId)
     );
     const skills = contribution.skills
-      .map((cs) => cs.skill)
+      .map(({ skill }) => ({ id: skill.id, name: skill.name }))
       .filter((skill) => projectSkillIds.has(skill.id))
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     if (!contribution.text && skills.length === 0) continue;
@@ -191,7 +240,7 @@ export async function getPublicPortfolio(
     name: user.name,
     bio: user.bio,
     avatar: user.avatar,
-    skills: user.skills.map((us) => us.skill),
+    skills: skillsWithProjects(user.skills, user.contributions),
   };
 
   if (user.headline) response.headline = user.headline;
