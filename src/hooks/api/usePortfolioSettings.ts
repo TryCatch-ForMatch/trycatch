@@ -94,7 +94,9 @@ export function usePortfolioSettings() {
         userName === savedUsername ? rest : values
       );
     },
-    onSuccess: (_response, values) => {
+    onSuccess: async (_response, values) => {
+      // Uma busca que já estava em andamento chegaria depois com o nome antigo.
+      await queryClient.cancelQueries({ queryKey: portfolioKeys.settings() });
       queryClient.setQueryData<PortfolioSettings>(
         portfolioKeys.settings(),
         (current) =>

@@ -1,15 +1,18 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useForm } from 'react-hook-form';
+import { useForm, type UseFormReturn } from 'react-hook-form';
 import DashboardPortfolioClient from '@/app/(private)/dashboard/portfolio/DashboardPortfolioClient';
 import type { PortfolioFormData } from '@/lib/validations/portfolio.schema';
 
 const onSubmit = jest.fn();
+const mockForm: { current: UseFormReturn<PortfolioFormData> | null } = {
+  current: null,
+};
 
 jest.mock('@/hooks/api/usePortfolioSettings', () => ({
-  usePortfolioSettings: () => ({
+  usePortfolioSettings: () => {
     // O formulário real, para o layout ler e gravar os valores de verdade.
-    form: useForm<PortfolioFormData>({
+    const form = useForm<PortfolioFormData>({
       defaultValues: {
         userName: 'ada',
         bio: 'Olá',
@@ -25,15 +28,20 @@ jest.mock('@/hooks/api/usePortfolioSettings', () => ({
         showCertificates: true,
         showFeedback: false,
       },
-    }),
-    username: 'ada',
-    isLoading: false,
-    isError: false,
-    error: null,
-    refetch: jest.fn(),
-    isSaving: false,
-    onSubmit,
-  }),
+    });
+    mockForm.current = form;
+
+    return {
+      form,
+      username: 'ada',
+      isLoading: false,
+      isError: false,
+      error: null,
+      refetch: jest.fn(),
+      isSaving: false,
+      onSubmit,
+    };
+  },
 }));
 
 jest.mock('@/hooks/api/useSkills', () => ({
@@ -121,6 +129,29 @@ describe('DashboardPortfolioClient (layout #1006)', () => {
     expect(
       screen.getByRole('button', { name: 'Salvar alterações' })
     ).toBeEnabled();
+  });
+
+  it('liga a mensagem de erro do nome de usuário ao campo (#618)', async () => {
+    const user = userEvent.setup();
+    render(<DashboardPortfolioClient />);
+
+    const field = screen.getByRole('textbox', { name: 'Nome de usuário' });
+    expect(field).not.toHaveAccessibleDescription(/já está em uso/);
+
+    await user.clear(field);
+    await user.type(field, 'ana');
+    act(() => {
+      mockForm.current?.setError('userName', {
+        message: 'Este nome de usuário já está em uso. Escolha outro.',
+      });
+    });
+
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+    expect(field).toHaveAccessibleDescription(
+      expect.stringContaining(
+        'Este nome de usuário já está em uso. Escolha outro.'
+      )
+    );
   });
 
   it('deixa o cartão de certificados fora do formulário do portfólio', () => {

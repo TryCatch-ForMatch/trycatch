@@ -147,6 +147,35 @@ describe('usePortfolioSettings', () => {
     expect(result.current.form.getValues('userName')).toBe('maria-dev');
   });
 
+  it('descarta uma busca que estava em andamento ao salvar o nome novo (#618)', async () => {
+    mockedApi.patch.mockResolvedValue({ data: {} });
+    const { result } = await renderLoaded();
+
+    let resolveStaleFetch: (value: unknown) => void = () => {};
+    mockedApi.get.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveStaleFetch = resolve;
+      })
+    );
+    act(() => {
+      void result.current.refetch();
+    });
+    await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(2));
+
+    await act(() =>
+      result.current.onSubmit({
+        ...result.current.form.getValues(),
+        userName: 'maria-dev',
+      })
+    );
+    await act(async () => {
+      resolveStaleFetch({ data: apiPortfolio });
+    });
+
+    expect(result.current.username).toBe('maria-dev');
+    expect(result.current.form.getValues('userName')).toBe('maria-dev');
+  });
+
   it('mostra no campo que o nome de usuário já está em uso (#618)', async () => {
     const message = 'Este nome de usuário já está em uso. Escolha outro.';
     mockedApi.patch.mockRejectedValue(

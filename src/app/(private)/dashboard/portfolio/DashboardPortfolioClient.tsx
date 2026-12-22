@@ -147,6 +147,7 @@ export default function DashboardPortfolioClient() {
                   label="Nome de usuário"
                   htmlFor="portfolio-username"
                   error={errors.userName?.message}
+                  errorId="portfolio-username-error"
                   hint={`${typedUsername.length}/${USERNAME_MAX_LENGTH} caracteres`}
                 >
                   <InputGroup>
@@ -157,7 +158,11 @@ export default function DashboardPortfolioClient() {
                       id="portfolio-username"
                       {...register('userName')}
                       aria-invalid={Boolean(errors.userName)}
-                      aria-describedby="portfolio-username-help"
+                      aria-describedby={
+                        errors.userName
+                          ? 'portfolio-username-help portfolio-username-error'
+                          : 'portfolio-username-help'
+                      }
                       autoCapitalize="none"
                       autoComplete="off"
                       spellCheck={false}
