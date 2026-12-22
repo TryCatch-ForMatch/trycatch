@@ -51,14 +51,6 @@ export function PortfolioProjectSectionInProgress({
             )}
 
             <PortfolioProjectLinks project={project} />
-
-            <p className="text-[11px] text-muted-foreground">
-              Prazo em{' '}
-              {new Date(project.deadline).toLocaleDateString('pt-BR', {
-                month: 'short',
-                year: 'numeric',
-              })}
-            </p>
           </div>
         ))}
       </div>

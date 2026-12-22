@@ -111,6 +111,7 @@ describe('getPublicPortfolio', () => {
             name: 'Projeto em andamento',
             description: 'Descrição',
             deadline: new Date('2026-08-01T00:00:00.000Z'),
+            completedAt: null,
             status: ProjectStatus.EM_ANDAMENTO,
           },
         },
@@ -122,6 +123,7 @@ describe('getPublicPortfolio', () => {
             name: 'Projeto concluído',
             description: 'Descrição 2',
             deadline: new Date('2025-01-01T00:00:00.000Z'),
+            completedAt: new Date('2025-03-15T12:00:00.000Z'),
             status: ProjectStatus.CONCLUIDO,
           },
         },
@@ -140,6 +142,91 @@ describe('getPublicPortfolio', () => {
       'status',
       ProjectStatus.EM_ANDAMENTO
     );
+  });
+
+  describe('datas do projeto (#1148)', () => {
+    const userWithProject = (project: Record<string, unknown>) => ({
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: true,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [
+        {
+          stackId: 'stack-1',
+          stack: { name: 'Frontend' },
+          project: {
+            id: 'project-1',
+            name: 'Projeto',
+            description: 'Descrição',
+            github: null,
+            siteUrl: null,
+            ...project,
+          },
+        },
+      ],
+      certificates: [],
+      contributions: [],
+      feedbacksReceived: [],
+    });
+
+    it('projeto concluído traz a data de conclusão, nunca o prazo', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.CONCLUIDO,
+          deadline: new Date('2025-01-01T00:00:00.000Z'),
+          completedAt: new Date('2025-03-15T12:00:00.000Z'),
+        })
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [project] = response.projects!;
+
+      expect(project).toHaveProperty('completedAt', '2025-03-15T12:00:00.000Z');
+      expect(project).not.toHaveProperty('deadline');
+      const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+      expect(select.stacksTaken.select.project.select).not.toHaveProperty(
+        'deadline'
+      );
+    });
+
+    it('projeto concluído sem data registrada vem sem data', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({ status: ProjectStatus.CONCLUIDO, completedAt: null })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).not.toHaveProperty('completedAt');
+    });
+
+    it('projeto em andamento vem sem data', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.EM_ANDAMENTO,
+          completedAt: null,
+        })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).not.toHaveProperty('completedAt');
+      expect(project).not.toHaveProperty('deadline');
+    });
   });
 
   it('devolve o GitHub e o link publicado de cada projeto, em andamento ou concluído (#1146)', async () => {
@@ -172,6 +259,7 @@ describe('getPublicPortfolio', () => {
             name: 'Em andamento',
             description: 'Descrição',
             deadline: new Date('2026-08-01T00:00:00.000Z'),
+            completedAt: null,
             status: ProjectStatus.EM_ANDAMENTO,
             github: 'https://github.com/time/em-andamento',
             siteUrl: null,
@@ -185,6 +273,7 @@ describe('getPublicPortfolio', () => {
             name: 'Concluído',
             description: 'Descrição 2',
             deadline: new Date('2025-01-01T00:00:00.000Z'),
+            completedAt: new Date('2025-03-15T12:00:00.000Z'),
             status: ProjectStatus.CONCLUIDO,
             github: 'https://github.com/time/concluido',
             siteUrl: 'https://concluido.vercel.app',
@@ -617,6 +706,7 @@ describe('getPublicPortfolio', () => {
         name,
         description: 'Descrição',
         deadline: new Date('2026-01-01'),
+        completedAt: new Date('2026-02-10'),
         status: 'CONCLUIDO',
         github: null,
         siteUrl: null,

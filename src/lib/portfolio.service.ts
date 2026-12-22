@@ -136,7 +136,7 @@ export async function getPublicPortfolio(
               id: true,
               name: true,
               description: true,
-              deadline: true,
+              completedAt: true,
               status: true,
               github: true,
               siteUrl: true,
@@ -205,7 +205,12 @@ export async function getPublicPortfolio(
         projectId: st.project.id,
         projectName: st.project.name,
         description: st.project.description,
-        deadline: st.project.deadline.toISOString(),
+        // Só a data de conclusão sai: o prazo é dado interno da equipe
+        // (#1148). Sem `completedAt` (projetos antigos), sem data.
+        ...(st.project.status === ProjectStatus.CONCLUIDO &&
+        st.project.completedAt
+          ? { completedAt: st.project.completedAt.toISOString() }
+          : {}),
         status: st.project.status,
         // Links que a dona do projeto cadastrou (#1146).
         github: st.project.github,
