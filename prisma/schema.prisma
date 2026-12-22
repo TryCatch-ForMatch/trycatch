@@ -55,7 +55,8 @@ model User {
   /// confundir com a disponibilidade de horários para projetos.
   openToWork              Boolean            @default(false)
   workModes               WorkMode[]         @default([])
-  /// Cidade e estado, ou país; nunca endereço. Até 60 caracteres (#1186).
+  /// Cidade e estado, ou país; nunca endereço. Até 60 caracteres, sem
+  /// números (#1186).
   location                String?
   isActive                Boolean            @default(true)
   role                    UserRole           @default(USER)
@@ -308,6 +309,8 @@ model Invite {
   createdAt DateTime  @default(now())
   usedAt    DateTime?
   role      UserRole
+  /// Último envio do convite por e-mail pela plataforma (#1178).
+  sentAt    DateTime?
 }
 
 model UserAvailability {

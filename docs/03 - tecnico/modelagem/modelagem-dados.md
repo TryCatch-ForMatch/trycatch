@@ -148,7 +148,8 @@ skills.
 ### Invite
  
 Controle de convites para criação de usuários. Campos: `id`, `email`, `code`,
-`used`, `invitedBy`, `role`, `createdAt`, `usedAt`.
+`used`, `invitedBy`, `role`, `createdAt`, `usedAt` e `sentAt` (último envio
+por e-mail pela plataforma; nullable, #1178).
  
 ---
  
@@ -272,3 +273,4 @@ garantindo consistência da coleção.
 | `User.headline`, o título profissional do portfólio (20/12/2026, #1185) |
 | `User.avatar` sem imagem padrão: vazio vira `null` e a migration `20261220210000_avatar_padrao_vira_iniciais` limpa a imagem padrão das contas existentes (20/12/2026, #1211) |
 | `User.openToWork`, `User.workModes` e `User.location`, as oportunidades profissionais do portfólio, com o enum `WorkMode` (21/12/2026, #1186) |
+| `Invite.sentAt`, a data do último envio do convite por e-mail (21/12/2026, #1178) |

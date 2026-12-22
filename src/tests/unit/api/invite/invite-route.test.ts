@@ -68,6 +68,36 @@ describe('GET /api/invite', () => {
     });
   });
 
+  it('devolve a data do último envio por e-mail (#1178)', async () => {
+    const invites = [
+      {
+        id: 'invite-1',
+        email: 'ana@example.com',
+        code: 'code-1',
+        role: 'USER',
+        used: false,
+        sentAt: '2026-12-21T18:00:00.000Z',
+      },
+      {
+        id: 'invite-2',
+        email: 'bruno@example.com',
+        code: 'code-2',
+        role: 'USER',
+        used: false,
+        sentAt: null,
+      },
+    ];
+    (prisma.invite.findMany as jest.Mock).mockResolvedValue(invites);
+
+    const response = await GET();
+    const body = await response?.json();
+
+    expect(body.map((i: { sentAt: string | null }) => i.sentAt)).toEqual([
+      '2026-12-21T18:00:00.000Z',
+      null,
+    ]);
+  });
+
   it('deve bloquear listagem para usuário não autorizado', async () => {
     const authResponse = Response.json(
       { error: 'Acesso negado.' },

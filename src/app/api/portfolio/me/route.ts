@@ -24,7 +24,7 @@ class UsernameTakenError extends Error {}
 
 const updatePortfolioSchema = z.object({
   userName: usernameSchema.optional(),
-  bio: z.string().optional(),
+  bio: z.string().max(500, 'Máximo 500 caracteres').optional(),
   avatar: z.url().optional(),
   github: optionalWebUrlSchema,
   linkedin: optionalWebUrlSchema,

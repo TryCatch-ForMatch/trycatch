@@ -67,6 +67,10 @@ export const MESSAGES = {
     INTERNAL_DELETE_ERROR: 'Erro interno ao excluir convite.',
     INTERNAL_ERROR: 'Erro interno ao processar convite.',
     FETCH_SUCCESS: 'Convites carregados com sucesso.',
+    ALREADY_USED: 'Este convite já foi usado.',
+    SENT: 'Convite enviado por e-mail.',
+    EMAIL_FAILED:
+      'Não foi possível enviar o e-mail agora. O convite continua criado; tente enviar de novo em alguns minutos.',
   },
   INVITE_REQUEST: {
     CREATED: 'Solicitação de convite criada com sucesso.',
