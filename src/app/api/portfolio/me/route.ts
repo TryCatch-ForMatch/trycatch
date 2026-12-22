@@ -14,6 +14,7 @@ import {
 import { usernameSchema } from '@/lib/validations/username.schema';
 import { Prisma, type WorkMode } from '@prisma/client';
 import { MESSAGES, buildResponse } from '@/constants/messages';
+import { listMyContributions } from '@/lib/project-contribution.service';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
 
@@ -137,8 +138,11 @@ export async function GET() {
       });
     }
 
+    // Projetos concluídos com a contribuição e as skills para marcar (#1189).
+    const contributions = await listMyContributions(userId);
+
     logger.info('Portfolio settings fetched', CONTEXT_GET, { userId });
-    return NextResponse.json(portfolio, { status: 200 });
+    return NextResponse.json({ ...portfolio, contributions }, { status: 200 });
   } catch (error) {
     logger.error('Unexpected error fetching portfolio settings', CONTEXT_GET, {
       userId,

@@ -47,7 +47,7 @@ Fora de escopo:
 | Categoria | Exemplos | Origem | Sensibilidade |
 |---|---|---|---|
 | Cadastrais | nome, e-mail, username, avatar | Titular | Média |
-| Perfil profissional | bio, título profissional, skills, certificados, GitHub, LinkedIn, disponibilidade para oportunidades e formato de trabalho | Titular | Baixa (publicação voluntária) |
+| Perfil profissional | bio, título profissional, skills, certificados, GitHub, LinkedIn, disponibilidade para oportunidades, formato de trabalho e contribuição em cada projeto (texto e tecnologias marcadas) | Titular | Baixa (publicação voluntária) |
 | Localização | cidade e estado, ou país; nunca endereço (opcional, até 60 caracteres) | Titular | Média (publicação voluntária; identifica a região da pessoa) |
 | Disponibilidade | dias e horários | Titular | Baixa |
 | Participação | projetos, stacks assumidas, entregas | Sistema | Média |
@@ -161,7 +161,7 @@ por ADMIN.
 | `isActive` | `false` | Marca a conta como removida |
 | `role`, `createdAt` | Mantidos | Não identificam a pessoa; usados em métricas agregadas |
 | Imagem do avatar no serviço de imagens | Apagada | O arquivo continuaria acessível pela URL |
-| Certificados, disponibilidade e skills | Excluídos | Dados sobre a pessoa |
+| Certificados, disponibilidade, skills e contribuições nos projetos (`ProjectContribution`, com as skills marcadas) | Excluídos | Dados sobre a pessoa |
 | Feedbacks e corroborações recebidos | Excluídos | Tabela 6.3 |
 | Feedbacks e corroborações dados | Mantidos | Tabela 6.3; autoria anônima pelo registro anonimizado |
 | Projetos de que é owner e `StackTaken` | Mantidos | Fazem parte do histórico da equipe |
@@ -351,4 +351,5 @@ Alinhado a:
 | v2.2 | Seção 9: conta desativada não autentica e a sessão é revalidada (PR #889); regras 6.6 a 6.8 aplicadas nas respostas de API (PR #891) (25/10/2026) |
 | v2.4 | Seção 6.8: publicação de texto passa a ser decisão só do avaliado, com aviso prévio a quem escreve (#988, 08/12/2026) |
 | v2.5 | Localização do portfólio (cidade e estado, ou país) incluída como dado pessoal; título profissional, disponibilidade para oportunidades e formato de trabalho no perfil profissional; todos removidos na anonimização (#1186, 21/12/2026) |
+| v2.6 | Contribuição em cada projeto (texto e tecnologias marcadas) no perfil profissional; excluída na anonimização (#1189, 22/12/2026) |
 | v2.5 | Seção 9: rotas que expunham e-mail e cadastro de outras pessoas corrigidas; `PUBLIC_USER_SELECT` como padrão (11/12/2026) |

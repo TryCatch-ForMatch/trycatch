@@ -12,6 +12,9 @@ jest.mock('@/lib/prisma', () => ({
     projectSkill: {
       findFirst: jest.fn(),
     },
+    projectContributionSkill: {
+      findFirst: jest.fn(),
+    },
     skill: {
       delete: jest.fn(),
       findFirst: jest.fn(),
@@ -274,6 +277,9 @@ describe('DELETE /api/skill/[id]', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     authorizeAdmin();
+    (prisma.projectContributionSkill.findFirst as jest.Mock).mockResolvedValue(
+      null
+    );
   });
 
   it('deve deletar skill sem vínculos', async () => {
@@ -304,6 +310,22 @@ describe('DELETE /api/skill/[id]', () => {
 
     expect(response!.status).toBe(400);
     expect(body.success).toBe(false);
+    expect(prisma.skill.delete).not.toHaveBeenCalled();
+  });
+
+  it('bloqueia a remoção quando a skill foi marcada numa contribuição', async () => {
+    (prisma.userSkill.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.projectSkill.findFirst as jest.Mock).mockResolvedValue(null);
+    (prisma.projectContributionSkill.findFirst as jest.Mock).mockResolvedValue({
+      id: 'contribution-skill-1',
+    });
+
+    const response = await DELETE(createRequest());
+
+    expect(response!.status).toBe(400);
+    expect(prisma.projectContributionSkill.findFirst).toHaveBeenCalledWith({
+      where: { skillId: 'skill-1' },
+    });
     expect(prisma.skill.delete).not.toHaveBeenCalled();
   });
 });

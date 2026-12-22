@@ -281,6 +281,50 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       livre para outra pessoa; a tela avisa antes de salvar;
     - um nome gerado no cadastro fora desse tamanho continua valendo enquanto
       a pessoa não o mudar.
+21. Contribuição no projeto (#1189): em cada projeto **concluído** em que
+    assumiu stack, a pessoa escreve o que fez e marca, entre as skills do
+    projeto, as que usou:
+    - uma contribuição por pessoa e projeto, mesmo com mais de uma stack
+      assumida nele;
+    - o espaço abre quando o projeto é concluído, sem prazo depois disso;
+      antes, `PUT /api/portfolio/me/contributions/[projectId]` responde 409;
+    - texto simples, sem espaços nas pontas, até 400 caracteres, com quebra
+      de linha (a do Windows, `\r\n`, conta um caractere e é salva como
+      `\n`); vazio apaga o texto;
+    - só skills do próprio projeto (`ProjectSkill`), até 50; repetida conta
+      uma vez, também no limite;
+    - se uma skill sai do projeto depois de marcada, a marcação fica
+      guardada, mas não aparece em Meu portfólio nem no portfólio público
+      enquanto a skill estiver fora do projeto;
+    - texto e skills são independentes; sem nenhum dos dois, a contribuição
+      é apagada. `DELETE` na mesma rota apaga tudo;
+    - só quem assumiu stack no projeto escreve (403 nos outros casos). Para
+      apagar, não precisa continuar no projeto: o que é da pessoa sempre
+      pode ser apagado por ela;
+    - skill marcada em alguma contribuição conta como em uso: a pessoa ADMIN
+      não consegue excluí-la do catálogo (400), como acontece com as skills
+      das pessoas e dos projetos;
+    - o texto é da própria pessoa, sobre ela mesma, como a bio: sem
+      moderação prévia, e nunca vai para o log;
+    - `GET /api/portfolio/me` devolve, para cada projeto concluído, as skills
+      para marcar e o que já foi preenchido; o portfólio público põe a
+      contribuição no cartão do projeto, só com o que foi preenchido;
+    - as skills marcadas são a fonte da contagem "Na prática" (#1187):
+      participar de um projeto que usa uma tecnologia não quer dizer ter
+      trabalhado com ela.
+22. Tecnologias "Na prática" (#1187): cada skill do portfólio público vem
+    com `projects`, o número de projetos concluídos em que a pessoa marcou
+    essa skill na contribuição (regra 21):
+    - só conta a marcação cuja skill ainda está no projeto (`ProjectSkill`);
+    - skill marcada, mas não cadastrada nas skills da pessoa, também
+      aparece: o projeto é a evidência;
+    - skill cadastrada sem nenhuma marcação vem com `0`, e a tela a mostra
+      sem número;
+    - a ordem é por mais projetos e, no empate, pelo nome (pt-BR);
+    - a contagem usa as contribuições que o portfólio já carrega, sem
+      consulta a mais;
+    - a contagem aparece mesmo com os projetos ocultos (`showProjects`
+      desligado): o número não diz quais são os projetos.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -288,7 +332,8 @@ Todas aplicadas no backend e testáveis.
 ## 9. Impactos em Dados
  
 **Entidades:** `User`, `UserSkill`, `UserCertificate`, `Feedback`,
-`FeedbackAttribute`, `StackTaken`, `Project`.
+`FeedbackAttribute`, `StackTaken`, `Project`, `ProjectContribution`,
+`ProjectContributionSkill`.
  
 | Dado | Controle |
 |---|---|
@@ -385,6 +430,8 @@ Pontos relevantes:
 - **Cabeçalho novo do portfólio público, com o título profissional, o diálogo "Entre em contato" e a página na largura `max-w-5xl`; a seção de feedback passa para antes dos certificados, na ordem do design (20/12/2026, #1190).**
 - **Oportunidades profissionais no backend: disponibilidade, formato de trabalho e localização, todos opcionais. Sem nível de vaga: a etiqueta autodeclarada limita a pessoa e ancora quem recruta, e a maturidade aparece nas corroborações (21/12/2026, #1186).**
 - **Edição do `username` pela própria pessoa em Meu portfólio, sem redirecionar o link antigo; o status passa a 🟢 (21/12/2026, #618).**
+- **Contribuição no projeto: texto e skills do projeto marcadas pela própria pessoa, só em projeto concluído; as skills marcadas passam a ser a fonte da contagem "Na prática" (22/12/2026, #1189).**
+- **Tecnologias "Na prática": cada skill do portfólio público com o número de projetos concluídos em que a pessoa a marcou na contribuição, ordenadas por esse número (22/12/2026, #1187).**
 ---
  
 ## 15. Status e Próximos Passos

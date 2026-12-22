@@ -165,8 +165,13 @@ export async function DELETE(request: NextRequest) {
     const projectSkills = await prisma.projectSkill.findFirst({
       where: { skillId: id },
     });
+    // Marcada na contribuição de alguém (#1189): a marcação fica guardada
+    // mesmo se a skill sair do projeto, então também conta como uso.
+    const contributionSkills = await prisma.projectContributionSkill.findFirst({
+      where: { skillId: id },
+    });
 
-    if (userSkills || projectSkills) {
+    if (userSkills || projectSkills || contributionSkills) {
       return buildResponse({
         success: false,
         message: MESSAGES.SKILL.DELETE_ERROR,
