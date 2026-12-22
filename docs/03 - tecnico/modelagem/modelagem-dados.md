@@ -159,6 +159,20 @@ por e-mail pela plataforma; nullable, #1178).
   via `StackTaken`;
 - **Skill** — habilidade individual, associada a usuários via `UserSkill` e a
   projetos via `ProjectSkill`.
+
+### ProjectContribution e ProjectContributionSkill
+
+- **ProjectContribution** — o que a pessoa escreveu sobre a própria
+  contribuição num projeto concluído (#1189). Campos: `id`, `userId`,
+  `projectId`, `text` (nullable, até 400 caracteres), `createdAt`,
+  `updatedAt`. Única por pessoa e projeto (`@@unique([userId, projectId])`),
+  mesmo com mais de uma `StackTaken` no projeto. Apagada em cascata com a
+  pessoa ou com o projeto.
+- **ProjectContributionSkill** — skill do projeto que a pessoa marcou como
+  usada (`contributionId`, `skillId`, única por par). Só aceita skills de
+  `ProjectSkill` do mesmo projeto, regra conferida na rota. Apagada em cascata
+  com a contribuição. É a fonte da contagem "Na prática" do portfólio
+  (#1187).
 ---
  
 ## 2. Relações
@@ -167,7 +181,10 @@ por e-mail pela plataforma; nullable, #1178).
 - Feedback vincula-se a Projeto e a dois Usuários;
 - Invite vincula-se à criação de User;
 - User possui múltiplas Skills (`UserSkill`), Certificados (`UserCertificate`) e
-  disponibilidades (`UserAvailability`).
+  disponibilidades (`UserAvailability`);
+- User escreve uma contribuição (`ProjectContribution`) por projeto concluído
+  em que assumiu stack, com as skills do projeto que usou
+  (`ProjectContributionSkill`).
 ---
  
 ## 3. Regras de Exposição Pública
@@ -274,3 +291,4 @@ garantindo consistência da coleção.
 | `User.avatar` sem imagem padrão: vazio vira `null` e a migration `20261220210000_avatar_padrao_vira_iniciais` limpa a imagem padrão das contas existentes (20/12/2026, #1211) |
 | `User.openToWork`, `User.workModes` e `User.location`, as oportunidades profissionais do portfólio, com o enum `WorkMode` (21/12/2026, #1186) |
 | `Invite.sentAt`, a data do último envio do convite por e-mail (21/12/2026, #1178) |
+| `ProjectContribution` e `ProjectContributionSkill`, a contribuição da pessoa em cada projeto concluído (22/12/2026, #1189) |

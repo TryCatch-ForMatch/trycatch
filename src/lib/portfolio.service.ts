@@ -111,6 +111,16 @@ export async function getPublicPortfolio(
           description: true,
         },
       },
+      // Contribuição da pessoa em cada projeto concluído (#1189).
+      contributions: {
+        select: {
+          projectId: true,
+          text: true,
+          skills: {
+            select: { skill: { select: { id: true, name: true } } },
+          },
+        },
+      },
       // Só o texto que pode ser público (governanca-dados-lgpd.md, 6.6 a 6.8):
       // publicado por quem recebeu e não ocultado pela administração. A
       // autoria fica registrada no banco, mas nunca sai daqui.
@@ -151,6 +161,22 @@ export async function getPublicPortfolio(
         stacks: [{ stackId: st.stackId, stackName: st.stack.name }],
       });
     }
+  }
+
+  // Contribuição no cartão do projeto (#1189): só o que foi preenchido.
+  for (const contribution of user.contributions) {
+    const project = projectMap.get(contribution.projectId);
+    if (!project) continue;
+
+    const skills = contribution.skills
+      .map((cs) => cs.skill)
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    if (!contribution.text && skills.length === 0) continue;
+
+    project.contribution = {
+      ...(contribution.text ? { text: contribution.text } : {}),
+      ...(skills.length > 0 ? { skills } : {}),
+    };
   }
 
   const response: PortfolioPublicResponse = {

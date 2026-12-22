@@ -28,6 +28,11 @@ jest.mock('@/lib/check-auth', () => ({
   checkAuth: jest.fn(),
 }));
 
+// As contribuições têm testes próprios (#1189).
+jest.mock('@/lib/project-contribution.service', () => ({
+  listMyContributions: jest.fn().mockResolvedValue([]),
+}));
+
 function patch(body: unknown) {
   return PATCH({ json: async () => body } as unknown as NextRequest);
 }

@@ -51,6 +51,15 @@ export interface PortfolioProject {
   /** Link do projeto publicado (deploy). */
   siteUrl?: string | null;
   stacks: PortfolioStackItem[];
+  /**
+   * Contribuição escrita pela pessoa (#1189). Ausente quando ela não
+   * escreveu nem marcou nada; cada campo, ausente quando vazio.
+   */
+  contribution?: {
+    text?: string;
+    /** Skills do projeto em que ela trabalhou, em ordem alfabética. */
+    skills?: Array<{ id: string; name: string }>;
+  };
 }
 
 export interface PortfolioCertificate {
