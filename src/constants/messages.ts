@@ -87,6 +87,14 @@ export const MESSAGES = {
     NOT_FOUND: 'Portfólio não encontrado.',
     PORTFOLIO_PRIVATE: 'Este portfólio é privado.',
     INTERNAL_ERROR: 'Erro interno ao processar portfólio.',
+    CONTRIBUTION_SAVED: 'Contribuição salva.',
+    CONTRIBUTION_DELETED: 'Contribuição apagada.',
+    CONTRIBUTION_NOT_MEMBER:
+      'Só quem assumiu uma stack no projeto pode escrever a contribuição.',
+    CONTRIBUTION_NOT_COMPLETED:
+      'A contribuição pode ser escrita quando o projeto for concluído.',
+    CONTRIBUTION_INVALID_SKILL:
+      'Marque só tecnologias que fazem parte do projeto.',
   },
   PROJECT: {
     NOT_FOUND: 'Projeto não encontrado.',

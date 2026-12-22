@@ -34,9 +34,14 @@ let ProjectStatus: typeof import('@prisma/client').ProjectStatus;
 let prisma: { user: { findUnique: jest.Mock } };
 let getPublicPortfolio: (username: string) => Promise<{
   projects?: Array<{
+    projectId?: string;
     projectName: string;
     stacks: Array<{ stackName: string }>;
     status?: string;
+    contribution?: {
+      text?: string;
+      skills?: Array<{ id: string; name: string }>;
+    };
   }>;
   feedback?: Array<{
     id: string;
@@ -114,6 +119,7 @@ describe('getPublicPortfolio', () => {
         },
       ],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -178,6 +184,7 @@ describe('getPublicPortfolio', () => {
         },
       ],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -227,6 +234,7 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [
         {
           id: 'fb-1',
@@ -396,6 +404,7 @@ describe('getPublicPortfolio', () => {
         url: null,
         description: null,
       })),
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -470,6 +479,7 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -527,6 +537,7 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -587,6 +598,153 @@ describe('getPublicPortfolio', () => {
       expect(response).not.toHaveProperty('openToWork');
       expect(response.workModes).toEqual(['REMOTO']);
       expect(response.location).toBe('Recife, PE');
+    });
+  });
+  describe('contribuição no projeto (#1189)', () => {
+    const stackTaken = (projectId: string, name: string) => ({
+      stackId: `stack-${projectId}`,
+      stack: { name: 'Frontend' },
+      project: {
+        id: projectId,
+        name,
+        description: 'Descrição',
+        deadline: new Date('2026-01-01'),
+        status: 'CONCLUIDO',
+        github: null,
+        siteUrl: null,
+      },
+    });
+    const userWithContributions = (
+      contributions: Array<{
+        projectId: string;
+        text: string | null;
+        skills: Array<{ skill: { id: string; name: string } }>;
+        /** Skills que o projeto tem hoje; por padrão, todas as marcadas. */
+        projectSkillIds?: string[];
+      }>
+    ) => ({
+      id: 'user-id-1',
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      headline: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: true,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [stackTaken('p1', 'TryCatch'), stackTaken('p2', 'Outro')],
+      certificates: [],
+      contributions: contributions.map(({ projectSkillIds, ...c }) => ({
+        ...c,
+        project: {
+          skills: (projectSkillIds ?? c.skills.map((cs) => cs.skill.id)).map(
+            (skillId) => ({ skillId })
+          ),
+        },
+      })),
+      feedbacksReceived: [],
+    });
+
+    it('põe o texto e as skills marcadas no cartão do projeto', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: 'Fiz o login.',
+            skills: [
+              { skill: { id: 'react', name: 'React' } },
+              { skill: { id: 'css', name: 'CSS' } },
+            ],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [p1, p2] = response.projects!;
+
+      expect(p1.contribution).toEqual({
+        text: 'Fiz o login.',
+        skills: [
+          { id: 'css', name: 'CSS' },
+          { id: 'react', name: 'React' },
+        ],
+      });
+      expect(p2).not.toHaveProperty('contribution');
+    });
+
+    it('só com skills, a contribuição vem sem texto', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: null,
+            skills: [{ skill: { id: 'react', name: 'React' } }],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.projects![0].contribution).toEqual({
+        skills: [{ id: 'react', name: 'React' }],
+      });
+    });
+
+    it('skill que saiu do projeto não aparece na contribuição', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: 'Fiz o login.',
+            skills: [
+              { skill: { id: 'react', name: 'React' } },
+              { skill: { id: 'css', name: 'CSS' } },
+            ],
+            projectSkillIds: ['react'],
+          },
+          {
+            projectId: 'p2',
+            text: null,
+            skills: [{ skill: { id: 'vue', name: 'Vue' } }],
+            projectSkillIds: [],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [p1, p2] = response.projects!;
+
+      expect(p1.contribution).toEqual({
+        text: 'Fiz o login.',
+        skills: [{ id: 'react', name: 'React' }],
+      });
+      // Sem texto e sem skill que ainda esteja no projeto, não há o que mostrar.
+      expect(p2).not.toHaveProperty('contribution');
+    });
+
+    it('com os projetos ocultos, a contribuição também não sai', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        ...userWithContributions([
+          { projectId: 'p1', text: 'Fiz o login.', skills: [] },
+        ]),
+        showProjects: false,
+      });
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.projects).toBeUndefined();
     });
   });
 });
