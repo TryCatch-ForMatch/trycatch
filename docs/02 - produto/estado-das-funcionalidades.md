@@ -43,7 +43,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | Tech stacks | 🟢 | — | [gestao-stacks.md](tech-stacks/gestao-stacks.md) |
 | Painel administrativo | 🟢 | Moderação de feedback (escopo novo) | [painel-administrativo.md](adminstrativo/painel-administrativo.md) |
 | Perfil de usuário | 🟢 | — | [perfis-usuario.md](usuario/perfis-usuario.md) |
-| Portfólio público | 🟡 | Edição de `username` (#618) | [portfolio.md](portfolio/portfolio.md) |
+| Portfólio público | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
 | Encerramento de projeto | 🟡 | Validações, observação automática, tela de edição controlada e testes (#553) | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Projetos em equipe (resto) | 🟡 | Notificação da equipe; bugs abertos (seção 5, "Projetos em equipe") | [gestao-projetos.md](projetos/gestao-projetos.md) |
 | Certificados | 🟢 | — | [portfolio.md](portfolio/portfolio.md) |
@@ -328,3 +328,4 @@ documento de produto novo; ao descobrir divergência.
 | 18/12/2026 | Projetos em equipe: projeto concluído não muda as vagas pela edição e não pode ser excluído, nem pelo ADMIN (#985) |
 | 18/12/2026 | Projetos em equipe: projeto sem stacks não vai sozinho para Em produção, e a criação e a edição exigem pelo menos uma stack (#1112) |
 | 20/12/2026 | Dashboard do membro: card "Reconhecimentos" no lugar do cartão "Feedbacks" (#1163) |
+| 21/12/2026 | Portfólio público passa a 🟢 com a edição do `username` em Meu portfólio (#618) |

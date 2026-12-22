@@ -50,6 +50,10 @@ let getPublicPortfolio: (username: string) => Promise<{
     projects: number;
   }>;
   certificates?: Array<{ id: string; date: string }>;
+  headline?: string;
+  openToWork?: true;
+  workModes?: string[];
+  location?: string;
 }>;
 
 beforeAll(async () => {
@@ -72,6 +76,9 @@ describe('getPublicPortfolio', () => {
       avatar: null,
       isActive: true,
       portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
       showEmail: false,
       showGithub: false,
       showLinkedin: false,
@@ -129,6 +136,9 @@ describe('getPublicPortfolio', () => {
       avatar: null,
       isActive: true,
       portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
       showEmail: false,
       showGithub: false,
       showLinkedin: false,
@@ -202,6 +212,9 @@ describe('getPublicPortfolio', () => {
       avatar: null,
       isActive: true,
       portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
       showEmail: false,
       showGithub: false,
       showLinkedin: false,
@@ -360,6 +373,9 @@ describe('getPublicPortfolio', () => {
       avatar: null,
       isActive: true,
       portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
       showEmail: false,
       showGithub: false,
       showLinkedin: false,
@@ -426,6 +442,151 @@ describe('getPublicPortfolio', () => {
         '13/2024',
         '00/2024',
       ]);
+    });
+  });
+
+  describe('título profissional (#1185)', () => {
+    const userWithHeadline = (headline: string | null) => ({
+      id: 'user-id-1',
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      headline,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: false,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [],
+      certificates: [],
+      feedbacksReceived: [],
+    });
+
+    it('busca o título e devolve quando está preenchido', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithHeadline('Desenvolvedora Frontend')
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(
+        (prisma.user.findUnique as jest.Mock).mock.calls[0][0].select.headline
+      ).toBe(true);
+      expect(response.headline).toBe('Desenvolvedora Frontend');
+    });
+
+    it('sem título, o campo não vem na resposta', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithHeadline(null)
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response).not.toHaveProperty('headline');
+    });
+  });
+  describe('oportunidades profissionais (#1186)', () => {
+    type Opportunities = {
+      openToWork: boolean;
+      workModes: string[];
+      location: string | null;
+    };
+    const userWithOpportunities = (opportunities: Partial<Opportunities>) => ({
+      id: 'user-id-1',
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      headline: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      ...opportunities,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: false,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [],
+      certificates: [],
+      feedbacksReceived: [],
+    });
+
+    it('busca os três campos', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithOpportunities({})
+      );
+
+      await getPublicPortfolio('user-1');
+
+      const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+      expect(select).toMatchObject({
+        openToWork: true,
+        workModes: true,
+        location: true,
+      });
+    });
+
+    it('sem nada preenchido, nenhum campo vem na resposta', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithOpportunities({})
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response).not.toHaveProperty('openToWork');
+      expect(response).not.toHaveProperty('workModes');
+      expect(response).not.toHaveProperty('location');
+    });
+
+    it('com tudo preenchido, devolve os três campos', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithOpportunities({
+          openToWork: true,
+          workModes: ['REMOTO', 'HIBRIDO'],
+          location: 'Brasil',
+        })
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.openToWork).toBe(true);
+      expect(response.workModes).toEqual(['REMOTO', 'HIBRIDO']);
+      expect(response.location).toBe('Brasil');
+    });
+
+    it('com a disponibilidade desligada, devolve o resto do que foi preenchido', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithOpportunities({
+          openToWork: false,
+          workModes: ['REMOTO'],
+          location: 'Recife, PE',
+        })
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response).not.toHaveProperty('openToWork');
+      expect(response.workModes).toEqual(['REMOTO']);
+      expect(response.location).toBe('Recife, PE');
     });
   });
 });

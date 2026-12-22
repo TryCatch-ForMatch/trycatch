@@ -64,3 +64,26 @@ export const footerLinkStyle = {
   color: '#3B38A0',
   textDecoration: 'none',
 };
+
+export const buttonStyle = {
+  backgroundColor: '#3B38A0',
+  borderRadius: '6px',
+  color: '#ffffff',
+  display: 'inline-block',
+  fontSize: '14px',
+  fontWeight: 'bold' as const,
+  padding: '12px 24px',
+  textDecoration: 'none',
+};
+
+export const codeStyle = {
+  backgroundColor: '#F4F4F6',
+  borderRadius: '6px',
+  color: '#101014',
+  display: 'inline-block',
+  fontFamily: 'Arial, sans-serif',
+  fontSize: '16px',
+  fontWeight: 'bold' as const,
+  letterSpacing: '1px',
+  padding: '8px 12px',
+};

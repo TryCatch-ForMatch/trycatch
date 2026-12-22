@@ -5,6 +5,8 @@ interface FormFieldProps {
   label: string;
   htmlFor?: string;
   error?: string;
+  /** `id` da mensagem de erro, para o campo apontar para ela com `aria-describedby`. */
+  errorId?: string;
   /** Informação ao lado do rótulo, como um contador de caracteres. */
   hint?: React.ReactNode;
   children: React.ReactNode;
@@ -14,6 +16,7 @@ export function FormField({
   label,
   htmlFor,
   error,
+  errorId,
   hint,
   children,
 }: FormFieldProps) {
@@ -34,7 +37,9 @@ export function FormField({
       </div>
       {children}
       {error && (
-        <p className="text-xs leading-normal text-destructive">{error}</p>
+        <p id={errorId} className="text-xs leading-normal text-destructive">
+          {error}
+        </p>
       )}
     </div>
   );

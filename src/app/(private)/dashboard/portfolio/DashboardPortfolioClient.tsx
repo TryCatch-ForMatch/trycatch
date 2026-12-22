@@ -22,17 +22,21 @@ import {
 import { ToggleField } from '@/components/ui/toggle-field';
 import { FormField } from '@/components/ui/form-field';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
+  InputGroupText,
 } from '@/components/ui/input-group';
 import { PortfolioPageSkeleton } from '@/components/Dashboard/Portfolio/PortfolioPageSkeleton';
 import { usePortfolioSettings } from '@/hooks/api/usePortfolioSettings';
 import { SkillSelector } from '@/components/shared/SkillSelector';
 import { CertificatesCard } from './CertificatesCard';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import { HEADLINE_MAX_LENGTH } from '@/lib/validations/headline.schema';
+import { USERNAME_MAX_LENGTH } from '@/lib/validations/username.schema';
 
 export default function DashboardPortfolioClient() {
   const {
@@ -82,6 +86,10 @@ export default function DashboardPortfolioClient() {
     ) =>
     (value: boolean) =>
       setValue(field, value, { shouldDirty: true });
+
+  const typedUsername = watch('userName') ?? '';
+  const isChangingUsername =
+    username !== null && typedUsername.trim() !== username;
 
   const portfolioPath = username ? `/portfolio/${username}` : null;
 
@@ -135,6 +143,57 @@ export default function DashboardPortfolioClient() {
               <SettingsCardHeader icon={<User />} title="Dados pessoais" />
 
               <div className="space-y-4 py-4">
+                <FormField
+                  label="Nome de usuário"
+                  htmlFor="portfolio-username"
+                  error={errors.userName?.message}
+                  errorId="portfolio-username-error"
+                  hint={`${typedUsername.length}/${USERNAME_MAX_LENGTH} caracteres`}
+                >
+                  <InputGroup>
+                    <InputGroupAddon>
+                      <InputGroupText>/portfolio/</InputGroupText>
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      id="portfolio-username"
+                      {...register('userName')}
+                      aria-invalid={Boolean(errors.userName)}
+                      aria-describedby={
+                        errors.userName
+                          ? 'portfolio-username-help portfolio-username-error'
+                          : 'portfolio-username-help'
+                      }
+                      autoCapitalize="none"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="seu-nome"
+                    />
+                  </InputGroup>
+                  <p
+                    id="portfolio-username-help"
+                    aria-live="polite"
+                    className="text-xs leading-normal text-muted-foreground"
+                  >
+                    {isChangingUsername
+                      ? `Ao salvar, o link ${portfolioPath} deixa de funcionar e o nome fica livre para outra pessoa.`
+                      : 'É o endereço do seu portfólio público. Use letras minúsculas, números e hífens.'}
+                  </p>
+                </FormField>
+
+                <FormField
+                  label="Título profissional"
+                  htmlFor="portfolio-headline"
+                  error={errors.headline?.message}
+                  hint={`${watch('headline')?.length ?? 0}/${HEADLINE_MAX_LENGTH} caracteres`}
+                >
+                  <Input
+                    id="portfolio-headline"
+                    {...register('headline')}
+                    aria-invalid={Boolean(errors.headline)}
+                    placeholder="Ex.: Desenvolvedora Frontend · React e TypeScript"
+                  />
+                </FormField>
+
                 <FormField
                   label="Bio"
                   htmlFor="portfolio-bio"

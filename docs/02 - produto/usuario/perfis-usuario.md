@@ -24,7 +24,7 @@ Campos principais do User:
 
 -   name
 -   email
--   avatar
+-   avatar (nullable; sem foto, aparecem as iniciais do nome)
 -   github (nullable; string vazia convertida para `null` no backend)
 -   linkedin (nullable; mesma regra do github)
 -   bio
@@ -115,6 +115,7 @@ lista, cria, edita e remove; só a dona ou um ADMIN altera cada certificado.
 -   `portfolioPublic = false` retorna 404 na rota pública — indistinguível de usuário inexistente.
 -   Campos `github` e `linkedin` aceitam URL válida ou `null`; string vazia enviada pelo cliente é convertida para `null`.
 -   Skills e disponibilidade são gerenciados via delete-then-recreate para garantir consistência.
+-   Sem foto, o avatar mostra as iniciais do nome: a primeira letra do primeiro e do segundo nome ("Luna Oliveira" → "LO"; nome único, uma letra). O cadastro não grava imagem padrão, e avatar vazio é gravado como `null`. O nome é sempre o texto alternativo do avatar, com foto ou com as iniciais (#1211).
 
 ------------------------------------------------------------------------
 

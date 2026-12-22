@@ -143,7 +143,8 @@ describe('POST /api/auth/signup', () => {
         name: 'Member Test',
         email: 'member@example.com',
         password: 'hashed-password',
-        avatar: '',
+        // Avatar vazio é gravado como null (#1211).
+        avatar: null,
         linkedin: '',
         github: '',
         bio: 'Backend developer',

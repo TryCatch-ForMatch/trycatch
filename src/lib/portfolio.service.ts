@@ -61,6 +61,10 @@ export async function getPublicPortfolio(
       userName: true,
       name: true,
       bio: true,
+      headline: true,
+      openToWork: true,
+      workModes: true,
+      location: true,
       avatar: true,
       isActive: true,
       portfolioPublic: true,
@@ -157,6 +161,11 @@ export async function getPublicPortfolio(
     skills: user.skills.map((us) => us.skill),
   };
 
+  if (user.headline) response.headline = user.headline;
+  // Oportunidades (#1186): só o que foi preenchido.
+  if (user.openToWork) response.openToWork = true;
+  if (user.workModes.length > 0) response.workModes = user.workModes;
+  if (user.location) response.location = user.location;
   if (user.showEmail && user.email) response.email = user.email;
   if (user.showGithub && user.github) response.github = user.github;
   if (user.showLinkedin && user.linkedin) response.linkedin = user.linkedin;

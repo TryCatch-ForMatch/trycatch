@@ -6,6 +6,13 @@ import {
   optionalWebUrlSchema,
   webUrlSchema,
 } from '@/lib/validations/web-url.schema';
+import { headlineSchema } from '@/lib/validations/headline.schema';
+import {
+  locationSchema,
+  workModesSchema,
+} from '@/lib/validations/opportunities.schema';
+import { usernameSchema } from '@/lib/validations/username.schema';
+import { Prisma, type WorkMode } from '@prisma/client';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -13,8 +20,11 @@ import { logger } from '@/lib/logger';
 const CONTEXT_GET = 'GET /api/portfolio/me';
 const CONTEXT_PATCH = 'PATCH /api/portfolio/me';
 
+class UsernameTakenError extends Error {}
+
 const updatePortfolioSchema = z.object({
-  bio: z.string().optional(),
+  userName: usernameSchema.optional(),
+  bio: z.string().max(500, 'Máximo 500 caracteres').optional(),
   avatar: z.url().optional(),
   github: optionalWebUrlSchema,
   linkedin: optionalWebUrlSchema,
@@ -45,9 +55,14 @@ const updatePortfolioSchema = z.object({
   showProjects: z.boolean().optional(),
   showFeedback: z.boolean().optional(),
   portfolioPublic: z.boolean().optional(),
+  headline: headlineSchema.optional(),
+  openToWork: z.boolean().optional(),
+  workModes: workModesSchema.optional(),
+  location: locationSchema.optional(),
 });
 
 type PortfolioUpdateData = {
+  userName?: string;
   bio?: string;
   avatar?: string | null;
   github?: string | null;
@@ -59,6 +74,10 @@ type PortfolioUpdateData = {
   showProjects?: boolean;
   showFeedback?: boolean;
   portfolioPublic?: boolean;
+  headline?: string | null;
+  openToWork?: boolean;
+  workModes?: WorkMode[];
+  location?: string | null;
 };
 
 export async function GET() {
@@ -80,6 +99,10 @@ export async function GET() {
         github: true,
         linkedin: true,
         bio: true,
+        headline: true,
+        openToWork: true,
+        workModes: true,
+        location: true,
         avatar: true,
         showEmail: true,
         showGithub: true,
@@ -164,6 +187,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   const {
+    userName,
     bio,
     avatar,
     github,
@@ -177,11 +201,16 @@ export async function PATCH(request: NextRequest) {
     showProjects,
     showFeedback,
     portfolioPublic,
+    headline,
+    openToWork,
+    workModes,
+    location,
   } = parsed.data;
 
   try {
     const updateData: PortfolioUpdateData = {};
 
+    if (userName !== undefined) updateData.userName = userName;
     if (bio !== undefined) updateData.bio = bio;
     if (avatar !== undefined) updateData.avatar = avatar;
     if (github !== undefined) updateData.github = github || null;
@@ -195,13 +224,29 @@ export async function PATCH(request: NextRequest) {
     if (showFeedback !== undefined) updateData.showFeedback = showFeedback;
     if (portfolioPublic !== undefined)
       updateData.portfolioPublic = portfolioPublic;
+    if (headline !== undefined) updateData.headline = headline;
+    if (openToWork !== undefined) updateData.openToWork = openToWork;
+    if (workModes !== undefined) updateData.workModes = workModes;
+    if (location !== undefined) updateData.location = location;
 
     // Tudo ou nada (#843): skills e certificados são trocados apagando e
     // criando de novo; se a criação falhasse fora de uma transação, a pessoa
     // ficaria sem os registros antigos e sem os novos.
     await prisma.$transaction(async (tx) => {
       if (Object.keys(updateData).length > 0) {
-        await tx.user.update({ where: { id: userId }, data: updateData });
+        try {
+          await tx.user.update({ where: { id: userId }, data: updateData });
+        } catch (error) {
+          // `userName` é o único campo único deste update. O P2002 é tratado
+          // aqui para não confundir com o de skills, na mesma transação.
+          if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === 'P2002'
+          ) {
+            throw new UsernameTakenError();
+          }
+          throw error;
+        }
       }
 
       if (skills) {
@@ -242,6 +287,15 @@ export async function PATCH(request: NextRequest) {
       status: 200,
     });
   } catch (error) {
+    if (error instanceof UsernameTakenError) {
+      logger.warn('Username already taken', CONTEXT_PATCH, { userId });
+      return buildResponse({
+        success: false,
+        message: MESSAGES.USER.USERNAME_TAKEN,
+        status: 409,
+      });
+    }
+
     logger.error(
       'Unexpected error updating portfolio settings',
       CONTEXT_PATCH,

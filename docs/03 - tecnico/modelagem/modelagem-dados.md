@@ -21,9 +21,17 @@
 #### Campos de Perfil
  
 - **bio** — texto de apresentação;
+- **headline** — título profissional do portfólio (nullable; até 80
+  caracteres, numa linha; texto vazio vira `null`, #1185);
+- **openToWork** — disponível para oportunidades (padrão `false`, #1186);
+- **workModes** — formatos de trabalho aceitos, lista do enum `WorkMode`
+  (`REMOTO`, `HIBRIDO`, `PRESENCIAL`; padrão lista vazia, #1186);
+- **location** — cidade e estado, ou país, nunca endereço (nullable; até 60
+  caracteres, numa linha, sem números; texto vazio vira `null`, #1186);
 - **github** — URL (nullable; string vazia convertida para `null` no backend);
 - **linkedin** — URL (nullable; mesma regra);
-- **avatar** — URL do avatar.
+- **avatar** — URL do avatar (nullable; sem foto, `null`, e a interface mostra
+  as iniciais do nome; string vazia é convertida para `null`, #1211).
 #### Campos de Controle de Visibilidade
  
 - **showEmail**, **showGithub**, **showLinkedin**, **showCertificates**,
@@ -140,7 +148,8 @@ skills.
 ### Invite
  
 Controle de convites para criação de usuários. Campos: `id`, `email`, `code`,
-`used`, `invitedBy`, `role`, `createdAt`, `usedAt`.
+`used`, `invitedBy`, `role`, `createdAt`, `usedAt` e `sentAt` (último envio
+por e-mail pela plataforma; nullable, #1178).
  
 ---
  
@@ -261,3 +270,7 @@ garantindo consistência da coleção.
 | Registrada a dívida SEC-03 como contradição ativa com os princípios |
 | SEC-03 marcada como resolvida pelo `omit` global do PR #719 (17/10/2026) |
 | `totalValue` e `ProjectStack.percentage` fora da interface (11/12/2026); `totalValue` descrito como coluna legada, porque o TryCatch não tem projetos remunerados (15/12/2026) |
+| `User.headline`, o título profissional do portfólio (20/12/2026, #1185) |
+| `User.avatar` sem imagem padrão: vazio vira `null` e a migration `20261220210000_avatar_padrao_vira_iniciais` limpa a imagem padrão das contas existentes (20/12/2026, #1211) |
+| `User.openToWork`, `User.workModes` e `User.location`, as oportunidades profissionais do portfólio, com o enum `WorkMode` (21/12/2026, #1186) |
+| `Invite.sentAt`, a data do último envio do convite por e-mail (21/12/2026, #1178) |

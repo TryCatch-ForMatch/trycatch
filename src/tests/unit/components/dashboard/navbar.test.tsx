@@ -66,13 +66,17 @@ describe('Navbar — quem está logado', () => {
     expect(screen.queryByRole('img', { name: /ada/i })).not.toBeInTheDocument();
   });
 
-  it('mostra o ícone padrão quando a pessoa não tem foto', async () => {
-    mockedGet.mockResolvedValue({ data: { ...me, avatar: undefined } });
+  it('sem foto, mostra as iniciais do nome (#1211)', async () => {
+    mockedGet.mockResolvedValue({ data: { ...me, avatar: null } });
 
     renderNavbar();
 
     expect(await screen.findByText('Ada Lovelace')).toBeInTheDocument();
     expect(screen.queryByAltText('Ada Lovelace')).not.toBeInTheDocument();
+    expect(screen.getByText('AL')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Ada Lovelace' })
+    ).toBeInTheDocument();
   });
 
   it('atualiza quando o perfil é salvo', async () => {
