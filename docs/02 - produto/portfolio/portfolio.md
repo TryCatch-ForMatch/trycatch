@@ -289,14 +289,21 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     - o espaço abre quando o projeto é concluído, sem prazo depois disso;
       antes, `PUT /api/portfolio/me/contributions/[projectId]` responde 409;
     - texto simples, sem espaços nas pontas, até 400 caracteres, com quebra
-      de linha; vazio apaga o texto;
-    - só skills do próprio projeto (`ProjectSkill`); repetida conta uma vez;
+      de linha (a do Windows, `\r\n`, conta um caractere e é salva como
+      `\n`); vazio apaga o texto;
+    - só skills do próprio projeto (`ProjectSkill`), até 50; repetida conta
+      uma vez, também no limite;
     - se uma skill sai do projeto depois de marcada, a marcação fica
       guardada, mas não aparece em Meu portfólio nem no portfólio público
       enquanto a skill estiver fora do projeto;
     - texto e skills são independentes; sem nenhum dos dois, a contribuição
       é apagada. `DELETE` na mesma rota apaga tudo;
-    - só quem assumiu stack no projeto escreve (403 nos outros casos);
+    - só quem assumiu stack no projeto escreve (403 nos outros casos). Para
+      apagar, não precisa continuar no projeto: o que é da pessoa sempre
+      pode ser apagado por ela;
+    - skill marcada em alguma contribuição conta como em uso: a pessoa ADMIN
+      não consegue excluí-la do catálogo (400), como acontece com as skills
+      das pessoas e dos projetos;
     - o texto é da própria pessoa, sobre ela mesma, como a bio: sem
       moderação prévia, e nunca vai para o log;
     - `GET /api/portfolio/me` devolve, para cada projeto concluído, as skills

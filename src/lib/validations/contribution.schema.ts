@@ -16,11 +16,17 @@ export const CONTRIBUTION_MESSAGES = {
  */
 export const contributionTextSchema = z
   .string()
-  .trim()
-  .max(CONTRIBUTION_MAX_LENGTH, CONTRIBUTION_MESSAGES.MAX)
-  .refine((value) => !/[^\P{Cc}\n]/u.test(value.replace(/\r\n?/g, '\n')), {
-    message: CONTRIBUTION_MESSAGES.CONTROL,
-  });
+  // A quebra de linha vira `\n` antes de medir: `\r\n` (Windows) conta como
+  // um caractere, igual ao `\n`.
+  .transform((value) => value.replace(/\r\n?/g, '\n').trim())
+  .pipe(
+    z
+      .string()
+      .max(CONTRIBUTION_MAX_LENGTH, CONTRIBUTION_MESSAGES.MAX)
+      .refine((value) => !/[^\P{Cc}\n]/u.test(value), {
+        message: CONTRIBUTION_MESSAGES.CONTROL,
+      })
+  );
 
 /**
  * Corpo de `PUT /api/portfolio/me/contributions/[projectId]`: substitui a
@@ -28,13 +34,14 @@ export const contributionTextSchema = z
  * vez. Sem texto e sem skills, a contribuição é apagada.
  */
 export const contributionInputSchema = z.object({
-  text: contributionTextSchema
-    .transform((value) => value.replace(/\r\n?/g, '\n'))
-    .transform((value) => value || null),
+  text: contributionTextSchema.transform((value) => value || null),
+  // O limite de 50 vale depois de tirar as repetidas; o de 200 só protege
+  // contra um corpo enorme.
   skillIds: z
     .array(z.string().min(1))
-    .max(50)
-    .transform((ids) => Array.from(new Set(ids))),
+    .max(200)
+    .transform((ids) => Array.from(new Set(ids)))
+    .pipe(z.array(z.string()).max(50)),
 });
 
 export type ContributionInput = z.infer<typeof contributionInputSchema>;

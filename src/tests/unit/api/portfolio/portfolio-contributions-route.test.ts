@@ -207,6 +207,10 @@ describe('/api/portfolio/me/contributions/[projectId] (#1189)', () => {
       ['texto com caractere de controle', { text: 'a\u0000b', skillIds: [] }],
       ['sem a lista de skills', { text: 'x' }],
       ['texto que não é texto', { text: 42, skillIds: [] }],
+      [
+        'mais de 50 skills diferentes',
+        { text: 'x', skillIds: Array.from({ length: 51 }, (_, i) => `s${i}`) },
+      ],
     ])('recusa %s', async (_, body) => {
       const response = await put(body);
 
@@ -220,6 +224,31 @@ describe('/api/portfolio/me/contributions/[projectId] (#1189)', () => {
       const response = await put({ text, skillIds: [] });
 
       expect(response?.status).toBe(200);
+    });
+
+    it('quebra de linha do Windows conta um caractere e é salva como \\n', async () => {
+      const text = `${'a'.repeat(199)}\r\n${'b'.repeat(200)}`;
+
+      const response = await put({ text, skillIds: [] });
+
+      expect(response?.status).toBe(200);
+      expect(prisma.projectContribution.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          update: { text: `${'a'.repeat(199)}\n${'b'.repeat(200)}` },
+        })
+      );
+    });
+
+    it('skill repetida conta uma vez no limite de 50', async () => {
+      const response = await put({
+        text: 'x',
+        skillIds: Array.from({ length: 51 }, () => 'react'),
+      });
+
+      expect(response?.status).toBe(200);
+      expect(prisma.projectContributionSkill.createMany).toHaveBeenCalledWith({
+        data: [{ contributionId: expect.any(String), skillId: 'react' }],
+      });
     });
 
     it('o texto nunca vai para o log', async () => {
@@ -251,21 +280,16 @@ describe('/api/portfolio/me/contributions/[projectId] (#1189)', () => {
       });
     });
 
-    it('quem não assumiu stack no projeto recebe 403', async () => {
-      (prisma.project.findUnique as jest.Mock).mockResolvedValue(
-        concludedProject({ stacksTaken: [] })
-      );
-
+    it('apaga mesmo sem ser mais membro do projeto', async () => {
+      // A stack pode ter sido removida depois de a pessoa escrever: o que é
+      // dela continua podendo ser apagado.
       const response = await remove();
 
-      expect(response?.status).toBe(403);
-      expect(prisma.projectContribution.deleteMany).not.toHaveBeenCalled();
-    });
-
-    it('projeto inexistente responde 404', async () => {
-      (prisma.project.findUnique as jest.Mock).mockResolvedValue(null);
-
-      expect((await remove())?.status).toBe(404);
+      expect(response?.status).toBe(200);
+      expect(prisma.project.findUnique).not.toHaveBeenCalled();
+      expect(prisma.projectContribution.deleteMany).toHaveBeenCalledWith({
+        where: { userId: 'user-1', projectId: 'project-1' },
+      });
     });
   });
 });

@@ -115,12 +115,15 @@ export async function saveContribution(
   };
 }
 
-/** Apaga a contribuição (texto e skills). Apagar o que não existe não é erro. */
+/**
+ * Apaga a contribuição (texto e skills). Apagar o que não existe não é erro.
+ * Não exige ser membro: a pessoa sempre pode apagar o que é dela, mesmo se a
+ * stack foi removida depois de ela escrever.
+ */
 export async function deleteContribution(
   userId: string,
   projectId: string
 ): Promise<void> {
-  await loadProjectForMember(userId, projectId);
   await prisma.projectContribution.deleteMany({
     where: { userId, projectId },
   });
