@@ -21,7 +21,6 @@ const project = (
   projectId: 'p1',
   projectName: 'Agenda Solidária',
   description: 'Agenda para ONGs',
-  deadline: '2026-12-31T00:00:00.000Z',
   status: 'CONCLUIDO',
   github: null,
   siteUrl: null,

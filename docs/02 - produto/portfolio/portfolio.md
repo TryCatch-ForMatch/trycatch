@@ -325,6 +325,12 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       consulta a mais;
     - a contagem aparece mesmo com os projetos ocultos (`showProjects`
       desligado): o número não diz quais são os projetos.
+23. Datas no cartão do projeto (#1148): o prazo (`deadline`) é dado interno
+    da equipe e nunca sai no portfólio público:
+    - projeto concluído mostra "Concluído em <mês/ano>" com a data em que
+      foi concluído (`completedAt`);
+    - projeto concluído sem `completedAt` (projetos antigos) fica sem data;
+    - projeto em andamento fica sem data.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -432,6 +438,7 @@ Pontos relevantes:
 - **Edição do `username` pela própria pessoa em Meu portfólio, sem redirecionar o link antigo; o status passa a 🟢 (21/12/2026, #618).**
 - **Contribuição no projeto: texto e skills do projeto marcadas pela própria pessoa, só em projeto concluído; as skills marcadas passam a ser a fonte da contagem "Na prática" (22/12/2026, #1189).**
 - **Tecnologias "Na prática": cada skill do portfólio público com o número de projetos concluídos em que a pessoa a marcou na contribuição, ordenadas por esse número (22/12/2026, #1187).**
+- **O cartão do projeto deixa de mostrar o prazo: o projeto concluído mostra a data em que foi concluído, e o em andamento fica sem data (22/12/2026, #1148).**
 ---
  
 ## 15. Status e Próximos Passos
