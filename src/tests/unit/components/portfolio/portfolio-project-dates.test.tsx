@@ -25,6 +25,8 @@ const project = (
   github: null,
   siteUrl: null,
   stacks: [],
+  teamSize: 1,
+  skills: [],
   ...overrides,
 });
 

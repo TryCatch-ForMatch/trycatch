@@ -111,6 +111,8 @@ describe('getPublicPortfolio', () => {
             name: 'Projeto em andamento',
             description: 'Descrição',
             deadline: new Date('2026-08-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
             completedAt: null,
             status: ProjectStatus.EM_ANDAMENTO,
           },
@@ -123,6 +125,8 @@ describe('getPublicPortfolio', () => {
             name: 'Projeto concluído',
             description: 'Descrição 2',
             deadline: new Date('2025-01-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
             completedAt: new Date('2025-03-15T12:00:00.000Z'),
             status: ProjectStatus.CONCLUIDO,
           },
@@ -175,6 +179,8 @@ describe('getPublicPortfolio', () => {
             description: 'Descrição',
             github: null,
             siteUrl: null,
+            stacksTaken: [],
+            skills: [],
             ...project,
           },
         },
@@ -189,6 +195,8 @@ describe('getPublicPortfolio', () => {
         userWithProject({
           status: ProjectStatus.CONCLUIDO,
           deadline: new Date('2025-01-01T00:00:00.000Z'),
+          stacksTaken: [],
+          skills: [],
           completedAt: new Date('2025-03-15T12:00:00.000Z'),
         })
       );
@@ -212,6 +220,54 @@ describe('getPublicPortfolio', () => {
       const [project] = (await getPublicPortfolio('user-1')).projects!;
 
       expect(project).not.toHaveProperty('completedAt');
+    });
+
+    it('traz o início da produção, a equipe e as tecnologias do projeto (#1188)', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.EM_ANDAMENTO,
+          completedAt: null,
+          startedAt: new Date('2026-05-10T12:00:00.000Z'),
+          // A pessoa com duas stacks conta uma vez.
+          stacksTaken: [
+            { userId: 'user-id-1' },
+            { userId: 'user-id-1' },
+            { userId: 'user-2' },
+            { userId: 'user-3' },
+          ],
+          // Skill repetida no projeto aparece uma vez.
+          skills: [
+            { skill: { name: 'React' } },
+            { skill: { name: 'Node.js' } },
+            { skill: { name: 'React' } },
+            { skill: { name: 'CSS' } },
+          ],
+        })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).toMatchObject({
+        startedAt: '2026-05-10T12:00:00.000Z',
+        teamSize: 3,
+        skills: ['CSS', 'Node.js', 'React'],
+      });
+    });
+
+    it('projeto sem início registrado vem sem startedAt (#1188)', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.EM_ANDAMENTO,
+          completedAt: null,
+          startedAt: null,
+          stacksTaken: [{ userId: 'user-id-1' }],
+        })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).not.toHaveProperty('startedAt');
+      expect(project).toMatchObject({ teamSize: 1, skills: [] });
     });
 
     it('projeto em andamento vem sem data', async () => {
@@ -259,6 +315,8 @@ describe('getPublicPortfolio', () => {
             name: 'Em andamento',
             description: 'Descrição',
             deadline: new Date('2026-08-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
             completedAt: null,
             status: ProjectStatus.EM_ANDAMENTO,
             github: 'https://github.com/time/em-andamento',
@@ -273,6 +331,8 @@ describe('getPublicPortfolio', () => {
             name: 'Concluído',
             description: 'Descrição 2',
             deadline: new Date('2025-01-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
             completedAt: new Date('2025-03-15T12:00:00.000Z'),
             status: ProjectStatus.CONCLUIDO,
             github: 'https://github.com/time/concluido',
@@ -706,6 +766,8 @@ describe('getPublicPortfolio', () => {
         name,
         description: 'Descrição',
         deadline: new Date('2026-01-01'),
+        stacksTaken: [],
+        skills: [],
         completedAt: new Date('2026-02-10'),
         status: 'CONCLUIDO',
         github: null,

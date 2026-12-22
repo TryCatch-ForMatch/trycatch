@@ -99,7 +99,8 @@ describe('checkProjectStatus', () => {
     });
     expect(prisma.project.update).toHaveBeenCalledWith({
       where: { id: 'project-3' },
-      data: { status: ProjectStatus.EM_ANDAMENTO },
+      // A produção começa agora: grava `startedAt` (#1188).
+      data: { status: ProjectStatus.EM_ANDAMENTO, startedAt: expect.any(Date) },
     });
     expect(logger.info).toHaveBeenCalledWith(
       'Contagem de stacks do projeto calculada',
