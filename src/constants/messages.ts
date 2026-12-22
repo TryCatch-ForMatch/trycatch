@@ -163,6 +163,7 @@ export const MESSAGES = {
     UPDATED: 'Usuário atualizado com sucesso.',
     DELETED: 'Usuário removido com sucesso.',
     ALREADY_EXISTS: 'Usuário já existe.',
+    USERNAME_TAKEN: 'Este nome de usuário já está em uso. Escolha outro.',
     INTERNAL_ERROR_HASH: 'Erro ao hashear senha.',
     USER_CREATION_ERROR: 'Erro interno ao criar usuário.',
     INTERNAL_ERROR: 'Erro interno ao processar usuário.',
