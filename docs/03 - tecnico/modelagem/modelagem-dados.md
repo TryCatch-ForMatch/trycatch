@@ -170,8 +170,9 @@ por e-mail pela plataforma; nullable, #1178).
   pessoa ou com o projeto.
 - **ProjectContributionSkill** — skill do projeto que a pessoa marcou como
   usada (`contributionId`, `skillId`, única por par). Só aceita skills de
-  `ProjectSkill` do mesmo projeto, regra conferida na rota. Apagada em cascata
-  com a contribuição. É a fonte da contagem "Na prática" do portfólio
+  `ProjectSkill` do mesmo projeto, regra conferida na rota. Se a skill sai
+  do projeto depois, a linha fica, mas as leituras a ignoram. Apagada em
+  cascata com a contribuição. É a fonte da contagem "Na prática" do portfólio
   (#1187).
 ---
  

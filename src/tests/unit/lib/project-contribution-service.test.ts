@@ -78,4 +78,25 @@ describe('listMyContributions (#1189)', () => {
       },
     ]);
   });
+
+  it('não devolve a marcação de skill que saiu do projeto', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([
+      {
+        id: 'p1',
+        name: 'TryCatch',
+        skills: [{ skill: { id: 'react', name: 'React' } }],
+        contributions: [
+          {
+            text: null,
+            updatedAt: new Date('2026-12-22T10:00:00Z'),
+            skills: [{ skillId: 'react' }, { skillId: 'vue' }],
+          },
+        ],
+      },
+    ]);
+
+    const [p1] = await listMyContributions('user-1');
+
+    expect(p1.skillIds).toEqual(['react']);
+  });
 });

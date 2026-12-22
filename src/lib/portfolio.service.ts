@@ -119,6 +119,9 @@ export async function getPublicPortfolio(
           skills: {
             select: { skill: { select: { id: true, name: true } } },
           },
+          // Skills que o projeto tem hoje: marcação de skill que saiu do
+          // projeto fica guardada, mas não aparece.
+          project: { select: { skills: { select: { skillId: true } } } },
         },
       },
       // Só o texto que pode ser público (governanca-dados-lgpd.md, 6.6 a 6.8):
@@ -168,8 +171,12 @@ export async function getPublicPortfolio(
     const project = projectMap.get(contribution.projectId);
     if (!project) continue;
 
+    const projectSkillIds = new Set(
+      contribution.project.skills.map((ps) => ps.skillId)
+    );
     const skills = contribution.skills
       .map((cs) => cs.skill)
+      .filter((skill) => projectSkillIds.has(skill.id))
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     if (!contribution.text && skills.length === 0) continue;
 

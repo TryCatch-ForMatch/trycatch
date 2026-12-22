@@ -156,6 +156,9 @@ export async function listMyContributions(
 
   return projects.map((project) => {
     const contribution = project.contributions[0];
+    // Marcação de skill que saiu do projeto fica guardada, mas não volta para
+    // a tela: se voltasse, o próximo salvamento seria recusado (INVALID_SKILL).
+    const projectSkillIds = new Set(project.skills.map((ps) => ps.skill.id));
     return {
       projectId: project.id,
       projectName: project.name,
@@ -163,7 +166,10 @@ export async function listMyContributions(
         .map((ps) => ps.skill)
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
       text: contribution?.text ?? null,
-      skillIds: contribution?.skills.map((s) => s.skillId) ?? [],
+      skillIds:
+        contribution?.skills
+          .map((s) => s.skillId)
+          .filter((id) => projectSkillIds.has(id)) ?? [],
       updatedAt: contribution?.updatedAt.toISOString() ?? null,
     };
   });

@@ -619,6 +619,8 @@ describe('getPublicPortfolio', () => {
         projectId: string;
         text: string | null;
         skills: Array<{ skill: { id: string; name: string } }>;
+        /** Skills que o projeto tem hoje; por padrão, todas as marcadas. */
+        projectSkillIds?: string[];
       }>
     ) => ({
       id: 'user-id-1',
@@ -644,7 +646,14 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [stackTaken('p1', 'TryCatch'), stackTaken('p2', 'Outro')],
       certificates: [],
-      contributions,
+      contributions: contributions.map(({ projectSkillIds, ...c }) => ({
+        ...c,
+        project: {
+          skills: (projectSkillIds ?? c.skills.map((cs) => cs.skill.id)).map(
+            (skillId) => ({ skillId })
+          ),
+        },
+      })),
       feedbacksReceived: [],
     });
 
@@ -691,6 +700,38 @@ describe('getPublicPortfolio', () => {
       expect(response.projects![0].contribution).toEqual({
         skills: [{ id: 'react', name: 'React' }],
       });
+    });
+
+    it('skill que saiu do projeto não aparece na contribuição', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: 'Fiz o login.',
+            skills: [
+              { skill: { id: 'react', name: 'React' } },
+              { skill: { id: 'css', name: 'CSS' } },
+            ],
+            projectSkillIds: ['react'],
+          },
+          {
+            projectId: 'p2',
+            text: null,
+            skills: [{ skill: { id: 'vue', name: 'Vue' } }],
+            projectSkillIds: [],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [p1, p2] = response.projects!;
+
+      expect(p1.contribution).toEqual({
+        text: 'Fiz o login.',
+        skills: [{ id: 'react', name: 'React' }],
+      });
+      // Sem texto e sem skill que ainda esteja no projeto, não há o que mostrar.
+      expect(p2).not.toHaveProperty('contribution');
     });
 
     it('com os projetos ocultos, a contribuição também não sai', async () => {

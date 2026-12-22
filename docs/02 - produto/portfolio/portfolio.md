@@ -291,6 +291,9 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     - texto simples, sem espaços nas pontas, até 400 caracteres, com quebra
       de linha; vazio apaga o texto;
     - só skills do próprio projeto (`ProjectSkill`); repetida conta uma vez;
+    - se uma skill sai do projeto depois de marcada, a marcação fica
+      guardada, mas não aparece em Meu portfólio nem no portfólio público
+      enquanto a skill estiver fora do projeto;
     - texto e skills são independentes; sem nenhum dos dois, a contribuição
       é apagada. `DELETE` na mesma rota apaga tudo;
     - só quem assumiu stack no projeto escreve (403 nos outros casos);
