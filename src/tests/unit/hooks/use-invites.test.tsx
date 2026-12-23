@@ -1,0 +1,147 @@
+import { act, renderHook, waitFor } from '@testing-library/react';
+import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { useCreateInvite, useInvites } from '@/hooks/api/useInvites';
+import { queryKeys } from '@/hooks/api/query-keys';
+import type { Invite } from '@/types/interface/invite';
+import { createQueryWrapper } from './query-wrapper';
+
+jest.mock('@/lib/axios/axiosTryCatch', () => ({
+  apiTryCatch: {
+    get: jest.fn(),
+    post: jest.fn(),
+    patch: jest.fn(),
+    delete: jest.fn(),
+  },
+}));
+
+const mockedApi = apiTryCatch as unknown as {
+  get: jest.Mock;
+  post: jest.Mock;
+  patch: jest.Mock;
+  delete: jest.Mock;
+};
+
+const ana: Invite = {
+  id: 'i1',
+  email: 'ana@example.com',
+  code: 'code-ana',
+  used: false,
+  role: 'USER',
+  sentAt: null,
+};
+
+const bruno: Invite = {
+  id: 'i2',
+  email: 'bruno@example.com',
+  code: 'code-bruno',
+  used: true,
+  role: 'MENTOR',
+  sentAt: '2026-12-21T18:00:00.000Z',
+};
+
+async function renderLoaded() {
+  mockedApi.get.mockResolvedValue({ data: [ana, bruno] });
+  const { Wrapper, queryClient } = createQueryWrapper();
+  const { result } = renderHook(() => useInvites(), { wrapper: Wrapper });
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+  return { result, queryClient };
+}
+
+beforeEach(() => {
+  jest.clearAllMocks();
+});
+
+describe('useInvites (#867)', () => {
+  it('carrega a lista de convites', async () => {
+    const { result } = await renderLoaded();
+
+    expect(mockedApi.get).toHaveBeenCalledWith('/invite');
+    expect(result.current.invites).toEqual([ana, bruno]);
+    expect(result.current.error).toBeNull();
+  });
+
+  it('expõe o erro quando a lista não carrega', async () => {
+    mockedApi.get.mockRejectedValue(new Error('Network Error'));
+    const { Wrapper } = createQueryWrapper();
+    const { result } = renderHook(() => useInvites(), { wrapper: Wrapper });
+
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    expect(result.current.invites).toEqual([]);
+  });
+
+  it('cria o convite, devolve o código e busca a lista de novo', async () => {
+    mockedApi.get.mockResolvedValue({ data: [ana, bruno] });
+    const { Wrapper } = createQueryWrapper();
+    const { result } = renderHook(
+      () => ({ list: useInvites(), create: useCreateInvite() }),
+      { wrapper: Wrapper }
+    );
+    await waitFor(() => expect(result.current.list.isLoading).toBe(false));
+    mockedApi.post.mockResolvedValue({
+      data: { data: { email: 'caio@example.com', code: 'abc', role: 'USER' } },
+    });
+
+    let created;
+    await act(async () => {
+      created = await result.current.create.createInvite({
+        email: 'caio@example.com',
+        role: 'USER',
+      });
+    });
+
+    expect(mockedApi.post).toHaveBeenCalledWith('/invite', {
+      email: 'caio@example.com',
+      role: 'USER',
+    });
+    expect(created).toEqual({
+      email: 'caio@example.com',
+      code: 'abc',
+      role: 'USER',
+    });
+    await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(2));
+  });
+
+  it('atualiza o convite editado na lista', async () => {
+    const { result, queryClient } = await renderLoaded();
+    mockedApi.patch.mockResolvedValue({
+      data: { ...ana, email: 'ana.souza@example.com', role: 'MENTOR' },
+    });
+
+    await act(() =>
+      result.current.updateInvite('i1', {
+        email: 'ana.souza@example.com',
+        role: 'MENTOR',
+      })
+    );
+
+    expect(mockedApi.patch).toHaveBeenCalledWith('/invite/i1', {
+      email: 'ana.souza@example.com',
+      role: 'MENTOR',
+    });
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+      { ...ana, email: 'ana.souza@example.com', role: 'MENTOR' },
+      bruno,
+    ]);
+  });
+
+  it('tira da lista o convite excluído', async () => {
+    const { result, queryClient } = await renderLoaded();
+    mockedApi.delete.mockResolvedValue({ data: {} });
+
+    await act(() => result.current.deleteInvite('i1'));
+
+    expect(mockedApi.delete).toHaveBeenCalledWith('/invite/i1');
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([bruno]);
+  });
+
+  it('não mexe na lista quando a exclusão falha', async () => {
+    const { result, queryClient } = await renderLoaded();
+    mockedApi.delete.mockRejectedValue(new Error('Network Error'));
+
+    await act(async () => {
+      await expect(result.current.deleteInvite('i1')).rejects.toThrow();
+    });
+
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([ana, bruno]);
+  });
+});
