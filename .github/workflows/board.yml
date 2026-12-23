@@ -2,8 +2,8 @@ name: Board
 
 # Mantém o board e as issues em dia:
 #
-# - ao atribuir uma issue, move o card para "In Progress", a não ser que ele
-#   esteja em "Blocked" ou já tenha passado dessa etapa;
+# - ao atribuir uma issue, move o card de "Ready" para "In Progress". Cards em
+#   qualquer outra coluna ficam onde estão;
 # - de segunda a sexta, antes da triagem das 9h, coloca a etiqueta `bloqueada`
 #   nas issues com o card em "Blocked" e tira das que saíram. A triagem não lê o
 #   board, só as etiquetas.
@@ -77,16 +77,12 @@ jobs:
           ITEM_ID=$(printf '%s' "$ITEM" | cut -f1)
           STATUS=$(printf '%s' "$ITEM" | cut -f2)
 
-          case "$STATUS" in
-            Blocked)
-              echo "::warning::O card está em Blocked e não foi movido."
-              exit 0
-              ;;
-            'In Progress' | *[Rr]eview* | Done)
-              echo "O card está em $STATUS. Nada a mover."
-              exit 0
-              ;;
-          esac
+          # Só "Ready" pode ir para "In Progress". "Backlog" guarda os épicos, que
+          # não saem de lá, e "Blocked" espera outra issue terminar.
+          if [ "${STATUS,,}" != "ready" ]; then
+            echo "::warning::O card está em \"${STATUS:-sem coluna}\", não em Ready, e não foi movido."
+            exit 0
+          fi
 
           gh api graphql \
             -f query='mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {

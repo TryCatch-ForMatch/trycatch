@@ -256,9 +256,9 @@ card entra no board sem coluna. A issue continua indo para o épico.
 O workflow `.github/workflows/board.yml` usa o secret `PROJECT_TOKEN`
 (seção 13) e faz duas coisas:
 
--   **Quando alguém atribui uma issue:** move o card para **In Progress**.
-    Não move se o card estiver em **Blocked**, em revisão ou concluído, nem
-    se a issue for um épico.
+-   **Quando alguém atribui uma issue:** move o card de **Ready** para
+    **In Progress**. Cards em qualquer outra coluna não saem do lugar. Em
+    **Backlog** ficam os épicos, que não devem sair de lá.
 -   **De segunda a sexta, às 7h47 (horário de Brasília):** coloca a etiqueta
     `bloqueada` nas issues com o card em **Blocked** e tira das que saíram.
     A triagem diária usa essa etiqueta para não atribuir uma issue bloqueada.
