@@ -1,6 +1,10 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
-import { useCreateInvite, useInvites } from '@/hooks/api/useInvites';
+import {
+  useCreateInvite,
+  useInvites,
+  useSendInvite,
+} from '@/hooks/api/useInvites';
 import { queryKeys } from '@/hooks/api/query-keys';
 import type { Invite } from '@/types/interface/invite';
 import { createQueryWrapper } from './query-wrapper';
@@ -78,7 +82,14 @@ describe('useInvites (#867)', () => {
     );
     await waitFor(() => expect(result.current.list.isLoading).toBe(false));
     mockedApi.post.mockResolvedValue({
-      data: { data: { email: 'caio@example.com', code: 'abc', role: 'USER' } },
+      data: {
+        data: {
+          id: 'i3',
+          email: 'caio@example.com',
+          code: 'abc',
+          role: 'USER',
+        },
+      },
     });
 
     let created;
@@ -94,6 +105,7 @@ describe('useInvites (#867)', () => {
       role: 'USER',
     });
     expect(created).toEqual({
+      id: 'i3',
       email: 'caio@example.com',
       code: 'abc',
       role: 'USER',
@@ -140,6 +152,70 @@ describe('useInvites (#867)', () => {
 
     await act(async () => {
       await expect(result.current.deleteInvite('i1')).rejects.toThrow();
+    });
+
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([ana, bruno]);
+  });
+});
+
+describe('useSendInvite (#1179)', () => {
+  async function renderWithList() {
+    mockedApi.get.mockResolvedValue({ data: [ana, bruno] });
+    const { Wrapper, queryClient } = createQueryWrapper();
+    const { result } = renderHook(
+      () => ({ list: useInvites(), send: useSendInvite() }),
+      { wrapper: Wrapper }
+    );
+    await waitFor(() => expect(result.current.list.isLoading).toBe(false));
+    return { result, queryClient };
+  }
+
+  it('envia e grava na lista a data devolvida pela API', async () => {
+    const sentAt = '2026-12-23T12:00:00.000Z';
+    mockedApi.post.mockResolvedValue({ data: { data: { id: 'i1', sentAt } } });
+    const { result, queryClient } = await renderWithList();
+
+    await act(() => result.current.send.sendInvite('i1'));
+
+    expect(mockedApi.post).toHaveBeenCalledWith('/invite/i1/send');
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+      { ...ana, sentAt },
+      bruno,
+    ]);
+  });
+
+  it('informa qual convite está sendo enviado', async () => {
+    let finish: (value: unknown) => void = () => {};
+    mockedApi.post.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      })
+    );
+    const { result } = await renderWithList();
+
+    let sending: Promise<unknown>;
+    act(() => {
+      sending = result.current.send.sendInvite('i1');
+    });
+
+    await waitFor(() => expect(result.current.send.isSending('i1')).toBe(true));
+    expect(result.current.send.isSending('i2')).toBe(false);
+
+    await act(async () => {
+      finish({ data: { data: { id: 'i1', sentAt: null } } });
+      await sending;
+    });
+    await waitFor(() =>
+      expect(result.current.send.isSending('i1')).toBe(false)
+    );
+  });
+
+  it('não mexe na lista quando o envio falha', async () => {
+    mockedApi.post.mockRejectedValue(new Error('Bad Gateway'));
+    const { result, queryClient } = await renderWithList();
+
+    await act(async () => {
+      await expect(result.current.send.sendInvite('i1')).rejects.toThrow();
     });
 
     expect(queryClient.getQueryData(queryKeys.invites)).toEqual([ana, bruno]);

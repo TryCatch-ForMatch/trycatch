@@ -1,6 +1,11 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useMutation,
+  useMutationState,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { queryKeys } from '@/hooks/api/query-keys';
 import type { Invite } from '@/types/interface/invite';
@@ -11,7 +16,9 @@ export type InviteInput = {
   role: Role;
 };
 
-export type CreatedInvite = Pick<Invite, 'email' | 'code' | 'role'>;
+export type CreatedInvite = Pick<Invite, 'id' | 'email' | 'code' | 'role'>;
+
+type SentInvite = Pick<Invite, 'id' | 'sentAt'>;
 
 export function useCreateInvite() {
   const queryClient = useQueryClient();
@@ -27,6 +34,37 @@ export function useCreateInvite() {
   });
 
   return { createInvite: mutateAsync, isCreating: isPending };
+}
+
+export function useSendInvite() {
+  const queryClient = useQueryClient();
+
+  const { mutateAsync } = useMutation({
+    mutationKey: queryKeys.inviteSend,
+    mutationFn: async (id: string) => {
+      const response = await apiTryCatch.post(`/invite/${id}/send`);
+      return response.data.data as SentInvite;
+    },
+    onSuccess: (sent) => {
+      queryClient.setQueryData<Invite[]>(queryKeys.invites, (current) =>
+        current?.map((invite) =>
+          invite.id === sent.id ? { ...invite, sentAt: sent.sentAt } : invite
+        )
+      );
+    },
+  });
+
+  // Vale para envios feitos em qualquer componente da tela: o formulário e a
+  // lista usam instâncias diferentes deste hook.
+  const sendingIds = useMutationState({
+    filters: { mutationKey: queryKeys.inviteSend, status: 'pending' },
+    select: (mutation) => mutation.state.variables as string,
+  });
+
+  return {
+    sendInvite: mutateAsync,
+    isSending: (id: string) => sendingIds.includes(id),
+  };
 }
 
 export function useInvites() {

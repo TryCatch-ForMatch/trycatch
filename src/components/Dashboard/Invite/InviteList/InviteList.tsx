@@ -4,7 +4,7 @@ import { ConfirmModal } from '@/components/ui/modal';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { InputField } from '@/components/ui/input-field';
-import { Check, Pencil, Trash, X } from 'lucide-react';
+import { Check, Mail, Pencil, RotateCw, Trash, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Invite } from '@/types/interface/invite';
 import { Controller, useForm } from 'react-hook-form';
@@ -21,7 +21,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getRoleLabel, ROLE_OPTIONS } from '@/lib/role-labels';
-import { useInvites } from '@/hooks/api/useInvites';
+import { useInvites, useSendInvite } from '@/hooks/api/useInvites';
+import { formatDateTime } from '@/lib/format-date-time';
 
 const editInviteSchema = z.object({
   email: z.email('Email inválido'),
@@ -35,6 +36,8 @@ export function InviteList() {
     useInvites();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [pendingResend, setPendingResend] = useState<Invite | null>(null);
+  const { sendInvite, isSending } = useSendInvite();
 
   const {
     register,
@@ -80,6 +83,30 @@ export function InviteList() {
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao deletar convite.'));
     }
+  };
+
+  const send = async (id: string) => {
+    try {
+      await sendInvite(id);
+      toast.success('Convite enviado por e-mail!');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Erro ao enviar o convite.'));
+    }
+  };
+
+  const handleSend = (invite: Invite) => {
+    if (invite.sentAt) {
+      setPendingResend(invite);
+      return;
+    }
+    send(invite.id);
+  };
+
+  const confirmResend = () => {
+    const invite = pendingResend;
+    if (!invite) return;
+    setPendingResend(null);
+    send(invite.id);
   };
 
   return (
@@ -208,9 +235,40 @@ export function InviteList() {
                     <span className="text-sm text-muted-foreground">
                       Código: {invite.code}
                     </span>
+
+                    <span className="text-sm text-muted-foreground">
+                      {invite.sentAt
+                        ? `Enviado em ${formatDateTime(invite.sentAt)}`
+                        : 'Não enviado'}
+                    </span>
                   </div>
 
                   <div className="mt-3 flex gap-2 md:mt-0">
+                    {!invite.used && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleSend(invite)}
+                        disabled={isSending(invite.id)}
+                        className="flex items-center gap-1"
+                      >
+                        {invite.sentAt ? (
+                          <RotateCw aria-hidden size={14} />
+                        ) : (
+                          <Mail aria-hidden size={14} />
+                        )}
+                        {isSending(invite.id)
+                          ? 'Enviando...'
+                          : invite.sentAt
+                            ? 'Reenviar'
+                            : 'Enviar'}
+                        <span className="sr-only">
+                          {' '}
+                          convite para {invite.email}
+                        </span>
+                      </Button>
+                    )}
+
                     <Button
                       size="sm"
                       variant="outline"
@@ -235,6 +293,19 @@ export function InviteList() {
           );
         })}
       </div>
+
+      <ConfirmModal
+        open={pendingResend !== null}
+        title="Reenviar convite"
+        description={
+          pendingResend?.sentAt
+            ? `O convite já foi enviado em ${formatDateTime(pendingResend.sentAt)}. Enviar de novo?`
+            : ''
+        }
+        confirmLabel="Enviar de novo"
+        onConfirm={confirmResend}
+        onCancel={() => setPendingResend(null)}
+      />
 
       <ConfirmModal
         destructive

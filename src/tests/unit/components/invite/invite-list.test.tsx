@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { InviteList } from '@/components/Dashboard/Invite';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import type { Invite } from '@/types/interface/invite';
+import { formatDateTime } from '@/lib/format-date-time';
 import { createQueryWrapper } from '../../hooks/query-wrapper';
 
 jest.mock('@/lib/axios/axiosTryCatch', () => ({
@@ -22,6 +23,7 @@ jest.mock('sonner', () => ({
 
 const mockedApi = apiTryCatch as unknown as {
   get: jest.Mock;
+  post: jest.Mock;
   patch: jest.Mock;
   delete: jest.Mock;
 };
@@ -33,6 +35,26 @@ const ana: Invite = {
   used: false,
   role: 'USER',
   sentAt: null,
+};
+
+const sentAt = '2026-12-21T12:00:00.000Z';
+
+const bruno: Invite = {
+  id: 'i2',
+  email: 'bruno@example.com',
+  code: 'code-bruno',
+  used: false,
+  role: 'MENTOR',
+  sentAt,
+};
+
+const caio: Invite = {
+  id: 'i3',
+  email: 'caio@example.com',
+  code: 'code-caio',
+  used: true,
+  role: 'USER',
+  sentAt,
 };
 
 function renderList() {
@@ -141,5 +163,138 @@ describe('<InviteList /> com o useInvites (#867)', () => {
     );
     expect(mockedApi.delete).toHaveBeenCalledWith('/invite/i1');
     expect(toast.success).toHaveBeenCalledWith('Convite deletado com sucesso!');
+  });
+});
+
+describe('<InviteList /> envio do convite (#1179)', () => {
+  beforeEach(() => {
+    mockedApi.get.mockResolvedValue({ data: [ana, bruno, caio] });
+  });
+
+  it('mostra se cada convite foi enviado', async () => {
+    renderList();
+
+    expect(await screen.findByText('Não enviado')).toBeInTheDocument();
+    expect(
+      screen.getAllByText(`Enviado em ${formatDateTime(sentAt)}`)
+    ).toHaveLength(2);
+  });
+
+  it('não oferece envio para convite usado', async () => {
+    renderList();
+
+    await screen.findByText('caio@example.com');
+    expect(
+      screen.queryByRole('button', { name: /convite para caio@example.com/ })
+    ).not.toBeInTheDocument();
+  });
+
+  it('envia sem confirmação o convite nunca enviado e mostra a data', async () => {
+    const user = userEvent.setup();
+    const newSentAt = '2026-12-23T15:30:00.000Z';
+    mockedApi.post.mockResolvedValue({
+      data: { data: { id: 'i1', sentAt: newSentAt } },
+    });
+    renderList();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Enviar convite para ana@example.com',
+      })
+    );
+
+    expect(
+      await screen.findByText(`Enviado em ${formatDateTime(newSentAt)}`)
+    ).toBeInTheDocument();
+    expect(mockedApi.post).toHaveBeenCalledWith('/invite/i1/send');
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(toast.success).toHaveBeenCalledWith('Convite enviado por e-mail!');
+    expect(
+      screen.getByRole('button', {
+        name: 'Reenviar convite para ana@example.com',
+      })
+    ).toBeInTheDocument();
+  });
+
+  it('pede confirmação antes de reenviar', async () => {
+    const user = userEvent.setup();
+    mockedApi.post.mockResolvedValue({
+      data: { data: { id: 'i2', sentAt: '2026-12-23T15:30:00.000Z' } },
+    });
+    renderList();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Reenviar convite para bruno@example.com',
+      })
+    );
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog).toHaveTextContent(
+      `O convite já foi enviado em ${formatDateTime(sentAt)}. Enviar de novo?`
+    );
+    expect(mockedApi.post).not.toHaveBeenCalled();
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Enviar de novo' })
+    );
+
+    await waitFor(() =>
+      expect(mockedApi.post).toHaveBeenCalledWith('/invite/i2/send')
+    );
+  });
+
+  it('não reenvia quando a confirmação é cancelada', async () => {
+    const user = userEvent.setup();
+    renderList();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Reenviar convite para bruno@example.com',
+      })
+    );
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+    expect(mockedApi.post).not.toHaveBeenCalled();
+  });
+
+  it('desabilita o botão durante o envio', async () => {
+    const user = userEvent.setup();
+    mockedApi.post.mockReturnValue(new Promise(() => {}));
+    renderList();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Enviar convite para ana@example.com',
+      })
+    );
+
+    expect(
+      await screen.findByRole('button', {
+        name: 'Enviando... convite para ana@example.com',
+      })
+    ).toBeDisabled();
+  });
+
+  it('mostra a mensagem da API quando o e-mail não sai', async () => {
+    const user = userEvent.setup();
+    const message =
+      'Não foi possível enviar o e-mail agora. O convite continua criado; tente enviar de novo em alguns minutos.';
+    mockedApi.post.mockRejectedValue(apiError(message, 502));
+    renderList();
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Enviar convite para ana@example.com',
+      })
+    );
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(message));
+    expect(screen.getByText('Não enviado')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'Enviar convite para ana@example.com',
+      })
+    ).toBeEnabled();
   });
 });
