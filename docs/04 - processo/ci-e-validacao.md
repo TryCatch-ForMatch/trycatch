@@ -260,14 +260,15 @@ O workflow `.github/workflows/board.yml` usa o secret `PROJECT_TOKEN`
     **In Progress**. Cards em qualquer outra coluna não saem do lugar. Em
     **Backlog** ficam os épicos, que não devem sair de lá.
 -   **De segunda a sexta, às 7h47 (horário de Brasília):** coloca a etiqueta
-    `bloqueada` nas issues com o card em **Blocked** e tira das que saíram.
+    `bloqueada` nas issues abertas com o card em **Blocked** e tira das que
+    saíram. Issues fechadas não são alteradas.
     A triagem diária usa essa etiqueta para não atribuir uma issue bloqueada.
 
 A etiqueta segue o board: para bloquear ou liberar uma issue, mova o card, e
 não a etiqueta. Para atualizar na hora, use *Actions → Board → Run workflow*.
 
-Se o `PROJECT_TOKEN` faltar ou estiver vencido, o run falha e as etiquetas
-ficam como estavam.
+Se o `PROJECT_TOKEN` faltar ou estiver vencido, ou se a coluna **Blocked**
+mudar de nome, o run falha e as etiquetas ficam como estavam.
 
 ------------------------------------------------------------------------
 

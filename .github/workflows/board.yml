@@ -102,6 +102,10 @@ jobs:
     name: Atualizar a etiqueta bloqueada
     if: github.event_name != 'issues'
     runs-on: ubuntu-latest
+    # Um run por vez: um mais antigo não desfaz o que o mais novo leu do board.
+    concurrency:
+      group: board-etiqueta-bloqueada
+      cancel-in-progress: false
     permissions:
       issues: write
     steps:
@@ -118,6 +122,25 @@ jobs:
 
           if [ -z "$PROJECT_TOKEN" ]; then
             echo "::error::Secret PROJECT_TOKEN ausente: etiquetas não atualizadas."
+            exit 1
+          fi
+
+          # Se a coluna mudar de nome, nenhuma issue pareceria bloqueada e todas
+          # perderiam a etiqueta.
+          HAS_BLOCKED=$(GH_TOKEN="$PROJECT_TOKEN" gh api graphql \
+            -f query='query($project: ID!) {
+              node(id: $project) {
+                ... on ProjectV2 {
+                  field(name: "Status") {
+                    ... on ProjectV2SingleSelectField { options { name } }
+                  }
+                }
+              }
+            }' \
+            -f project="$PROJECT_ID" \
+            --jq '[.data.node.field.options[]?.name] | index("Blocked") != null')
+          if [ "$HAS_BLOCKED" != "true" ]; then
+            echo "::error::A coluna Blocked não existe no board. Etiquetas não atualizadas."
             exit 1
           fi
 
@@ -161,7 +184,7 @@ jobs:
           gh label create "$LABEL" --repo "$REPO" --force \
             --color B60205 --description "Depende de outra issue: card em Blocked"
 
-          gh issue list --repo "$REPO" --label "$LABEL" --state all \
+          gh issue list --repo "$REPO" --label "$LABEL" --state open \
             --limit 1000 --json number --jq '.[].number' | sort -u > labeled.txt
 
           comm -23 blocked.txt labeled.txt | while read -r NUMBER; do
