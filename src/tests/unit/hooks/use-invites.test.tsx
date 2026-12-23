@@ -55,6 +55,15 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
+/** Próxima busca da lista fica pendente até chamar `resolve` com a lista antiga. */
+function holdNextListFetch() {
+  let resolve: (list: Invite[]) => void = () => {};
+  mockedApi.get.mockImplementationOnce(
+    () => new Promise((done) => (resolve = (list) => done({ data: list })))
+  );
+  return (list: Invite[]) => resolve(list);
+}
+
 describe('useInvites (#867)', () => {
   it('carrega a lista de convites', async () => {
     const { result } = await renderLoaded();
@@ -155,6 +164,73 @@ describe('useInvites (#867)', () => {
     });
 
     expect(queryClient.getQueryData(queryKeys.invites)).toEqual([ana, bruno]);
+  });
+
+  describe('com uma busca da lista em andamento', () => {
+    it('a resposta antiga não desfaz a edição', async () => {
+      const { result, queryClient } = await renderLoaded();
+      const resolveOld = holdNextListFetch();
+      act(() => {
+        void queryClient.refetchQueries({ queryKey: queryKeys.invites });
+      });
+      const edited = { ...ana, email: 'ana.souza@example.com' };
+      mockedApi.patch.mockResolvedValue({ data: edited });
+
+      await act(() =>
+        result.current.updateInvite('i1', { email: edited.email, role: 'USER' })
+      );
+      await act(async () => resolveOld([ana, bruno]));
+
+      expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+        edited,
+        bruno,
+      ]);
+    });
+
+    it('a resposta antiga não traz de volta o convite excluído', async () => {
+      const { result, queryClient } = await renderLoaded();
+      const resolveOld = holdNextListFetch();
+      act(() => {
+        void queryClient.refetchQueries({ queryKey: queryKeys.invites });
+      });
+      mockedApi.delete.mockResolvedValue({ data: {} });
+
+      await act(() => result.current.deleteInvite('i1'));
+      await act(async () => resolveOld([ana, bruno]));
+
+      expect(queryClient.getQueryData(queryKeys.invites)).toEqual([bruno]);
+    });
+
+    it('a criação busca a lista de novo em vez de aproveitar a busca anterior', async () => {
+      const resolveOld = holdNextListFetch();
+      const { Wrapper, queryClient } = createQueryWrapper();
+      const { result } = renderHook(
+        () => ({ list: useInvites(), create: useCreateInvite() }),
+        { wrapper: Wrapper }
+      );
+      await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(1));
+      const caio: Invite = { ...ana, id: 'i3', email: 'caio@example.com' };
+      mockedApi.get.mockResolvedValue({ data: [ana, bruno, caio] });
+      mockedApi.post.mockResolvedValue({
+        data: { data: { email: caio.email, code: caio.code, role: caio.role } },
+      });
+
+      await act(async () => {
+        await result.current.create.createInvite({
+          email: caio.email,
+          role: 'USER',
+        });
+      });
+      await act(async () => resolveOld([ana, bruno]));
+
+      await waitFor(() =>
+        expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+          ana,
+          bruno,
+          caio,
+        ])
+      );
+    });
   });
 });
 
