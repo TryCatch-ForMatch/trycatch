@@ -15,7 +15,7 @@ jest.mock('@/lib/prisma', () => ({
     },
     project: {
       findUnique: jest.fn(),
-      update: jest.fn(),
+      updateMany: jest.fn(),
     },
     projectStack: {
       count: jest.fn(),
@@ -33,6 +33,7 @@ jest.mock('@/lib/logger', () => ({
 describe('checkProjectStatus', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (prisma.project.updateMany as jest.Mock).mockResolvedValue({ count: 1 });
   });
 
   it('deve registrar aviso quando o projeto não existir', async () => {
@@ -69,7 +70,7 @@ describe('checkProjectStatus', () => {
 
     expect(response.status).toBe(200);
     expect(body.data).toEqual({ status: ProjectStatus.CONCLUIDO });
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(
       'Projeto já está concluído sem alterações',
       'checkProjectStatus',
@@ -97,9 +98,11 @@ describe('checkProjectStatus', () => {
       totalStackTaken: 2,
       newStatus: ProjectStatus.EM_ANDAMENTO,
     });
-    expect(prisma.project.update).toHaveBeenCalledWith({
-      where: { id: 'project-3' },
-      data: { status: ProjectStatus.EM_ANDAMENTO },
+    expect(prisma.project.updateMany).toHaveBeenCalledWith({
+      // Só promove se o projeto ainda estiver em BUSCANDO, e a produção
+      // começa agora: grava `startedAt` (#1188).
+      where: { id: 'project-3', status: ProjectStatus.BUSCANDO },
+      data: { status: ProjectStatus.EM_ANDAMENTO, startedAt: expect.any(Date) },
     });
     expect(logger.info).toHaveBeenCalledWith(
       'Contagem de stacks do projeto calculada',
@@ -136,7 +139,7 @@ describe('checkProjectStatus', () => {
       totalStackTaken: 0,
       newStatus: ProjectStatus.BUSCANDO,
     });
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
   });
 
   it('deve registrar manutenção quando o status não mudar', async () => {
@@ -154,7 +157,7 @@ describe('checkProjectStatus', () => {
       totalStackTaken: 1,
       newStatus: ProjectStatus.BUSCANDO,
     });
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(
       'Status do projeto mantido',
       'checkProjectStatus',
@@ -182,6 +185,26 @@ describe('checkProjectStatus', () => {
       totalStackTaken: 1,
       newStatus: ProjectStatus.EM_ANDAMENTO,
     });
-    expect(prisma.project.update).not.toHaveBeenCalled();
+    expect(prisma.project.updateMany).not.toHaveBeenCalled();
+  });
+
+  it('não regrava quando o status mudou antes da promoção (#1188)', async () => {
+    (prisma.stackTaken.findFirst as jest.Mock).mockResolvedValue({ id: 'st' });
+    (prisma.project.findUnique as jest.Mock).mockResolvedValue({
+      status: ProjectStatus.BUSCANDO,
+    });
+    (prisma.projectStack.count as jest.Mock).mockResolvedValue(2);
+    (prisma.stackTaken.count as jest.Mock).mockResolvedValue(2);
+    // O botão "Iniciar produção" chegou antes: nenhuma linha em BUSCANDO.
+    (prisma.project.updateMany as jest.Mock).mockResolvedValue({ count: 0 });
+
+    const result = await checkProjectStatus('project-3');
+
+    expect(result).toMatchObject({ newStatus: ProjectStatus.BUSCANDO });
+    expect(logger.info).toHaveBeenCalledWith(
+      'Promoção ignorada: o status já mudou',
+      'checkProjectStatus',
+      { projectId: 'project-3' }
+    );
   });
 });

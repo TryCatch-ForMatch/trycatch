@@ -225,7 +225,8 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
 8. Corroborações só se `showFeedback = true` **e** com as avaliações do projeto
    liberadas (seção 8 de `feedback-reputacao.md`); o selo "Avalia a equipe" só
    se `showFeedback = true` (seção 8.2 de `feedback-reputacao.md`);
-9. Projetos só se `showProjects = true` **e** status `CONCLUIDO`;
+9. Projetos só se `showProjects = true` **e** status `EM_ANDAMENTO` ou
+    `CONCLUIDO`; o projeto em `BUSCANDO` não sai nem na resposta da API;
 10. O resumo (`/portfolios`) nunca exibe email, certificados, projetos ou
     corroborações;
 11. Texto de feedback só é público se o avaliado escolheu exibi-lo (seção 7.4);
@@ -331,6 +332,14 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       foi concluído (`completedAt`);
     - projeto concluído sem `completedAt` (projetos antigos) fica sem data;
     - projeto em andamento fica sem data.
+24. Dados do cartão do projeto (#1188): cada projeto do portfólio público
+    traz, além das stacks da pessoa:
+    - `startedAt`, quando a produção começou ("Desde <mês/ano>"); ausente
+      nos projetos que começaram antes de a data ser registrada;
+    - `teamSize`, o número de pessoas distintas com stack assumida no
+      projeto (quem tem duas stacks conta uma vez);
+    - `skills`, os nomes das tecnologias do projeto, sem repetição e em
+      ordem alfabética.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -439,6 +448,8 @@ Pontos relevantes:
 - **Contribuição no projeto: texto e skills do projeto marcadas pela própria pessoa, só em projeto concluído; as skills marcadas passam a ser a fonte da contagem "Na prática" (22/12/2026, #1189).**
 - **Tecnologias "Na prática": cada skill do portfólio público com o número de projetos concluídos em que a pessoa a marcou na contribuição, ordenadas por esse número (22/12/2026, #1187).**
 - **O cartão do projeto deixa de mostrar o prazo: o projeto concluído mostra a data em que foi concluído, e o em andamento fica sem data (22/12/2026, #1148).**
+- **Cartão do projeto com o início da produção, o tamanho da equipe e as tecnologias do projeto; o projeto passa a registrar `startedAt` (22/12/2026, #1188).**
+- **Regra 9 com o que está no ar: o portfólio público mostra projetos em andamento e concluídos, e a API deixa de devolver os projetos em `BUSCANDO` (23/12/2026, #1188).**
 ---
  
 ## 15. Status e Próximos Passos

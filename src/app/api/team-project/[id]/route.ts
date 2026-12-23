@@ -407,15 +407,19 @@ export async function PUT(
 
     // O recálculo pode promover o status depois da gravação (por exemplo,
     // BUSCANDO → EM_ANDAMENTO quando todas as vagas ficam assumidas). A
-    // resposta traz o status que ficou gravado.
+    // resposta traz o status e a data de início (#1188) que ficaram gravados.
     await checkProjectStatus(projectId);
     const current = await prisma.project.findUnique({
       where: { id: projectId },
-      select: { status: true },
+      select: { status: true, startedAt: true },
     });
 
     return NextResponse.json(
-      { ...updated, status: current?.status ?? updated.status },
+      {
+        ...updated,
+        status: current?.status ?? updated.status,
+        startedAt: current ? current.startedAt : updated.startedAt,
+      },
       { status: 200 }
     );
   } catch (error) {

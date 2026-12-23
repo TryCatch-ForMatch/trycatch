@@ -52,11 +52,20 @@
 ### Project
  
 Enumeração **ProjectStatus**: `BUSCANDO`, `EM_ANDAMENTO`, `CONCLUIDO`.
+
+Datas do ciclo do projeto:
+
+- `startedAt` (nullable): quando a produção começou, na passagem de
+  `BUSCANDO` para `EM_ANDAMENTO` (#1188). Projetos que começaram antes da
+  coluna ficam com `null`.
+- `completedAt` (nullable): quando o projeto foi concluído; abre a janela de
+  14 dias do feedback.
  
 #### Regra de Exposição Pública
  
-- Apenas projetos `CONCLUIDO` podem ser exibidos no portfólio público;
-- `BUSCANDO` e `EM_ANDAMENTO` não são elegíveis.
+- Projetos `EM_ANDAMENTO` e `CONCLUIDO` aparecem no portfólio público de quem
+  assumiu stack neles (`portfolio.md`, regra 9);
+- `BUSCANDO` não é elegível, nem na resposta da API.
 #### Campo `totalValue`
  
 Coluna legada, fora do produto: o TryCatch não tem projetos remunerados
@@ -293,3 +302,4 @@ garantindo consistência da coleção.
 | `User.openToWork`, `User.workModes` e `User.location`, as oportunidades profissionais do portfólio, com o enum `WorkMode` (21/12/2026, #1186) |
 | `Invite.sentAt`, a data do último envio do convite por e-mail (21/12/2026, #1178) |
 | `ProjectContribution` e `ProjectContributionSkill`, a contribuição da pessoa em cada projeto concluído (22/12/2026, #1189) |
+| `Project.startedAt`, a data em que a produção do projeto começou (22/12/2026, #1188) |
