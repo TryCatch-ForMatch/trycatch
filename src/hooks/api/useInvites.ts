@@ -44,30 +44,35 @@ export function useInvites() {
     },
   });
 
+  // A busca pendente é cancelada para não chegar depois e desfazer a mudança. Como
+  // ela pode trazer o que o cache ainda não tem (um convite recém-criado), a lista
+  // é buscada de novo depois.
+  async function updateList(change: (list: Invite[]) => Invite[]) {
+    const wasFetching = queryClient.isFetching({ queryKey }) > 0;
+    await queryClient.cancelQueries({ queryKey });
+    queryClient.setQueryData<Invite[]>(queryKey, (current) =>
+      change(current ?? [])
+    );
+    if (wasFetching) void queryClient.invalidateQueries({ queryKey });
+  }
+
   const updateMutation = useMutation({
     mutationFn: async ({ id, values }: { id: string; values: InviteInput }) => {
       const response = await apiTryCatch.patch<Invite>(`/invite/${id}`, values);
       return response.data;
     },
-    onSuccess: async (updated) => {
-      // Uma busca em andamento chegaria depois com a lista antiga e desfaria a edição.
-      await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueryData<Invite[]>(queryKey, (current) =>
-        (current ?? []).map((invite) =>
+    onSuccess: (updated) =>
+      updateList((list) =>
+        list.map((invite) =>
           invite.id === updated.id ? { ...invite, ...updated } : invite
         )
-      );
-    },
+      ),
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => apiTryCatch.delete(`/invite/${id}`),
-    onSuccess: async (_response, id) => {
-      await queryClient.cancelQueries({ queryKey });
-      queryClient.setQueryData<Invite[]>(queryKey, (current) =>
-        (current ?? []).filter((invite) => invite.id !== id)
-      );
-    },
+    onSuccess: (_response, id) =>
+      updateList((list) => list.filter((invite) => invite.id !== id)),
   });
 
   return {
