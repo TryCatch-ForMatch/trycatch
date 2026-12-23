@@ -22,8 +22,11 @@ export function useCreateInvite() {
       return response.data.data as CreatedInvite;
     },
 
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.invites }),
+    onSuccess: async () => {
+      // Uma busca já pendente é anterior à criação: sem cancelar, o invalidate a reaproveita.
+      await queryClient.cancelQueries({ queryKey: queryKeys.invites });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.invites });
+    },
   });
 
   return { createInvite: mutateAsync, isCreating: isPending };
@@ -46,7 +49,9 @@ export function useInvites() {
       const response = await apiTryCatch.patch<Invite>(`/invite/${id}`, values);
       return response.data;
     },
-    onSuccess: (updated) => {
+    onSuccess: async (updated) => {
+      // Uma busca em andamento chegaria depois com a lista antiga e desfaria a edição.
+      await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData<Invite[]>(queryKey, (current) =>
         (current ?? []).map((invite) =>
           invite.id === updated.id ? { ...invite, ...updated } : invite
@@ -57,7 +62,8 @@ export function useInvites() {
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => apiTryCatch.delete(`/invite/${id}`),
-    onSuccess: (_response, id) => {
+    onSuccess: async (_response, id) => {
+      await queryClient.cancelQueries({ queryKey });
       queryClient.setQueryData<Invite[]>(queryKey, (current) =>
         (current ?? []).filter((invite) => invite.id !== id)
       );
