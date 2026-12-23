@@ -88,16 +88,25 @@ export async function checkProjectStatus(projectId: string) {
   // Atualizar status se for diferente do atual
   if (newStatus !== project.status) {
     // A promoção é sempre de BUSCANDO para EM_ANDAMENTO: a produção começa
-    // agora (#1188).
-    await prisma.project.update({
-      where: { id: projectId },
+    // agora (#1188). Só grava se o projeto ainda estiver em BUSCANDO: se o
+    // botão "Iniciar produção" (ou a conclusão) chegou antes, este recálculo
+    // não regrava o status nem a data de início.
+    const { count } = await prisma.project.updateMany({
+      where: { id: projectId, status: ProjectStatus.BUSCANDO },
       data: { status: newStatus, startedAt: new Date() },
     });
-    logger.info('Status do projeto atualizado', CONTEXT, {
-      projectId,
-      previousStatus: project.status,
-      newStatus,
-    });
+    if (count === 0) {
+      logger.info('Promoção ignorada: o status já mudou', CONTEXT, {
+        projectId,
+      });
+      newStatus = project.status;
+    } else {
+      logger.info('Status do projeto atualizado', CONTEXT, {
+        projectId,
+        previousStatus: project.status,
+        newStatus,
+      });
+    }
   } else {
     logger.info('Status do projeto mantido', CONTEXT, {
       projectId,

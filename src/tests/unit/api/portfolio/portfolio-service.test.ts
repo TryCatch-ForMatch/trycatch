@@ -270,6 +270,19 @@ describe('getPublicPortfolio', () => {
       expect(project).toMatchObject({ teamSize: 1, skills: [] });
     });
 
+    it('busca só projetos em andamento ou concluídos, nunca em BUSCANDO', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({ status: ProjectStatus.CONCLUIDO, completedAt: null })
+      );
+
+      await getPublicPortfolio('user-1');
+
+      const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+      expect(select.stacksTaken.where).toEqual({
+        project: { status: { in: ['EM_ANDAMENTO', 'CONCLUIDO'] } },
+      });
+    });
+
     it('projeto em andamento vem sem data', async () => {
       (prisma.user.findUnique as jest.Mock).mockResolvedValue(
         userWithProject({

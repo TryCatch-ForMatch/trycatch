@@ -63,8 +63,9 @@ Datas do ciclo do projeto:
  
 #### Regra de Exposição Pública
  
-- Apenas projetos `CONCLUIDO` podem ser exibidos no portfólio público;
-- `BUSCANDO` e `EM_ANDAMENTO` não são elegíveis.
+- Projetos `EM_ANDAMENTO` e `CONCLUIDO` aparecem no portfólio público de quem
+  assumiu stack neles (`portfolio.md`, regra 9);
+- `BUSCANDO` não é elegível, nem na resposta da API.
 #### Campo `totalValue`
  
 Coluna legada, fora do produto: o TryCatch não tem projetos remunerados

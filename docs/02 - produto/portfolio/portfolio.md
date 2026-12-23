@@ -225,7 +225,8 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
 8. Corroborações só se `showFeedback = true` **e** com as avaliações do projeto
    liberadas (seção 8 de `feedback-reputacao.md`); o selo "Avalia a equipe" só
    se `showFeedback = true` (seção 8.2 de `feedback-reputacao.md`);
-9. Projetos só se `showProjects = true` **e** status `CONCLUIDO`;
+9. Projetos só se `showProjects = true` **e** status `EM_ANDAMENTO` ou
+    `CONCLUIDO`; o projeto em `BUSCANDO` não sai nem na resposta da API;
 10. O resumo (`/portfolios`) nunca exibe email, certificados, projetos ou
     corroborações;
 11. Texto de feedback só é público se o avaliado escolheu exibi-lo (seção 7.4);
@@ -448,6 +449,7 @@ Pontos relevantes:
 - **Tecnologias "Na prática": cada skill do portfólio público com o número de projetos concluídos em que a pessoa a marcou na contribuição, ordenadas por esse número (22/12/2026, #1187).**
 - **O cartão do projeto deixa de mostrar o prazo: o projeto concluído mostra a data em que foi concluído, e o em andamento fica sem data (22/12/2026, #1148).**
 - **Cartão do projeto com o início da produção, o tamanho da equipe e as tecnologias do projeto; o projeto passa a registrar `startedAt` (22/12/2026, #1188).**
+- **Regra 9 com o que está no ar: o portfólio público mostra projetos em andamento e concluídos, e a API deixa de devolver os projetos em `BUSCANDO` (23/12/2026, #1188).**
 ---
  
 ## 15. Status e Próximos Passos

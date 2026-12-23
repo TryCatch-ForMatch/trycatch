@@ -47,6 +47,12 @@ function baseWhere(): Prisma.UserWhereInput {
   return { isActive: true, portfolioPublic: true };
 }
 
+/** Status de projeto que aparecem no portfólio público (regra 9). */
+const PUBLIC_PROJECT_STATUSES = [
+  ProjectStatus.EM_ANDAMENTO,
+  ProjectStatus.CONCLUIDO,
+];
+
 /** Nomes sem repetição, em ordem alfabética (pt-BR). */
 function uniqueSortedNames(names: string[]): string[] {
   return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -133,6 +139,9 @@ export async function getPublicPortfolio(
         },
       },
       stacksTaken: {
+        // Só projetos que saíram do papel: o projeto em BUSCANDO ainda está
+        // formando a equipe e não vai para o portfólio público, nem no JSON.
+        where: { project: { status: { in: PUBLIC_PROJECT_STATUSES } } },
         select: {
           stackId: true,
           stack: { select: { name: true } },
