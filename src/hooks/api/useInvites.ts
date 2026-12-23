@@ -13,7 +13,6 @@ export type InviteInput = {
 
 export type CreatedInvite = Pick<Invite, 'email' | 'code' | 'role'>;
 
-/** Criação fica separada para o formulário não buscar a lista sem precisar. */
 export function useCreateInvite() {
   const queryClient = useQueryClient();
 
@@ -22,8 +21,7 @@ export function useCreateInvite() {
       const response = await apiTryCatch.post('/invite', values);
       return response.data.data as CreatedInvite;
     },
-    // A resposta da criação não traz o convite completo: a lista é buscada de
-    // novo.
+
     onSuccess: () =>
       queryClient.invalidateQueries({ queryKey: queryKeys.invites }),
   });
