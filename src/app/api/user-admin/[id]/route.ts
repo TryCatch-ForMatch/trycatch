@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
 import { z } from 'zod';
 import { webUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { buildResponse, MESSAGES } from '@/constants/messages';
 import { ROLES, Role } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -15,7 +16,7 @@ const updateUserSchema = z.object({
   avatar: z.union([z.url(), z.literal('')]).nullable(),
   linkedin: z.union([webUrlSchema, z.literal('')]).optional(),
   github: z.union([webUrlSchema, z.literal('')]).optional(),
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
   role: z.enum(Object.values(ROLES) as [Role, ...Role[]]),
   skills: z.array(z.string()).optional(),
 });
