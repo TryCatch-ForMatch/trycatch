@@ -57,7 +57,7 @@ junto.
  
 - Exibe dados públicos configurados pelo titular;
 - Controle granular de visibilidade por toggles;
-- Exibe apenas projetos `CONCLUIDO`;
+- Exibe projetos concluídos e em andamento, numa seção com filtro;
 - Agrupa múltiplas stacks do mesmo projeto em um card;
 - Listagem pública resumida em `/portfolios` com busca e filtros;
 - Compartilhamento externo via URL baseada em `username`;
@@ -65,7 +65,7 @@ junto.
 - Permite configurar bio, GitHub, LinkedIn e visibilidade no dashboard privado.
 ### 4.2 O que não faz
  
-- Não exibe projetos em andamento ou em busca de equipe;
+- Não exibe projetos em busca de equipe;
 - Não exibe email no resumo público;
 - Não expõe dados com toggle desativado;
 - Não permite edição pública;
@@ -105,7 +105,7 @@ Seções, exibidas conforme os toggles:
    sem nenhum canal o botão não aparece (#1190)
 2. **Competências** — "O que as equipes reconhecem" (comportamentos, seção 7)
    e "Na prática" (tecnologias com o número de projetos, regra 22) (#1192)
-3. **Projetos Concluídos** — apenas status `CONCLUIDO`
+3. **Projetos em equipe** — concluídos e em andamento, com filtro (regra 26)
 4. **O que as equipes escreveram** — textos publicados, ver seção 7.4.1
 5. **Certificados** — do mais recente para o mais antigo pela data de conclusão
    (texto `MM/aaaa`; no mesmo mês, o cadastrado por último vem antes)
@@ -337,10 +337,11 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       desligado): o número não diz quais são os projetos.
 23. Datas no cartão do projeto (#1148): o prazo (`deadline`) é dado interno
     da equipe e nunca sai no portfólio público:
-    - projeto concluído mostra "Concluído em <mês/ano>" com a data em que
-      foi concluído (`completedAt`);
+    - projeto concluído mostra o mês em que foi concluído (`completedAt`),
+      lido como "Concluído em Mar/2026";
     - projeto concluído sem `completedAt` (projetos antigos) fica sem data;
-    - projeto em andamento fica sem data.
+    - projeto em andamento mostra desde quando está em produção (regra 24),
+      nunca o prazo.
 24. Dados do cartão do projeto (#1188): cada projeto do portfólio público
     traz, além das stacks da pessoa:
     - `startedAt`, quando a produção começou ("Desde <mês/ano>"); ausente
@@ -385,6 +386,20 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     - o e-mail termina com "Você recebeu esta mensagem porque ativou
       'Receber mensagens pelo portfólio'. Para não receber mais, desligue em
       Meu portfólio.".
+26. Projetos em equipe (#1193): os projetos concluídos e em andamento ficam
+    numa seção só, na ordem do servidor:
+    - filtro com as abas Todos, Concluídos e Em andamento, cada uma com a
+      contagem ("Concluídos (3)") e navegável pelo teclado. Aba sem projeto
+      não aparece; com um status só, o filtro não aparece, porque as abas
+      repetiriam a mesma lista;
+    - cartão: status em texto ("Concluído" ou "Em andamento"), a data
+      ("Mar/2026", de `completedAt`, no concluído; "Desde Jan/2026", de
+      `startedAt`, no em andamento; sem data quando não houver), nome,
+      descrição, "Atuação:" com as stacks da pessoa, as tecnologias do
+      projeto, "Equipe: N pessoas" e os links (regra 17);
+    - o mês é o de Brasília, para o servidor e o navegador mostrarem o
+      mesmo;
+    - sem projeto (ou com `showProjects` desligado), a seção não aparece.
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -417,7 +432,7 @@ de maior risco de dano involuntário.
 Riscos mitigados:
  
 - Controle granular de visibilidade;
-- Apenas projetos concluídos;
+- Apenas projetos concluídos ou em andamento, nunca em busca de equipe;
 - 404 uniforme impede detectar existência de conta;
 - Sem sinal negativo público;
 - Duplo denominador dificulta conluio;
@@ -437,7 +452,7 @@ Riscos mitigados:
  
 - `id` interno na URL pública;
 - Exposição de dados pessoais sem consentimento;
-- Exposição de projetos em andamento;
+- Exposição de projetos em busca de equipe;
 - `console.*` em runtime;
 - 403 para portfólio privado (substituído por 404);
 - Agrupamento de projetos no frontend;
@@ -460,7 +475,7 @@ Pontos relevantes:
 - `/portfolio/{username}` é Server Component chamando `getPublicPortfolio()`;
 - `/dashboard/portfolio` separa server wrapper de client component;
 - Formulário privado usa React Hook Form + Zod com `usePortfolioSettings`;
-- Filtro `ProjectStatus.CONCLUIDO` na query Prisma;
+- Filtro de status (`EM_ANDAMENTO` e `CONCLUIDO`) na query Prisma;
 - Resposta pública retorna projetos já agrupados por `projectId`;
 - Agregação de corroborações por eixo no backend, sem N mínimo (`getCorroborations`).
 ---
@@ -497,6 +512,7 @@ Pontos relevantes:
 - **Cartão do projeto com o início da produção, o tamanho da equipe e as tecnologias do projeto; o projeto passa a registrar `startedAt` (22/12/2026, #1188).**
 - **Regra 9 com o que está no ar: o portfólio público mostra projetos em andamento e concluídos, e a API deixa de devolver os projetos em `BUSCANDO` (23/12/2026, #1188).**
 - **Seção Competências no portfólio público, com os comportamentos ("O que as equipes reconhecem", etiqueta "Avaliação por pares") e as tecnologias com o número de projetos ("Na prática"); os textos publicados ficam numa seção própria, "O que as equipes escreveram", depois dos projetos (24/12/2026, #1192).**
+- **Projetos concluídos e em andamento numa seção só, "Projetos em equipe", com filtro por status e o cartão novo (24/12/2026, #1193).**
 - **Mensagem pelo portfólio para o e-mail do cadastro, sem mostrar o endereço: toggle próprio desligado por padrão, envio sem login, limites por IP e por pessoa e teto diário que protege a cota do Resend; a mensagem não é guardada (24/12/2026, #1210).**
 ---
  
