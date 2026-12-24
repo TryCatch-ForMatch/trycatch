@@ -119,6 +119,9 @@ model Project {
   // equipe se avaliar — `updatedAt` não serve, porque muda a cada edição.
   // Ver seção 8 do documento de feedback.
   completedAt      DateTime?
+  // Quando a produção começou: a passagem de BUSCANDO para EM_ANDAMENTO
+  // (#1188). Projetos que começaram antes desta coluna ficam com `null`.
+  startedAt        DateTime?
   feedbacks        Feedback[]
   feedbackReports  FeedbackReport[]
   feedbackReleases FeedbackRelease[]

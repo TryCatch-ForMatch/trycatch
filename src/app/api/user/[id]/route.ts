@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkAuth } from '@/lib/check-auth';
 import { z } from 'zod';
 import { webUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
@@ -21,7 +22,7 @@ const updateUserSchema = z.object({
   avatar: z.union([z.url(), z.literal('')]).nullable(),
   linkedin: z.union([webUrlSchema.optional(), z.literal('')]),
   github: z.union([webUrlSchema.optional(), z.literal('')]),
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
 });
 
 // Início comum do GET e do DELETE: sessão ativa, id válido e acesso só da

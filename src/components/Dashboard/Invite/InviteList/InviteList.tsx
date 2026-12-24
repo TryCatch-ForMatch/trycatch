@@ -1,16 +1,15 @@
 'use client';
 
 import { ConfirmModal } from '@/components/ui/modal';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { InputField } from '@/components/ui/input-field';
 import { Check, Pencil, Trash, X } from 'lucide-react';
 import { toast } from 'sonner';
-import { Invite } from '@/types/interface/invite';
+import type { Invite } from '@/types/interface/invite';
 import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 import { CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -22,6 +21,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getRoleLabel, ROLE_OPTIONS } from '@/lib/role-labels';
+import { useInvites } from '@/hooks/api/useInvites';
 
 const editInviteSchema = z.object({
   email: z.email('Email inválido'),
@@ -31,8 +31,8 @@ const editInviteSchema = z.object({
 type EditInviteForm = z.infer<typeof editInviteSchema>;
 
 export function InviteList() {
-  const [invites, setInvites] = useState<Invite[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { invites, isLoading, error, updateInvite, deleteInvite } =
+    useInvites();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
@@ -47,22 +47,6 @@ export function InviteList() {
     defaultValues: { email: '', role: 'USER' },
   });
 
-  const fetchInvites = async () => {
-    setLoading(true);
-    try {
-      const res = await apiTryCatch.get('/invite');
-      setInvites(res.data ?? []);
-    } catch (error) {
-      toast.error(getApiErrorMessage(error, 'Erro ao carregar convites.'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchInvites();
-  }, []);
-
   const handleEdit = (invite: Invite) => {
     setEditingId(invite.id);
     reset({ email: invite.email, role: invite.role });
@@ -76,17 +60,7 @@ export function InviteList() {
   const onSaveEdit = async (data: EditInviteForm) => {
     if (!editingId) return;
     try {
-      const res = await apiTryCatch.patch(`/invite/${editingId}`, {
-        email: data.email,
-        role: data.role,
-      });
-
-      setInvites((prev) =>
-        prev.map((inv) =>
-          inv.id === editingId ? { ...inv, ...res.data } : inv
-        )
-      );
-
+      await updateInvite(editingId, { email: data.email, role: data.role });
       setEditingId(null);
       reset({ email: '' });
       toast.success('Convite atualizado com sucesso!');
@@ -101,8 +75,7 @@ export function InviteList() {
     setPendingDeleteId(null);
 
     try {
-      await apiTryCatch.delete(`/invite/${id}`);
-      setInvites((prev) => prev.filter((i) => i.id !== id));
+      await deleteInvite(id);
       toast.success('Convite deletado com sucesso!');
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao deletar convite.'));
@@ -114,13 +87,19 @@ export function InviteList() {
       <div className="space-y-4 p-6">
         <h2 className="text-xl font-semibold">Lista de Convites</h2>
 
-        {loading && (
+        {isLoading && (
           <p className="text-sm text-muted-foreground">
             Carregando convites...
           </p>
         )}
 
-        {!loading && invites.length === 0 && (
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {getApiErrorMessage(error, 'Erro ao carregar convites.')}
+          </p>
+        )}
+
+        {!isLoading && !error && invites.length === 0 && (
           <p className="text-sm text-muted-foreground">
             Nenhum convite encontrado.
           </p>

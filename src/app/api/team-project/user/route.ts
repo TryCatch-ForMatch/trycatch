@@ -153,10 +153,12 @@ export async function PATCH(request: NextRequest) {
       // `completedAt`, que abre a janela de 14 dias do feedback (seção 8).
       const { count } = await tx.project.updateMany({
         where: { id: projectId, status: transition.from },
+        // Iniciar a produção grava `startedAt` (#1188); concluir grava
+        // `completedAt`.
         data:
           status === ProjectStatus.CONCLUIDO
             ? { status, completedAt: new Date() }
-            : { status },
+            : { status, startedAt: new Date() },
       });
 
       if (count === 0) {

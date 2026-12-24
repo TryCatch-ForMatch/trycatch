@@ -330,15 +330,19 @@ describe('PUT /api/team-project/[id]', () => {
     expect(data).not.toHaveProperty('completedAt');
   });
 
-  it('responde com o status gravado depois do recálculo', async () => {
+  it('responde com o status e a data de início gravados depois do recálculo', async () => {
     (prisma.project.findUnique as jest.Mock)
       .mockResolvedValueOnce(
         existingProject({ status: ProjectStatus.BUSCANDO })
       )
-      .mockResolvedValueOnce({ status: ProjectStatus.EM_ANDAMENTO });
+      .mockResolvedValueOnce({
+        status: ProjectStatus.EM_ANDAMENTO,
+        startedAt: new Date('2026-12-22T15:00:00.000Z'),
+      });
     (prisma.project.update as jest.Mock).mockResolvedValue({
       id: projectId,
       status: ProjectStatus.BUSCANDO,
+      startedAt: null,
     });
 
     const response = (await PUT(createRequest(validPayload), createContext()))!;
@@ -347,6 +351,8 @@ describe('PUT /api/team-project/[id]', () => {
     expect(response.status).toBe(200);
     expect(checkProjectStatus).toHaveBeenCalledWith(projectId);
     expect(body.status).toBe(ProjectStatus.EM_ANDAMENTO);
+    // A promoção grava `startedAt` (#1188): a resposta traz a data gravada.
+    expect(body.startedAt).toBe('2026-12-22T15:00:00.000Z');
   });
 
   it.each([

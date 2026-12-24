@@ -52,13 +52,15 @@ export function PortfolioProjectsSection({
 
             <PortfolioProjectLinks project={project} />
 
-            <p className="text-[11px] text-muted-foreground">
-              Concluído em{' '}
-              {new Date(project.deadline).toLocaleDateString('pt-BR', {
-                month: 'short',
-                year: 'numeric',
-              })}
-            </p>
+            {project.completedAt && (
+              <p className="text-[11px] text-muted-foreground">
+                Concluído em{' '}
+                {new Date(project.completedAt).toLocaleDateString('pt-BR', {
+                  month: 'short',
+                  year: 'numeric',
+                })}
+              </p>
+            )}
           </div>
         ))}
       </div>

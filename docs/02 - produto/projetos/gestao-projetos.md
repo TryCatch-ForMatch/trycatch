@@ -133,6 +133,10 @@ trabalhar antes de estar completa.
     assumida.
 -   Em EM_ANDAMENTO, o projeto não volta sozinho para BUSCANDO: sair de uma
     stack ou adicionar uma nova não desfaz o início da produção.
+-   A data de início da produção (`startedAt`) é gravada na passagem de
+    BUSCANDO para EM_ANDAMENTO, pelo botão ou pelo recálculo automático. O
+    portfólio público mostra "Desde <mês/ano>" com ela (#1188). Projetos que
+    começaram antes de 22/12/2026 ficam sem a data.
 -   As stacks vagas continuam abertas: outras pessoas podem assumi-las durante
     a produção, e o ADMIN pode designá-las.
 
@@ -316,3 +320,5 @@ do projeto.
 18/12/2026: seção 6.2 — projeto concluído não muda as vagas pela edição e não pode ser excluído, nem pelo ADMIN (#985).
 
 18/12/2026: seção 6.2 — projeto sem stacks não vai sozinho para EM_ANDAMENTO, e a criação e a edição exigem pelo menos uma stack (#1112).
+
+22/12/2026: seção 6.2 — o início da produção grava a data `startedAt`, usada no cartão do projeto no portfólio (#1188).

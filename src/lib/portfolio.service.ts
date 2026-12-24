@@ -47,6 +47,17 @@ function baseWhere(): Prisma.UserWhereInput {
   return { isActive: true, portfolioPublic: true };
 }
 
+/** Status de projeto que aparecem no portfólio público (regra 9). */
+const PUBLIC_PROJECT_STATUSES = [
+  ProjectStatus.EM_ANDAMENTO,
+  ProjectStatus.CONCLUIDO,
+];
+
+/** Nomes sem repetição, em ordem alfabética (pt-BR). */
+function uniqueSortedNames(names: string[]): string[] {
+  return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
 type SkillRow = { id: string; name: string; iconUrl: string | null };
 
 type ContributionForCount = {
@@ -128,6 +139,9 @@ export async function getPublicPortfolio(
         },
       },
       stacksTaken: {
+        // Só projetos que saíram do papel: o projeto em BUSCANDO ainda está
+        // formando a equipe e não vai para o portfólio público, nem no JSON.
+        where: { project: { status: { in: PUBLIC_PROJECT_STATUSES } } },
         select: {
           stackId: true,
           stack: { select: { name: true } },
@@ -136,10 +150,15 @@ export async function getPublicPortfolio(
               id: true,
               name: true,
               description: true,
-              deadline: true,
+              completedAt: true,
+              startedAt: true,
               status: true,
               github: true,
               siteUrl: true,
+              // Dados do cartão do projeto (#1188): quem está na equipe, para
+              // contar pessoas distintas, e as tecnologias do projeto.
+              stacksTaken: { select: { userId: true } },
+              skills: { select: { skill: { select: { name: true } } } },
             },
           },
         },
@@ -205,12 +224,24 @@ export async function getPublicPortfolio(
         projectId: st.project.id,
         projectName: st.project.name,
         description: st.project.description,
-        deadline: st.project.deadline.toISOString(),
+        // Só a data de conclusão sai: o prazo é dado interno da equipe
+        // (#1148). Sem `completedAt` (projetos antigos), sem data.
+        ...(st.project.status === ProjectStatus.CONCLUIDO &&
+        st.project.completedAt
+          ? { completedAt: st.project.completedAt.toISOString() }
+          : {}),
+        // Quando a produção começou (#1188). Sem a data (projetos antigos),
+        // sem "Desde".
+        ...(st.project.startedAt
+          ? { startedAt: st.project.startedAt.toISOString() }
+          : {}),
         status: st.project.status,
         // Links que a dona do projeto cadastrou (#1146).
         github: st.project.github,
         siteUrl: st.project.siteUrl,
         stacks: [{ stackId: st.stackId, stackName: st.stack.name }],
+        teamSize: new Set(st.project.stacksTaken.map((t) => t.userId)).size,
+        skills: uniqueSortedNames(st.project.skills.map((ps) => ps.skill.name)),
       });
     }
   }

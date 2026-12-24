@@ -2,6 +2,7 @@ import { checkAuth } from '@/lib/check-auth';
 import { prisma } from '@/lib/prisma';
 import { z } from 'zod';
 import { webUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { NextResponse, NextRequest } from 'next/server';
 import { hash } from 'bcryptjs';
 import { buildResponse, MESSAGES } from '@/constants/messages';
@@ -15,7 +16,7 @@ const adminCreateUserSchema = z.object({
   avatar: z.union([z.url(), z.literal('')]).nullable(),
   linkedin: z.union([webUrlSchema, z.literal(''), z.null()]).optional(),
   github: z.union([webUrlSchema, z.literal(''), z.null()]).optional(),
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
   role: z.enum(Object.values(ROLES) as [Role, ...Role[]]),
   skills: z.array(z.string()).optional(),
 });

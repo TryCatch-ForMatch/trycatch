@@ -44,8 +44,21 @@ export interface PortfolioProject {
   projectId: string;
   projectName: string;
   description: string;
-  deadline: string;
   status?: ProjectStatus;
+  /**
+   * Quando o projeto foi concluído (#1148). Só em projeto `CONCLUIDO` com a
+   * data registrada; o prazo (`deadline`) nunca sai no portfólio público.
+   */
+  completedAt?: string;
+  /**
+   * Quando a produção começou (#1188): "Desde <mês/ano>" no cartão. Ausente
+   * nos projetos que começaram antes de a data ser registrada.
+   */
+  startedAt?: string;
+  /** Pessoas distintas com stack assumida no projeto (#1188). */
+  teamSize: number;
+  /** Tecnologias do projeto, sem repetição e em ordem alfabética (#1188). */
+  skills: string[];
   /** Repositório do projeto. */
   github?: string | null;
   /** Link do projeto publicado (deploy). */

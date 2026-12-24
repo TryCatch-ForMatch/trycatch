@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { useCreateInvite } from '@/hooks/api/useInvites';
 import { ROLE_OPTIONS } from '@/lib/role-labels';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,7 +26,7 @@ const inviteSchema = z.object({
 type InviteSchema = z.infer<typeof inviteSchema>;
 
 export function InviteForm() {
-  const [loading, setLoading] = useState(false);
+  const { createInvite, isCreating } = useCreateInvite();
   const [inviteCode, setInviteCode] = useState<string | null>(null);
 
   const form = useForm<InviteSchema>({
@@ -49,26 +49,14 @@ export function InviteForm() {
   const role = watch('role');
 
   const onSubmit = async (data: InviteSchema) => {
-    setLoading(true);
-
     try {
-      const response = await apiTryCatch.post('/invite', data);
-      const result = response.data;
-
-      if (response.status === 201) {
-        const code = result.data.code;
-
-        setInviteCode(code); // salva o código ao criar
-        toast.success('Código de convite gerado!');
-        reset();
-      } else {
-        toast.error(result.error || 'Erro ao criar convite.');
-      }
+      const invite = await createInvite(data);
+      setInviteCode(invite.code);
+      toast.success('Código de convite gerado!');
+      reset();
     } catch (error) {
       console.error('Erro ao enviar convite:', error);
       toast.error('Erro na requisição. Tente novamente.');
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -121,8 +109,8 @@ export function InviteForm() {
           )}
         </div>
 
-        <Button type="submit" disabled={loading} className="w-full">
-          {loading ? 'Enviando...' : 'Criar Convite'}
+        <Button type="submit" disabled={isCreating} className="w-full">
+          {isCreating ? 'Enviando...' : 'Criar Convite'}
         </Button>
       </form>
 

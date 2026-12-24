@@ -251,6 +251,25 @@ etiqueta é adicionada depois. Ele:
 Sem o `PROJECT_TOKEN`, ou com ele vencido, o run mostra um aviso e o
 card entra no board sem coluna. A issue continua indo para o épico.
 
+### 5.8 Board (workflow separado)
+
+O workflow `.github/workflows/board.yml` usa o secret `PROJECT_TOKEN`
+(seção 13) e faz duas coisas:
+
+-   **Quando alguém atribui uma issue:** move o card de **Ready** para
+    **In Progress**. Cards em qualquer outra coluna não saem do lugar. Em
+    **Backlog** ficam os épicos, que não devem sair de lá.
+-   **De segunda a sexta, às 7h47 (horário de Brasília):** coloca a etiqueta
+    `bloqueada` nas issues abertas com o card em **Blocked** e tira das que
+    saíram. Issues fechadas não são alteradas.
+    A triagem diária usa essa etiqueta para não atribuir uma issue bloqueada.
+
+A etiqueta segue o board: para bloquear ou liberar uma issue, mova o card, e
+não a etiqueta. Para atualizar na hora, use *Actions → Board → Run workflow*.
+
+Se o `PROJECT_TOKEN` faltar ou estiver vencido, ou se a coluna **Blocked**
+mudar de nome, o run falha e as etiquetas ficam como estavam.
+
 ------------------------------------------------------------------------
 
 ## 6. Validação local antes de abrir PR
@@ -453,7 +472,7 @@ colados em issues, PRs ou conversas.
 | Secret | Usado por | Onde é gerado | Permissões | Vence em |
 |---|---|---|---|---|
 | `SONAR_TOKEN` | `sonarcloud.yml` | SonarCloud (seção 5.5) | Análise do projeto | — |
-| `PROJECT_TOKEN` | `sugestao.yml` | GitHub, fine-grained token com dono **TryCatch-ForMatch** | Organização: só **Projects: Read and write** | **17/12/2027** |
+| `PROJECT_TOKEN` | `sugestao.yml`, `board.yml` | GitHub, fine-grained token com dono **TryCatch-ForMatch** | Organização: só **Projects: Read and write** | **17/12/2027** |
 
 **Renovar o `PROJECT_TOKEN`** (o GitHub avisa por e-mail alguns dias
 antes do vencimento):
