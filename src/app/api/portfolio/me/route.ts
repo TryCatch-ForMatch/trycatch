@@ -12,6 +12,7 @@ import {
   workModesSchema,
 } from '@/lib/validations/opportunities.schema';
 import { usernameSchema } from '@/lib/validations/username.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { Prisma, type WorkMode } from '@prisma/client';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { listMyContributions } from '@/lib/project-contribution.service';
@@ -25,7 +26,7 @@ class UsernameTakenError extends Error {}
 
 const updatePortfolioSchema = z.object({
   userName: usernameSchema.optional(),
-  bio: z.string().max(500, 'Máximo 500 caracteres').optional(),
+  bio: bioSchema.optional(),
   avatar: z.url().optional(),
   github: optionalWebUrlSchema,
   linkedin: optionalWebUrlSchema,
