@@ -340,6 +340,42 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       projeto (quem tem duas stacks conta uma vez);
     - `skills`, os nomes das tecnologias do projeto, sem repetição e em
       ordem alfabética.
+25. Mensagem pelo portfólio (#1207, #1208, #1209): quem visita pode escrever
+    para a pessoa sem ver o e-mail dela:
+    - receber mensagens é escolha da pessoa: o toggle "Receber mensagens
+      pelo portfólio" (`acceptMessages`) vem desligado e é independente do
+      `showEmail`;
+    - qualquer visitante pode enviar, sem login, pelo diálogo "Entre em
+      contato". A mensagem só é enviada se o portfólio é público, a conta
+      está ativa e o toggle está ligado; nos outros casos, 404 sem motivo,
+      como na regra do portfólio privado;
+    - ligar o toggle não expõe o e-mail: o portfólio público devolve
+      `acceptsMessages: true`, e o endereço só aparece se a pessoa também
+      ligar o `showEmail` (regra 4). Com `acceptsMessages`, o botão "Entre
+      em contato" aparece mesmo sem outro canal;
+    - a mensagem vai para o e-mail do cadastro, com o remetente da
+      plataforma e `Reply-To` para quem escreveu: a resposta sai do e-mail
+      da própria pessoa, e só então quem escreveu conhece o endereço;
+    - campos: nome até 80 caracteres, e-mail válido e mensagem de 20 a 2000
+      caracteres, texto simples. Um campo escondido contra robôs, quando
+      preenchido, recebe a resposta de sucesso sem nenhum envio;
+    - limites: até 3 mensagens por hora do mesmo IP e até 20 por dia para
+      a mesma pessoa; acima disso, 429 com mensagem clara;
+    - teto de 30 mensagens por dia (dia UTC) somando todos os portfólios,
+      numa constante. O plano gratuito do Resend envia 100 e-mails por dia
+      para a conta inteira, e convites e redefinição de senha usam a mesma
+      cota. Atingido o teto, 429 com "Não foi possível enviar hoje. Tente
+      amanhã.";
+    - a plataforma não guarda a mensagem nem o e-mail de quem escreveu. Para
+      os limites, fica só um registro do envio (destinatária, hash do IP com
+      segredo do servidor e data), apagado depois de 30 dias. Quando a
+      conta da destinatária é excluída, o registro perde o vínculo com ela
+      e continua até completar os 30 dias, contando para o limite por IP e
+      para o teto diário. O log registra o envio sem o conteúdo e sem os
+      e-mails;
+    - o e-mail termina com "Você recebeu esta mensagem porque ativou
+      'Receber mensagens pelo portfólio'. Para não receber mais, desligue em
+      Meu portfólio.".
 Todas aplicadas no backend e testáveis.
  
 ---
@@ -354,6 +390,7 @@ Todas aplicadas no backend e testáveis.
 |---|---|
 | Título profissional | Aparece no cabeçalho quando preenchido |
 | Email | `showEmail`; nunca no resumo |
+| Mensagem pelo portfólio | `acceptMessages`; enviar mensagem não expõe o e-mail da pessoa (ele só aparece com `showEmail`), e a mensagem não é guardada (regra 25) |
 | GitHub / LinkedIn | `showGithub` / `showLinkedin` |
 | Corroborações | `showFeedback` + avaliações liberadas; avaliador sempre anônimo |
 | Texto de feedback | Escolha do avaliado, texto a texto; autor sempre anônimo |
@@ -450,6 +487,7 @@ Pontos relevantes:
 - **O cartão do projeto deixa de mostrar o prazo: o projeto concluído mostra a data em que foi concluído, e o em andamento fica sem data (22/12/2026, #1148).**
 - **Cartão do projeto com o início da produção, o tamanho da equipe e as tecnologias do projeto; o projeto passa a registrar `startedAt` (22/12/2026, #1188).**
 - **Regra 9 com o que está no ar: o portfólio público mostra projetos em andamento e concluídos, e a API deixa de devolver os projetos em `BUSCANDO` (23/12/2026, #1188).**
+- **Mensagem pelo portfólio para o e-mail do cadastro, sem mostrar o endereço: toggle próprio desligado por padrão, envio sem login, limites por IP e por pessoa e teto diário que protege a cota do Resend; a mensagem não é guardada (24/12/2026, #1210).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -474,6 +512,7 @@ Pontos relevantes:
 ### Pendente
  
 - ⚪ Selo "Avalia a equipe" na seção de feedback (#1075, #1076)
+- ⚪ Mensagem pelo portfólio, regra 25 (#1207, #1208, #1209)
 - ⚪ Versão interna ampliada para formação de equipes
 - ⚪ Revisão de padronização visual
  

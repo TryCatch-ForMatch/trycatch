@@ -54,6 +54,7 @@ Fora de escopo:
 | **Reputação** | **corroborações e feedback escrito recebidos** | **Terceiros** | **Alta** |
 | Acesso e auditoria | logs estruturados com identificadores | Sistema | Média |
 | Convites | e-mail, quem convidou, data de uso | Titular e ADMIN | Média |
+| Mensagem pelo portfólio | nome, e-mail e mensagem de quem escreve, repassados ao e-mail de quem recebe e nunca guardados; registro do envio com a destinatária, o hash do IP de quem escreveu e a data | Visitante e Sistema | Média (o hash do IP com segredo continua dado pessoal: é pseudonimizado, não anonimizado) |
  
 **A categoria de reputação recebe tratamento diferenciado ao longo deste
 documento** porque combina três características que nenhuma outra reúne: é
@@ -72,6 +73,8 @@ ter efeito sobre oportunidades profissionais.
 | Feedback e corroborações | Legítimo interesse, com salvaguardas descritas na seção 6 |
 | Logs e auditoria | Legítimo interesse (segurança e rastreabilidade) |
 | E-mails transacionais | Execução de contrato |
+| Mensagem pelo portfólio: envio ao e-mail de quem recebe | Consentimento de quem recebe, que liga "Receber mensagens pelo portfólio" e pode desligar a qualquer momento |
+| Mensagem pelo portfólio: registro do envio com hash do IP | Legítimo interesse (impedir abuso e proteger a cota de e-mails da plataforma), só para os limites de envio e por 30 dias |
  
 > ⚠️ A base de legítimo interesse para feedback é a que mais exige validação
 > jurídica. Ela pressupõe: finalidade legítima e informada, mínimo necessário,
@@ -157,7 +160,7 @@ por ADMIN.
 | `password` | Substituída por hash de valor aleatório | Impede o acesso à conta |
 | `bio`, `headline`, `avatar`, `github`, `linkedin`, `location` | Removidos | Dados pessoais |
 | `openToWork`, `workModes` | Desligado e lista esvaziada | Dizem o que a pessoa procura; nada permanece público |
-| `portfolioPublic` e opções de exibição (`show*`) | Desligados | Nada permanece público |
+| `portfolioPublic`, `acceptMessages` e opções de exibição (`show*`) | Desligados | Nada permanece público, e a conta deixa de receber mensagens |
 | `isActive` | `false` | Marca a conta como removida |
 | `role`, `createdAt` | Mantidos | Não identificam a pessoa; usados em métricas agregadas |
 | Imagem do avatar no serviço de imagens | Apagada | O arquivo continuaria acessível pela URL |
@@ -168,6 +171,7 @@ por ADMIN.
 | E-mail nos convites recebidos (`Invite.email`) | Anonimizado | Dado pessoal; evita conflito de duplicidade se a pessoa for convidada de novo |
 | Nome e e-mail no pedido de convite (`InviteRequest`) | Anonimizados | Dado pessoal; o e-mail é único, e um novo pedido da mesma pessoa daria conflito |
 | E-mail nos tokens de redefinição de senha (`PasswordResetToken`) | Anonimizado | Dado pessoal; o token não tem valor de histórico |
+| Registros de envio de mensagem pelo portfólio em que a pessoa é a destinatária | Vínculo com a pessoa removido; o registro continua até completar os 30 dias | Sem a destinatária, sobram o hash do IP e a data, que ainda sustentam o limite por IP e o teto diário; apagá-los liberaria novos envios antes da hora |
  
 ### 6.4 Por que a autoria não pode simplesmente ser apagada junto
  
@@ -254,6 +258,8 @@ expectativa de privacidade que depois seja quebrada.
 | Logs estruturados | 6 meses (decidido em 02/11/2026) |
 | Convites usados | Mantidos para auditoria; e-mail anonimizado na exclusão da conta (6.3.2) |
 | InviteRequest rejeitada | 6 meses após a recusa (decidido em 02/11/2026) |
+| Mensagem pelo portfólio (conteúdo, nome e e-mail de quem escreve) | Não guardada: repassada ao e-mail de quem recebe |
+| Registro de envio de mensagem pelo portfólio | 30 dias (decidido em 24/12/2026) |
  
 ---
  
@@ -352,4 +358,5 @@ Alinhado a:
 | v2.4 | Seção 6.8: publicação de texto passa a ser decisão só do avaliado, com aviso prévio a quem escreve (#988, 08/12/2026) |
 | v2.5 | Localização do portfólio (cidade e estado, ou país) incluída como dado pessoal; título profissional, disponibilidade para oportunidades e formato de trabalho no perfil profissional; todos removidos na anonimização (#1186, 21/12/2026) |
 | v2.6 | Contribuição em cada projeto (texto e tecnologias marcadas) no perfil profissional; excluída na anonimização (#1189, 22/12/2026) |
+| v2.7 | Mensagem pelo portfólio: conteúdo e e-mail de quem escreve não são guardados; envio por consentimento de quem recebe; registro com hash do IP por legítimo interesse, apagado em 30 dias; toggle desligado na anonimização, e os registros perdem o vínculo com a destinatária e ficam até os 30 dias (#1210, 24/12/2026) |
 | v2.5 | Seção 9: rotas que expunham e-mail e cadastro de outras pessoas corrigidas; `PUBLIC_USER_SELECT` como padrão (11/12/2026) |
