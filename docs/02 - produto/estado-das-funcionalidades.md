@@ -77,7 +77,7 @@ Ele existe porque os documentos de produto descrevem como cada funcionalidade
 | 3 | Migration do modelo v2 | ✅ Concluída (PR #723) |
 | 4 | Rotas de feedback v2 | 🟡 Envio da avaliação (#912), pendências (#913), registro de denúncia (#916) e recebidas com publicação de texto (#914) e agregação das corroborações (#915) prontos; faltam a liberação automática ao fim do prazo (#1066) e a apuração das denúncias (#952) |
 | 5 | Tela `/dashboard/feedbacks` | ✅ Abas Pendentes (#918) e Recebidos (#919), com acesso pelo aviso e pelo card "Reconhecimentos" do painel (#973, #1163) |
-| 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) e textos publicados na seção "Feedback recebido" (#915, #920, #994); sem mínimo de pessoas; sem comportamento liberado, a seção some inteira (#983) |
+| 6 | Bloco de corroborações no portfólio | ✅ Comportamentos (pessoas · projetos) em Competências (#1192) e textos publicados em "O que as equipes escreveram" (#915, #920, #994); sem mínimo de pessoas; sem comportamento liberado, nem os comportamentos nem os textos aparecem (#983) |
 | 7 | Dashboard do membro (parcial) | 🟡 Bloco de projetos (#315), aviso de avaliações pendentes (#973), card "Meu portfólio" (#1162) e card "Reconhecimentos" (#1163), prontos; perfil e primeiros passos não dependem do feedback |
 | 8 | Anonimização na exclusão de conta | ⛔ Regra decidida (seção 5); falta implementar |
 | 9 | FAQ | ⛔ Depende de as regras estarem estáveis |
@@ -99,7 +99,8 @@ O que já existe:
 ✅ GET      /api/feedback e /[id]      só ADMIN: devolvem a autoria
 ✅ GET      /api/dashboard/feedbacks   agregação para o painel
 ✅ /dashboard/feedbacks               abas Pendentes (#918) e Recebidos (#919), com publicação e denúncia
-✅ PortfolioFeedbackSection            comportamentos (pessoas · projetos, sem mínimo) e textos publicados, sem autoria; sem comportamento, nada (#915, #920, #994, #983)
+✅ PortfolioCompetenciesSection        comportamentos (pessoas · projetos, sem mínimo) e tecnologias com o número de projetos (#1192)
+✅ PortfolioFeedbackSection            textos publicados, sem autoria; sem comportamento, nada (#915, #920, #994, #983)
 ✅ Modelo v2 no schema.prisma          corroborações por eixo (PR #723)
 ✅ Project.status = CONCLUIDO          alcançável pelo encerramento manual (PR #708)
 ```
@@ -329,3 +330,4 @@ documento de produto novo; ao descobrir divergência.
 | 18/12/2026 | Projetos em equipe: projeto sem stacks não vai sozinho para Em produção, e a criação e a edição exigem pelo menos uma stack (#1112) |
 | 20/12/2026 | Dashboard do membro: card "Reconhecimentos" no lugar do cartão "Feedbacks" (#1163) |
 | 21/12/2026 | Portfólio público passa a 🟢 com a edição do `username` em Meu portfólio (#618) |
+| 24/12/2026 | Portfólio público: seção Competências com os comportamentos e as tecnologias "Na prática"; os textos publicados em seção própria (#1192) |

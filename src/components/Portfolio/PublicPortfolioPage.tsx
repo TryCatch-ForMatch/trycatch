@@ -1,6 +1,6 @@
 import type { PortfolioPublicResponse } from '@/types/portfolio.types';
 import { PortfolioHeaderSection } from './sections/PortfolioHeaderSection';
-import { PortfolioSkillsSection } from './sections/PortfolioSkillsSection';
+import { PortfolioCompetenciesSection } from './sections/PortfolioCompetenciesSection';
 import { PortfolioProjectsSection } from './sections/PortfolioProjectsSection';
 import { PortfolioProjectSectionInProgress } from './sections/PortfolioProjectSectionInProgress';
 import { PortfolioCertificatesSection } from './sections/PortfolioCertificatesSection';
@@ -12,16 +12,15 @@ interface PublicPortfolioPageProps {
 
 /**
  * Portfólio público (épico #1184). Ordem do design: cabeçalho,
- * competências, projetos, depoimentos e certificados. Enquanto as seções
- * novas não chegam, as atuais ocupam o lugar delas: tecnologias no lugar de
- * competências (#1192) e o feedback no lugar de depoimentos (#1195).
+ * competências, projetos, depoimentos e certificados. Enquanto a seção de
+ * depoimentos não chega, os textos de feedback ocupam o lugar dela (#1195).
  */
 export function PublicPortfolioPage({ data }: PublicPortfolioPageProps) {
   return (
     <main className="min-h-screen bg-background">
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
         <PortfolioHeaderSection data={data} />
-        <PortfolioSkillsSection data={data} />
+        <PortfolioCompetenciesSection data={data} />
         <PortfolioProjectSectionInProgress data={data} />
         <PortfolioProjectsSection data={data} />
         <PortfolioFeedbackSection data={data} />
