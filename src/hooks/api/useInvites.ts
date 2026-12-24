@@ -25,7 +25,7 @@ export function useCreateInvite() {
     onSuccess: async () => {
       // Uma busca já pendente é anterior à criação: sem cancelar, o invalidate a reaproveita.
       await queryClient.cancelQueries({ queryKey: queryKeys.invites });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.invites });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.invites });
     },
   });
 
