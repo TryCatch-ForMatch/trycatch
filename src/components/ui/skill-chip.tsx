@@ -12,7 +12,7 @@ export function SkillChip({ name, iconUrl }: SkillChipProps) {
       variant="secondary"
       className="gap-1.5 rounded-full border-border/50 font-normal"
     >
-      {iconUrl && <SkillIcon src={iconUrl} name={name} />}
+      {iconUrl && <SkillIcon src={iconUrl} name={name} decorative />}
       {name}
     </Badge>
   );
