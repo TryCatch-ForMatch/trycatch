@@ -66,7 +66,7 @@ export default function RegisterForm() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center">
+    <div className="flex min-h-screen items-center justify-center px-4">
       <Card className="w-full max-w-md gap-4 px-4 py-8">
         <h1 className="mx-auto text-2xl font-bold text-primary-default">
           Validar Convite
