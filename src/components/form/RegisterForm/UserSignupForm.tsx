@@ -8,6 +8,7 @@ import { Loader2 } from 'lucide-react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { toast } from 'sonner';
 import { InputField } from '@/components/ui/input-field';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,7 @@ const schema = z.object({
   linkedin: optionalWebUrlSchema,
   github: optionalWebUrlSchema,
   avatar: z.string(),
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
   inviteCode: z.string().min(1, 'Código do convite é obrigatório'),
 });
 

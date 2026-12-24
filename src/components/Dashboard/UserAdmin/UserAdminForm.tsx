@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { Input } from '@/components/ui/input';
@@ -40,7 +41,7 @@ const userAdminSchema = z.object({
   password: z.string().min(6, 'A senha deve ter pelo menos 6 caracteres'),
   linkedin: optionalWebUrlSchema,
   github: optionalWebUrlSchema,
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
   role: z.enum(Object.values(ROLES) as [Role, ...Role[]]),
   skills: z.array(z.string()).optional(),
 });
@@ -298,6 +299,9 @@ export function UserAdminForm() {
           <div className="space-y-1">
             <Label>Bio</Label>
             <Textarea {...register('bio')} />
+            {errors.bio && (
+              <p className="text-sm text-destructive">{errors.bio.message}</p>
+            )}
           </div>
 
           <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-2">

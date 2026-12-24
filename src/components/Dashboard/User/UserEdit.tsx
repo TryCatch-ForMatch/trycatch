@@ -7,6 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { User } from '@/types/interface/user';
 import { z } from 'zod';
 import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 
 import { Input } from '@/components/ui/input';
 import { InputField } from '@/components/ui/input-field';
@@ -37,7 +38,7 @@ const userEditFormSchema = z.object({
   avatar: z.url('URL inválida').optional().or(z.literal('')),
   linkedin: optionalWebUrlSchema,
   github: optionalWebUrlSchema,
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
 });
 
 type UserEditFormValues = z.infer<typeof userEditFormSchema>;
@@ -257,6 +258,9 @@ export function UserEdit({ user }: UserEditProps) {
           <div>
             <Label>Bio</Label>
             <Textarea {...register('bio')} className="min-h-[150px] resize-y" />
+            {errors.bio && (
+              <p className="text-sm text-destructive">{errors.bio.message}</p>
+            )}
           </div>
           <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}

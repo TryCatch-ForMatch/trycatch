@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { InputField } from '@/components/ui/input-field';
@@ -31,7 +32,7 @@ const editUserSchema = z.object({
   email: z.email('Email inválido'),
   linkedin: optionalWebUrlSchema,
   github: optionalWebUrlSchema,
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
   avatar: z.url('URL inválida').optional().or(z.literal('')),
   role: z.enum(Object.values(ROLES) as [Role, ...Role[]], {
     error: 'Selecione uma permissão',

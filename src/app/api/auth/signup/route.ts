@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { hash } from 'bcryptjs';
 import { z } from 'zod';
 import { webUrlSchema } from '@/lib/validations/web-url.schema';
+import { bioSchema } from '@/lib/validations/bio.schema';
 import { NextRequest } from 'next/server';
 import { MESSAGES, buildResponse } from '@/constants/messages';
 import { logger } from '@/lib/logger';
@@ -15,7 +16,7 @@ const createUserSchema = z.object({
   avatar: z.string().optional(),
   linkedin: z.union([webUrlSchema, z.literal('')]).nullable(),
   github: z.union([webUrlSchema, z.literal('')]).nullable(),
-  bio: z.string().optional(),
+  bio: bioSchema.optional(),
   inviteCode: z.string(),
 });
 
