@@ -31,6 +31,11 @@ const editInviteSchema = z.object({
 
 type EditInviteForm = z.infer<typeof editInviteSchema>;
 
+function sendLabel(invite: Invite, sending: boolean) {
+  if (sending) return 'Enviando...';
+  return invite.sentAt ? 'Reenviar' : 'Enviar';
+}
+
 export function InviteList() {
   const { invites, isLoading, error, updateInvite, deleteInvite } =
     useInvites();
@@ -99,14 +104,14 @@ export function InviteList() {
       setPendingResend(invite);
       return;
     }
-    send(invite.id);
+    void send(invite.id);
   };
 
   const confirmResend = () => {
     const invite = pendingResend;
     if (!invite) return;
     setPendingResend(null);
-    send(invite.id);
+    void send(invite.id);
   };
 
   return (
@@ -243,7 +248,7 @@ export function InviteList() {
                     </span>
                   </div>
 
-                  <div className="mt-3 flex gap-2 md:mt-0">
+                  <div className="mt-3 flex flex-wrap gap-2 md:mt-0">
                     {!invite.used && (
                       <Button
                         size="sm"
@@ -257,11 +262,7 @@ export function InviteList() {
                         ) : (
                           <Mail aria-hidden size={14} />
                         )}
-                        {isSending(invite.id)
-                          ? 'Enviando...'
-                          : invite.sentAt
-                            ? 'Reenviar'
-                            : 'Enviar'}
+                        {sendLabel(invite, isSending(invite.id))}
                         <span className="sr-only">
                           {' '}
                           convite para {invite.email}

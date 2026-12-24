@@ -1,7 +1,10 @@
-import { portfolioSchema } from '@/lib/validations/portfolio.schema';
+import { createPortfolioSchema } from '@/lib/validations/portfolio.schema';
 import { HEADLINE_MESSAGES } from '@/lib/validations/headline.schema';
 
+const portfolioSchema = createPortfolioSchema('ada');
+
 const base = {
+  userName: 'ada',
   bio: '',
   github: '',
   linkedin: '',

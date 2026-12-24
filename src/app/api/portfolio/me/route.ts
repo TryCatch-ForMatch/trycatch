@@ -11,15 +11,20 @@ import {
   locationSchema,
   workModesSchema,
 } from '@/lib/validations/opportunities.schema';
-import type { WorkMode } from '@prisma/client';
+import { usernameSchema } from '@/lib/validations/username.schema';
+import { Prisma, type WorkMode } from '@prisma/client';
 import { MESSAGES, buildResponse } from '@/constants/messages';
+import { listMyContributions } from '@/lib/project-contribution.service';
 import { ROLE_GROUPS } from '@/lib/roles';
 import { logger } from '@/lib/logger';
 
 const CONTEXT_GET = 'GET /api/portfolio/me';
 const CONTEXT_PATCH = 'PATCH /api/portfolio/me';
 
+class UsernameTakenError extends Error {}
+
 const updatePortfolioSchema = z.object({
+  userName: usernameSchema.optional(),
   bio: z.string().max(500, 'Máximo 500 caracteres').optional(),
   avatar: z.url().optional(),
   github: optionalWebUrlSchema,
@@ -58,6 +63,7 @@ const updatePortfolioSchema = z.object({
 });
 
 type PortfolioUpdateData = {
+  userName?: string;
   bio?: string;
   avatar?: string | null;
   github?: string | null;
@@ -132,8 +138,11 @@ export async function GET() {
       });
     }
 
+    // Projetos concluídos com a contribuição e as skills para marcar (#1189).
+    const contributions = await listMyContributions(userId);
+
     logger.info('Portfolio settings fetched', CONTEXT_GET, { userId });
-    return NextResponse.json(portfolio, { status: 200 });
+    return NextResponse.json({ ...portfolio, contributions }, { status: 200 });
   } catch (error) {
     logger.error('Unexpected error fetching portfolio settings', CONTEXT_GET, {
       userId,
@@ -182,6 +191,7 @@ export async function PATCH(request: NextRequest) {
   }
 
   const {
+    userName,
     bio,
     avatar,
     github,
@@ -204,6 +214,7 @@ export async function PATCH(request: NextRequest) {
   try {
     const updateData: PortfolioUpdateData = {};
 
+    if (userName !== undefined) updateData.userName = userName;
     if (bio !== undefined) updateData.bio = bio;
     if (avatar !== undefined) updateData.avatar = avatar;
     if (github !== undefined) updateData.github = github || null;
@@ -227,7 +238,19 @@ export async function PATCH(request: NextRequest) {
     // ficaria sem os registros antigos e sem os novos.
     await prisma.$transaction(async (tx) => {
       if (Object.keys(updateData).length > 0) {
-        await tx.user.update({ where: { id: userId }, data: updateData });
+        try {
+          await tx.user.update({ where: { id: userId }, data: updateData });
+        } catch (error) {
+          // `userName` é o único campo único deste update. O P2002 é tratado
+          // aqui para não confundir com o de skills, na mesma transação.
+          if (
+            error instanceof Prisma.PrismaClientKnownRequestError &&
+            error.code === 'P2002'
+          ) {
+            throw new UsernameTakenError();
+          }
+          throw error;
+        }
       }
 
       if (skills) {
@@ -268,6 +291,15 @@ export async function PATCH(request: NextRequest) {
       status: 200,
     });
   } catch (error) {
+    if (error instanceof UsernameTakenError) {
+      logger.warn('Username already taken', CONTEXT_PATCH, { userId });
+      return buildResponse({
+        success: false,
+        message: MESSAGES.USER.USERNAME_TAKEN,
+        status: 409,
+      });
+    }
+
     logger.error(
       'Unexpected error updating portfolio settings',
       CONTEXT_PATCH,

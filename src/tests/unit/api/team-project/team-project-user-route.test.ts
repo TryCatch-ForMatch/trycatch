@@ -386,13 +386,17 @@ describe('PATCH /api/team-project/user', () => {
       );
     });
 
-    it('deixa o owner iniciar com a equipe incompleta, sem data de conclusão', async () => {
+    it('deixa o owner iniciar com a equipe incompleta, gravando o início e sem data de conclusão', async () => {
       const response = await start();
 
       expect(response.status).toBe(200);
+      // Iniciar grava `startedAt` (#1188), nunca `completedAt`.
       expect(prisma.project.updateMany).toHaveBeenCalledWith({
         where: { id: projectId, status: ProjectStatus.BUSCANDO },
-        data: { status: ProjectStatus.EM_ANDAMENTO },
+        data: {
+          status: ProjectStatus.EM_ANDAMENTO,
+          startedAt: expect.any(Date),
+        },
       });
     });
 

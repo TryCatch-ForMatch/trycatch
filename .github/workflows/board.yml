@@ -1,0 +1,197 @@
+name: Board
+
+# Mantém o board e as issues em dia:
+#
+# - ao atribuir uma issue, move o card de "Ready" para "In Progress". Cards em
+#   qualquer outra coluna ficam onde estão;
+# - de segunda a sexta, antes da triagem das 9h, coloca a etiqueta `bloqueada`
+#   nas issues com o card em "Blocked" e tira das que saíram. A triagem não lê o
+#   board, só as etiquetas.
+#
+# Segurança: o workflow usa só ids e números das issues, nunca o título nem o
+# texto em comandos, e não faz checkout do código.
+#
+# O GITHUB_TOKEN não acessa Projects da organização, por isso o board usa o
+# secret PROJECT_TOKEN, o mesmo do `sugestao.yml`. As etiquetas usam o
+# GITHUB_TOKEN.
+on:
+  issues:
+    types: [assigned]
+  schedule:
+    # 7h47 em Brasília. Fora da hora cheia, quando o GitHub atrasa menos.
+    - cron: '47 10 * * 1-5'
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  PROJECT_ID: PVT_kwDODK8KOs4A5pvn
+
+jobs:
+  mover-para-in-progress:
+    name: Mover o card para In Progress
+    if: >-
+      github.event_name == 'issues' &&
+      github.event.issue.state == 'open' &&
+      !startsWith(github.event.issue.title, '[ÉPICO]')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mover o card
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          STATUS_FIELD_ID: PVTSSF_lADODK8KOs4A5pvnzguafiI
+          IN_PROGRESS_OPTION_ID: 47fc9ee4
+          ISSUE_NODE_ID: ${{ github.event.issue.node_id }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret PROJECT_TOKEN ausente: o card não foi movido."
+            exit 1
+          fi
+
+          ITEM=$(gh api graphql \
+            -f query='query($issue: ID!) {
+              node(id: $issue) {
+                ... on Issue {
+                  projectItems(first: 20) {
+                    nodes {
+                      id
+                      project { id }
+                      fieldValueByName(name: "Status") {
+                        ... on ProjectV2ItemFieldSingleSelectValue { name }
+                      }
+                    }
+                  }
+                }
+              }
+            }' \
+            -f issue="$ISSUE_NODE_ID" \
+            --jq ".data.node.projectItems.nodes[]
+              | select(.project.id == \"$PROJECT_ID\")
+              | [.id, .fieldValueByName.name // \"\"] | @tsv")
+
+          if [ -z "$ITEM" ]; then
+            echo "::warning::A issue não tem card no board. Nada foi movido."
+            exit 0
+          fi
+
+          ITEM_ID=$(printf '%s' "$ITEM" | cut -f1)
+          STATUS=$(printf '%s' "$ITEM" | cut -f2)
+
+          # Só "Ready" pode ir para "In Progress". "Backlog" guarda os épicos, que
+          # não saem de lá, e "Blocked" espera outra issue terminar.
+          if [ "${STATUS,,}" != "ready" ]; then
+            echo "::warning::O card está em \"${STATUS:-sem coluna}\", não em Ready, e não foi movido."
+            exit 0
+          fi
+
+          gh api graphql \
+            -f query='mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+              updateProjectV2ItemFieldValue(input: {
+                projectId: $project, itemId: $item, fieldId: $field,
+                value: {singleSelectOptionId: $option}
+              }) { clientMutationId }
+            }' \
+            -f project="$PROJECT_ID" \
+            -f item="$ITEM_ID" \
+            -f field="$STATUS_FIELD_ID" \
+            -f option="$IN_PROGRESS_OPTION_ID" \
+            >/dev/null
+          echo "Card movido para In Progress."
+
+  etiqueta-bloqueada:
+    name: Atualizar a etiqueta bloqueada
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    # Um run por vez: um mais antigo não desfaz o que o mais novo leu do board.
+    concurrency:
+      group: board-etiqueta-bloqueada
+      cancel-in-progress: false
+    permissions:
+      issues: write
+    steps:
+      # Qualquer erro aqui falha o run, de propósito: a triagem só confia na
+      # etiqueta se o último run do dia passou.
+      - name: Comparar o board com as etiquetas
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          LABEL: bloqueada
+        run: |
+          set -euo pipefail
+
+          if [ -z "$PROJECT_TOKEN" ]; then
+            echo "::error::Secret PROJECT_TOKEN ausente: etiquetas não atualizadas."
+            exit 1
+          fi
+
+          # Se a coluna mudar de nome, nenhuma issue pareceria bloqueada e todas
+          # perderiam a etiqueta.
+          HAS_BLOCKED=$(GH_TOKEN="$PROJECT_TOKEN" gh api graphql \
+            -f query='query($project: ID!) {
+              node(id: $project) {
+                ... on ProjectV2 {
+                  field(name: "Status") {
+                    ... on ProjectV2SingleSelectField { options { name } }
+                  }
+                }
+              }
+            }' \
+            -f project="$PROJECT_ID" \
+            --jq '[.data.node.field.options[]?.name] | index("Blocked") != null')
+          if [ "$HAS_BLOCKED" != "true" ]; then
+            echo "::error::A coluna Blocked não existe no board. Etiquetas não atualizadas."
+            exit 1
+          fi
+
+          GH_TOKEN="$PROJECT_TOKEN" gh api graphql --paginate \
+            -f query='query($project: ID!, $endCursor: String) {
+              node(id: $project) {
+                ... on ProjectV2 {
+                  items(first: 100, after: $endCursor) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      fieldValueByName(name: "Status") {
+                        ... on ProjectV2ItemFieldSingleSelectValue { name }
+                      }
+                      content {
+                        ... on Issue { number state repository { nameWithOwner } }
+                      }
+                    }
+                  }
+                }
+              }
+            }' \
+            -f project="$PROJECT_ID" \
+            --jq '.data.node.items.nodes[]
+              | select(.content.number != null)
+              | [.content.repository.nameWithOwner, .content.number,
+                 .content.state, .fieldValueByName.name // ""] | @tsv' \
+            > cards.tsv
+
+          # Board vazio é sinal de falha de leitura: tirar as etiquetas de todas
+          # as issues liberaria trabalho bloqueado.
+          if [ ! -s cards.tsv ]; then
+            echo "::error::Nenhuma issue lida do board. Confira o PROJECT_TOKEN."
+            exit 1
+          fi
+
+          awk -F '\t' -v repo="$REPO" \
+            '$1 == repo && $3 == "OPEN" && $4 == "Blocked" { print $2 }' \
+            cards.tsv | sort -u > blocked.txt
+
+          # Cria a etiqueta na primeira vez; depois, só mantém cor e descrição.
+          gh label create "$LABEL" --repo "$REPO" --force \
+            --color B60205 --description "Depende de outra issue: card em Blocked"
+
+          gh issue list --repo "$REPO" --label "$LABEL" --state open \
+            --limit 1000 --json number --jq '.[].number' | sort -u > labeled.txt
+
+          comm -23 blocked.txt labeled.txt | while read -r NUMBER; do
+            gh issue edit "$NUMBER" --repo "$REPO" --add-label "$LABEL"
+          done
+          comm -13 blocked.txt labeled.txt | while read -r NUMBER; do
+            gh issue edit "$NUMBER" --repo "$REPO" --remove-label "$LABEL"
+          done
+
+          echo "Issues em Blocked: $(wc -l < blocked.txt)"

@@ -55,6 +55,7 @@ describe('usePortfolioSettings', () => {
     expect(mockedApi.get).toHaveBeenCalledWith('/portfolio/me');
     expect(result.current.username).toBe('maria');
     expect(result.current.form.getValues()).toMatchObject({
+      userName: 'maria',
       bio: 'Dev front-end',
       headline: 'Desenvolvedora Frontend',
       github: 'https://github.com/maria',
@@ -76,6 +77,7 @@ describe('usePortfolioSettings', () => {
 
     expect(result.current.username).toBeNull();
     expect(result.current.form.getValues()).toEqual({
+      userName: '',
       bio: '',
       headline: '',
       github: '',
@@ -98,7 +100,12 @@ describe('usePortfolioSettings', () => {
 
     await act(() => result.current.onSubmit(values));
 
-    expect(mockedApi.patch).toHaveBeenCalledWith('/portfolio/me', values);
+    const { userName, ...withoutUsername } = values;
+    expect(userName).toBe('maria');
+    expect(mockedApi.patch).toHaveBeenCalledWith(
+      '/portfolio/me',
+      withoutUsername
+    );
     expect(toast.success).toHaveBeenCalledWith(
       'Alterações salvas com sucesso!'
     );
@@ -123,6 +130,77 @@ describe('usePortfolioSettings', () => {
 
     expect(toast.error).toHaveBeenCalledWith('URL do GitHub inválida.');
     expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('envia o nome de usuário novo e atualiza o endereço (#618)', async () => {
+    mockedApi.patch.mockResolvedValue({ data: {} });
+    const { result } = await renderLoaded();
+    const values = {
+      ...result.current.form.getValues(),
+      userName: 'maria-dev',
+    };
+
+    await act(() => result.current.onSubmit(values));
+
+    expect(mockedApi.patch).toHaveBeenCalledWith('/portfolio/me', values);
+    await waitFor(() => expect(result.current.username).toBe('maria-dev'));
+    expect(result.current.form.getValues('userName')).toBe('maria-dev');
+  });
+
+  it('descarta uma busca que estava em andamento ao salvar o nome novo (#618)', async () => {
+    mockedApi.patch.mockResolvedValue({ data: {} });
+    const { result } = await renderLoaded();
+
+    let resolveStaleFetch: (value: unknown) => void = () => {};
+    mockedApi.get.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveStaleFetch = resolve;
+      })
+    );
+    act(() => {
+      void result.current.refetch();
+    });
+    await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(2));
+
+    await act(() =>
+      result.current.onSubmit({
+        ...result.current.form.getValues(),
+        userName: 'maria-dev',
+      })
+    );
+    await act(async () => {
+      resolveStaleFetch({ data: apiPortfolio });
+    });
+
+    expect(result.current.username).toBe('maria-dev');
+    expect(result.current.form.getValues('userName')).toBe('maria-dev');
+  });
+
+  it('mostra no campo que o nome de usuário já está em uso (#618)', async () => {
+    const message = 'Este nome de usuário já está em uso. Escolha outro.';
+    mockedApi.patch.mockRejectedValue(
+      new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, null, {
+        data: { message },
+        status: 409,
+        statusText: 'Conflict',
+        headers: {},
+        config: { headers: new AxiosHeaders() },
+      })
+    );
+    const { result } = await renderLoaded();
+
+    await act(() =>
+      result.current.onSubmit({
+        ...result.current.form.getValues(),
+        userName: 'ana',
+      })
+    );
+
+    expect(result.current.form.getFieldState('userName').error?.message).toBe(
+      message
+    );
+    expect(toast.error).toHaveBeenCalledWith(message);
+    expect(result.current.username).toBe('maria');
   });
 
   it('usa a mensagem padrão no toast de erro quando a API não informa o motivo', async () => {

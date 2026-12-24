@@ -81,11 +81,15 @@ export function InviteForm() {
     }
   };
 
-  const copyToClipboard = () => {
+  const copyToClipboard = async () => {
     if (!createdInvite) return;
 
-    navigator.clipboard.writeText(createdInvite.code);
-    toast.success('Código copiado!');
+    try {
+      await navigator.clipboard.writeText(createdInvite.code);
+      toast.success('Código copiado!');
+    } catch {
+      toast.error('Não foi possível copiar o código.');
+    }
   };
 
   return (

@@ -166,7 +166,44 @@ describe('useInvites (#867)', () => {
     expect(queryClient.getQueryData(queryKeys.invites)).toEqual([ana, bruno]);
   });
 
+  it('não busca a lista de novo depois de editar sem busca em andamento', async () => {
+    const { result } = await renderLoaded();
+    mockedApi.patch.mockResolvedValue({ data: ana });
+
+    await act(() =>
+      result.current.updateInvite('i1', { email: ana.email, role: 'USER' })
+    );
+
+    expect(mockedApi.get).toHaveBeenCalledTimes(1);
+  });
+
   describe('com uma busca da lista em andamento', () => {
+    it('a edição não deixa de fora o convite que a criação acabou de buscar', async () => {
+      const { result: list, queryClient } = await renderLoaded();
+      const caio: Invite = { ...ana, id: 'i3', email: 'caio@example.com' };
+      const edited = { ...ana, email: 'ana.souza@example.com' };
+      // A busca disparada pela criação fica pendente e é cancelada pela edição.
+      const resolveCreateFetch = holdNextListFetch();
+      act(() => {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.invites });
+      });
+      mockedApi.patch.mockResolvedValue({ data: edited });
+      mockedApi.get.mockResolvedValue({ data: [edited, bruno, caio] });
+
+      await act(() =>
+        list.current.updateInvite('i1', { email: edited.email, role: 'USER' })
+      );
+      await act(async () => resolveCreateFetch([ana, bruno, caio]));
+
+      await waitFor(() =>
+        expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+          edited,
+          bruno,
+          caio,
+        ])
+      );
+    });
+
     it('a resposta antiga não desfaz a edição', async () => {
       const { result, queryClient } = await renderLoaded();
       const resolveOld = holdNextListFetch();
@@ -175,12 +212,18 @@ describe('useInvites (#867)', () => {
       });
       const edited = { ...ana, email: 'ana.souza@example.com' };
       mockedApi.patch.mockResolvedValue({ data: edited });
+      mockedApi.get.mockResolvedValue({ data: [edited, bruno] });
 
       await act(() =>
         result.current.updateInvite('i1', { email: edited.email, role: 'USER' })
       );
       await act(async () => resolveOld([ana, bruno]));
 
+      expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+        edited,
+        bruno,
+      ]);
+      await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(3));
       expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
         edited,
         bruno,
@@ -194,10 +237,13 @@ describe('useInvites (#867)', () => {
         void queryClient.refetchQueries({ queryKey: queryKeys.invites });
       });
       mockedApi.delete.mockResolvedValue({ data: {} });
+      mockedApi.get.mockResolvedValue({ data: [bruno] });
 
       await act(() => result.current.deleteInvite('i1'));
       await act(async () => resolveOld([ana, bruno]));
 
+      expect(queryClient.getQueryData(queryKeys.invites)).toEqual([bruno]);
+      await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(3));
       expect(queryClient.getQueryData(queryKeys.invites)).toEqual([bruno]);
     });
 
@@ -258,6 +304,38 @@ describe('useSendInvite (#1179)', () => {
       { ...ana, sentAt },
       bruno,
     ]);
+  });
+
+  it('a resposta antiga da lista não desfaz o envio', async () => {
+    const sentAt = '2026-12-23T12:00:00.000Z';
+    const { result, queryClient } = await renderWithList();
+    const resolveOld = holdNextListFetch();
+    act(() => {
+      void queryClient.refetchQueries({ queryKey: queryKeys.invites });
+    });
+    mockedApi.post.mockResolvedValue({ data: { data: { id: 'i1', sentAt } } });
+    mockedApi.get.mockResolvedValue({ data: [{ ...ana, sentAt }, bruno] });
+
+    await act(() => result.current.send.sendInvite('i1'));
+    await act(async () => resolveOld([ana, bruno]));
+
+    await waitFor(() => expect(mockedApi.get).toHaveBeenCalledTimes(3));
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+      { ...ana, sentAt },
+      bruno,
+    ]);
+  });
+
+  it('não cria uma lista vazia no cache quando ela ainda não foi buscada', async () => {
+    mockedApi.post.mockResolvedValue({
+      data: { data: { id: 'i1', sentAt: '2026-12-23T12:00:00.000Z' } },
+    });
+    const { Wrapper, queryClient } = createQueryWrapper();
+    const { result } = renderHook(() => useSendInvite(), { wrapper: Wrapper });
+
+    await act(() => result.current.sendInvite('i1'));
+
+    expect(queryClient.getQueryData(queryKeys.invites)).toBeUndefined();
   });
 
   it('informa qual convite está sendo enviado', async () => {

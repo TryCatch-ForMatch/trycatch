@@ -34,9 +34,14 @@ let ProjectStatus: typeof import('@prisma/client').ProjectStatus;
 let prisma: { user: { findUnique: jest.Mock } };
 let getPublicPortfolio: (username: string) => Promise<{
   projects?: Array<{
+    projectId?: string;
     projectName: string;
     stacks: Array<{ stackName: string }>;
     status?: string;
+    contribution?: {
+      text?: string;
+      skills?: Array<{ id: string; name: string }>;
+    };
   }>;
   feedback?: Array<{
     id: string;
@@ -54,12 +59,20 @@ let getPublicPortfolio: (username: string) => Promise<{
   openToWork?: true;
   workModes?: string[];
   location?: string;
+  skills?: Array<{
+    id: string;
+    name: string;
+    iconUrl: string | null;
+    projects: number;
+  }>;
 }>;
+let skillsWithProjects: typeof import('@/lib/portfolio.service').skillsWithProjects;
 
 beforeAll(async () => {
   ({ ProjectStatus } = await import('@prisma/client'));
   ({ prisma } = await import('@/lib/prisma'));
-  ({ getPublicPortfolio } = await import('@/lib/portfolio.service'));
+  ({ getPublicPortfolio, skillsWithProjects } =
+    await import('@/lib/portfolio.service'));
 });
 
 describe('getPublicPortfolio', () => {
@@ -98,6 +111,9 @@ describe('getPublicPortfolio', () => {
             name: 'Projeto em andamento',
             description: 'Descrição',
             deadline: new Date('2026-08-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
+            completedAt: null,
             status: ProjectStatus.EM_ANDAMENTO,
           },
         },
@@ -109,11 +125,15 @@ describe('getPublicPortfolio', () => {
             name: 'Projeto concluído',
             description: 'Descrição 2',
             deadline: new Date('2025-01-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
+            completedAt: new Date('2025-03-15T12:00:00.000Z'),
             status: ProjectStatus.CONCLUIDO,
           },
         },
       ],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -126,6 +146,156 @@ describe('getPublicPortfolio', () => {
       'status',
       ProjectStatus.EM_ANDAMENTO
     );
+  });
+
+  describe('datas do projeto (#1148)', () => {
+    const userWithProject = (project: Record<string, unknown>) => ({
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: true,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [
+        {
+          stackId: 'stack-1',
+          stack: { name: 'Frontend' },
+          project: {
+            id: 'project-1',
+            name: 'Projeto',
+            description: 'Descrição',
+            github: null,
+            siteUrl: null,
+            stacksTaken: [],
+            skills: [],
+            ...project,
+          },
+        },
+      ],
+      certificates: [],
+      contributions: [],
+      feedbacksReceived: [],
+    });
+
+    it('projeto concluído traz a data de conclusão, nunca o prazo', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.CONCLUIDO,
+          deadline: new Date('2025-01-01T00:00:00.000Z'),
+          stacksTaken: [],
+          skills: [],
+          completedAt: new Date('2025-03-15T12:00:00.000Z'),
+        })
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [project] = response.projects!;
+
+      expect(project).toHaveProperty('completedAt', '2025-03-15T12:00:00.000Z');
+      expect(project).not.toHaveProperty('deadline');
+      const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+      expect(select.stacksTaken.select.project.select).not.toHaveProperty(
+        'deadline'
+      );
+    });
+
+    it('projeto concluído sem data registrada vem sem data', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({ status: ProjectStatus.CONCLUIDO, completedAt: null })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).not.toHaveProperty('completedAt');
+    });
+
+    it('traz o início da produção, a equipe e as tecnologias do projeto (#1188)', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.EM_ANDAMENTO,
+          completedAt: null,
+          startedAt: new Date('2026-05-10T12:00:00.000Z'),
+          // A pessoa com duas stacks conta uma vez.
+          stacksTaken: [
+            { userId: 'user-id-1' },
+            { userId: 'user-id-1' },
+            { userId: 'user-2' },
+            { userId: 'user-3' },
+          ],
+          // Skill repetida no projeto aparece uma vez.
+          skills: [
+            { skill: { name: 'React' } },
+            { skill: { name: 'Node.js' } },
+            { skill: { name: 'React' } },
+            { skill: { name: 'CSS' } },
+          ],
+        })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).toMatchObject({
+        startedAt: '2026-05-10T12:00:00.000Z',
+        teamSize: 3,
+        skills: ['CSS', 'Node.js', 'React'],
+      });
+    });
+
+    it('projeto sem início registrado vem sem startedAt (#1188)', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.EM_ANDAMENTO,
+          completedAt: null,
+          startedAt: null,
+          stacksTaken: [{ userId: 'user-id-1' }],
+        })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).not.toHaveProperty('startedAt');
+      expect(project).toMatchObject({ teamSize: 1, skills: [] });
+    });
+
+    it('busca só projetos em andamento ou concluídos, nunca em BUSCANDO', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({ status: ProjectStatus.CONCLUIDO, completedAt: null })
+      );
+
+      await getPublicPortfolio('user-1');
+
+      const { select } = (prisma.user.findUnique as jest.Mock).mock.calls[0][0];
+      expect(select.stacksTaken.where).toEqual({
+        project: { status: { in: ['EM_ANDAMENTO', 'CONCLUIDO'] } },
+      });
+    });
+
+    it('projeto em andamento vem sem data', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithProject({
+          status: ProjectStatus.EM_ANDAMENTO,
+          completedAt: null,
+        })
+      );
+
+      const [project] = (await getPublicPortfolio('user-1')).projects!;
+
+      expect(project).not.toHaveProperty('completedAt');
+      expect(project).not.toHaveProperty('deadline');
+    });
   });
 
   it('devolve o GitHub e o link publicado de cada projeto, em andamento ou concluído (#1146)', async () => {
@@ -158,6 +328,9 @@ describe('getPublicPortfolio', () => {
             name: 'Em andamento',
             description: 'Descrição',
             deadline: new Date('2026-08-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
+            completedAt: null,
             status: ProjectStatus.EM_ANDAMENTO,
             github: 'https://github.com/time/em-andamento',
             siteUrl: null,
@@ -171,6 +344,9 @@ describe('getPublicPortfolio', () => {
             name: 'Concluído',
             description: 'Descrição 2',
             deadline: new Date('2025-01-01T00:00:00.000Z'),
+            stacksTaken: [],
+            skills: [],
+            completedAt: new Date('2025-03-15T12:00:00.000Z'),
             status: ProjectStatus.CONCLUIDO,
             github: 'https://github.com/time/concluido',
             siteUrl: 'https://concluido.vercel.app',
@@ -178,6 +354,7 @@ describe('getPublicPortfolio', () => {
         },
       ],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -227,6 +404,7 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [
         {
           id: 'fb-1',
@@ -396,6 +574,7 @@ describe('getPublicPortfolio', () => {
         url: null,
         description: null,
       })),
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -470,6 +649,7 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -527,6 +707,7 @@ describe('getPublicPortfolio', () => {
       skills: [],
       stacksTaken: [],
       certificates: [],
+      contributions: [],
       feedbacksReceived: [],
     });
 
@@ -587,6 +768,272 @@ describe('getPublicPortfolio', () => {
       expect(response).not.toHaveProperty('openToWork');
       expect(response.workModes).toEqual(['REMOTO']);
       expect(response.location).toBe('Recife, PE');
+    });
+  });
+  describe('contribuição no projeto (#1189)', () => {
+    const stackTaken = (projectId: string, name: string) => ({
+      stackId: `stack-${projectId}`,
+      stack: { name: 'Frontend' },
+      project: {
+        id: projectId,
+        name,
+        description: 'Descrição',
+        deadline: new Date('2026-01-01'),
+        stacksTaken: [],
+        skills: [],
+        completedAt: new Date('2026-02-10'),
+        status: 'CONCLUIDO',
+        github: null,
+        siteUrl: null,
+      },
+    });
+    const userWithContributions = (
+      contributions: Array<{
+        projectId: string;
+        text: string | null;
+        skills: Array<{ skill: { id: string; name: string } }>;
+        /** Skills que o projeto tem hoje; por padrão, todas as marcadas. */
+        projectSkillIds?: string[];
+      }>
+    ) => ({
+      id: 'user-id-1',
+      userName: 'user-1',
+      name: 'Test User',
+      bio: null,
+      headline: null,
+      avatar: null,
+      isActive: true,
+      portfolioPublic: true,
+      openToWork: false,
+      workModes: [],
+      location: null,
+      showEmail: false,
+      showGithub: false,
+      showLinkedin: false,
+      showCertificates: false,
+      showProjects: true,
+      showFeedback: false,
+      email: null,
+      github: null,
+      linkedin: null,
+      skills: [],
+      stacksTaken: [stackTaken('p1', 'TryCatch'), stackTaken('p2', 'Outro')],
+      certificates: [],
+      contributions: contributions.map(({ projectSkillIds, ...c }) => ({
+        ...c,
+        project: {
+          status: 'CONCLUIDO',
+          skills: (projectSkillIds ?? c.skills.map((cs) => cs.skill.id)).map(
+            (skillId) => ({ skillId })
+          ),
+        },
+      })),
+      feedbacksReceived: [],
+    });
+
+    it('põe o texto e as skills marcadas no cartão do projeto', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: 'Fiz o login.',
+            skills: [
+              { skill: { id: 'react', name: 'React' } },
+              { skill: { id: 'css', name: 'CSS' } },
+            ],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [p1, p2] = response.projects!;
+
+      expect(p1.contribution).toEqual({
+        text: 'Fiz o login.',
+        skills: [
+          { id: 'css', name: 'CSS' },
+          { id: 'react', name: 'React' },
+        ],
+      });
+      expect(p2).not.toHaveProperty('contribution');
+    });
+
+    it('só com skills, a contribuição vem sem texto', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: null,
+            skills: [{ skill: { id: 'react', name: 'React' } }],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.projects![0].contribution).toEqual({
+        skills: [{ id: 'react', name: 'React' }],
+      });
+    });
+
+    it('skill que saiu do projeto não aparece na contribuição', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue(
+        userWithContributions([
+          {
+            projectId: 'p1',
+            text: 'Fiz o login.',
+            skills: [
+              { skill: { id: 'react', name: 'React' } },
+              { skill: { id: 'css', name: 'CSS' } },
+            ],
+            projectSkillIds: ['react'],
+          },
+          {
+            projectId: 'p2',
+            text: null,
+            skills: [{ skill: { id: 'vue', name: 'Vue' } }],
+            projectSkillIds: [],
+          },
+        ])
+      );
+
+      const response = await getPublicPortfolio('user-1');
+      const [p1, p2] = response.projects!;
+
+      expect(p1.contribution).toEqual({
+        text: 'Fiz o login.',
+        skills: [{ id: 'react', name: 'React' }],
+      });
+      // Sem texto e sem skill que ainda esteja no projeto, não há o que mostrar.
+      expect(p2).not.toHaveProperty('contribution');
+    });
+
+    it('com os projetos ocultos, a contribuição também não sai', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        ...userWithContributions([
+          { projectId: 'p1', text: 'Fiz o login.', skills: [] },
+        ]),
+        showProjects: false,
+      });
+
+      const response = await getPublicPortfolio('user-1');
+
+      expect(response.projects).toBeUndefined();
+    });
+  });
+
+  describe('tecnologias com o número de projetos (#1187)', () => {
+    type Skill = { id: string; name: string; iconUrl: string | null };
+    const react: Skill = { id: 'react', name: 'React', iconUrl: null };
+    const css = { id: 'css', name: 'CSS', iconUrl: null };
+    const vue = { id: 'vue', name: 'Vue', iconUrl: 'vue.svg' };
+    const angular = { id: 'angular', name: 'Angular', iconUrl: null };
+
+    const contribution = (
+      projectId: string,
+      marked: Skill[],
+      options: { status?: string; projectSkillIds?: string[] } = {}
+    ) => ({
+      projectId,
+      skills: marked.map((skill) => ({ skill })),
+      project: {
+        status: (options.status ?? 'CONCLUIDO') as 'CONCLUIDO',
+        skills: (options.projectSkillIds ?? marked.map((s) => s.id)).map(
+          (skillId) => ({ skillId })
+        ),
+      },
+    });
+
+    it('conta em quantos projetos concluídos a pessoa marcou cada skill', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }, { skill: css }],
+        [contribution('p1', [react, css]), contribution('p2', [react])]
+      );
+
+      expect(result).toEqual([
+        { ...react, projects: 2 },
+        { ...css, projects: 1 },
+      ]);
+    });
+
+    it('skill cadastrada sem marcação vem com 0', () => {
+      const result = skillsWithProjects([{ skill: css }], []);
+
+      expect(result).toEqual([{ ...css, projects: 0 }]);
+    });
+
+    it('skill só marcada, sem estar cadastrada, também aparece', () => {
+      const result = skillsWithProjects([], [contribution('p1', [vue])]);
+
+      expect(result).toEqual([{ ...vue, projects: 1 }]);
+    });
+
+    it('projeto que não está concluído não conta', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }],
+        [contribution('p1', [react], { status: 'EM_ANDAMENTO' })]
+      );
+
+      expect(result).toEqual([{ ...react, projects: 0 }]);
+    });
+
+    it('skill que saiu do projeto não conta', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }],
+        [contribution('p1', [react, vue], { projectSkillIds: ['css'] })]
+      );
+
+      // React cadastrada fica com 0; Vue, só marcada e fora do projeto, não entra.
+      expect(result).toEqual([{ ...react, projects: 0 }]);
+    });
+
+    it('empate no número de projetos vai pelo nome (pt-BR)', () => {
+      const result = skillsWithProjects(
+        [{ skill: react }, { skill: angular }, { skill: css }],
+        [contribution('p1', [react, angular])]
+      );
+
+      expect(result.map((s) => s.name)).toEqual(['Angular', 'React', 'CSS']);
+    });
+
+    it('o portfólio público devolve as skills com a contagem', async () => {
+      (prisma.user.findUnique as jest.Mock).mockResolvedValue({
+        id: 'user-id-1',
+        userName: 'user-1',
+        name: 'Test User',
+        bio: null,
+        headline: null,
+        avatar: null,
+        isActive: true,
+        portfolioPublic: true,
+        openToWork: false,
+        workModes: [],
+        location: null,
+        showEmail: false,
+        showGithub: false,
+        showLinkedin: false,
+        showCertificates: false,
+        showProjects: false,
+        showFeedback: false,
+        email: null,
+        github: null,
+        linkedin: null,
+        skills: [{ skill: css }],
+        stacksTaken: [],
+        certificates: [],
+        contributions: [contribution('p1', [react, css])],
+        feedbacksReceived: [],
+      });
+
+      const response = await getPublicPortfolio('user-1');
+
+      // As contribuições vêm pela relação do próprio usuário: marcação de
+      // outra pessoa nunca chega aqui. Mesmo com os projetos ocultos, a
+      // contagem aparece, sem dizer quais são os projetos.
+      expect(response.skills).toEqual([
+        { ...css, projects: 1 },
+        { ...react, projects: 1 },
+      ]);
     });
   });
 });

@@ -72,6 +72,7 @@ model User {
   availability            UserAvailability[]
   certificates            UserCertificate[]
   skills                  UserSkill[]
+  contributions           ProjectContribution[]
 
   showEmail        Boolean @default(false)
   showGithub       Boolean @default(true)
@@ -88,6 +89,7 @@ model Skill {
   iconUrl       String?
   projects      ProjectSkill[]
   users         UserSkill[]
+  contributions ProjectContributionSkill[]
   normalizedName String?
   
   createdAt DateTime       @default(now())
@@ -117,6 +119,9 @@ model Project {
   // equipe se avaliar — `updatedAt` não serve, porque muda a cada edição.
   // Ver seção 8 do documento de feedback.
   completedAt      DateTime?
+  // Quando a produção começou: a passagem de BUSCANDO para EM_ANDAMENTO
+  // (#1188). Projetos que começaram antes desta coluna ficam com `null`.
+  startedAt        DateTime?
   feedbacks        Feedback[]
   feedbackReports  FeedbackReport[]
   feedbackReleases FeedbackRelease[]
@@ -124,6 +129,7 @@ model Project {
   skills           ProjectSkill[]
   stacks           ProjectStack[]
   stacksTaken      StackTaken[]      @relation("ProjectStacksTaken")
+  contributions    ProjectContribution[]
   github           String?
   // Link do projeto publicado (deploy), exibido no portfólio público (#1146).
   siteUrl          String?
@@ -154,6 +160,38 @@ model StackTaken {
   projectStack   ProjectStack @relation(fields: [projectStackId], references: [id])
   stack          Stack        @relation("StackStacksTaken", fields: [stackId], references: [id])
   user           User         @relation(fields: [userId], references: [id])
+}
+
+/// Contribuição da pessoa num projeto concluído, escrita por ela (#1189): o
+/// texto sobre o que fez e as skills do projeto em que trabalhou. Uma por
+/// pessoa e projeto, mesmo com mais de uma stack assumida no projeto.
+model ProjectContribution {
+  id        String                     @id @default(cuid())
+  userId    String
+  projectId String
+  /// Até 400 caracteres; `null` quando a pessoa só marcou skills.
+  text      String?
+  createdAt DateTime                   @default(now())
+  updatedAt DateTime                   @updatedAt
+  user      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project   Project                    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  skills    ProjectContributionSkill[]
+
+  @@unique([userId, projectId])
+  @@index([projectId])
+}
+
+/// Skill do projeto que a pessoa marcou como usada na contribuição (#1189).
+/// Fonte da contagem "Na prática" do portfólio (#1187).
+model ProjectContributionSkill {
+  id             String              @id @default(cuid())
+  contributionId String
+  skillId        String
+  contribution   ProjectContribution @relation(fields: [contributionId], references: [id], onDelete: Cascade)
+  skill          Skill               @relation(fields: [skillId], references: [id])
+
+  @@unique([contributionId, skillId])
+  @@index([skillId])
 }
 
 model UserSkill {

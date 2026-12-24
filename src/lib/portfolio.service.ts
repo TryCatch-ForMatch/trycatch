@@ -47,6 +47,62 @@ function baseWhere(): Prisma.UserWhereInput {
   return { isActive: true, portfolioPublic: true };
 }
 
+/** Status de projeto que aparecem no portfólio público (regra 9). */
+const PUBLIC_PROJECT_STATUSES = [
+  ProjectStatus.EM_ANDAMENTO,
+  ProjectStatus.CONCLUIDO,
+];
+
+/** Nomes sem repetição, em ordem alfabética (pt-BR). */
+function uniqueSortedNames(names: string[]): string[] {
+  return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+
+type SkillRow = { id: string; name: string; iconUrl: string | null };
+
+type ContributionForCount = {
+  projectId: string;
+  skills: Array<{ skill: SkillRow }>;
+  project: { status: ProjectStatus; skills: Array<{ skillId: string }> };
+};
+
+/**
+ * Tecnologias "Na prática" (#1187): cada skill com em quantos projetos
+ * concluídos a pessoa a marcou na contribuição (#1189). Só conta a marcação
+ * cuja skill ainda está no projeto. Skill só marcada, sem estar cadastrada,
+ * também entra: o projeto é a evidência. Skill cadastrada sem marcação vem
+ * com `0`. Mais projetos primeiro, depois o nome (pt-BR).
+ *
+ * Usa as contribuições que `getPublicPortfolio` já carrega: nenhuma consulta
+ * a mais, qualquer que seja o número de skills.
+ */
+export function skillsWithProjects(
+  userSkills: Array<{ skill: SkillRow }>,
+  contributions: ContributionForCount[]
+): Array<SkillRow & { projects: number }> {
+  const bySkill = new Map<string, SkillRow & { projects: number }>();
+  for (const { skill } of userSkills) {
+    bySkill.set(skill.id, { ...skill, projects: 0 });
+  }
+
+  for (const contribution of contributions) {
+    if (contribution.project.status !== ProjectStatus.CONCLUIDO) continue;
+    const projectSkillIds = new Set(
+      contribution.project.skills.map((ps) => ps.skillId)
+    );
+    for (const { skill } of contribution.skills) {
+      if (!projectSkillIds.has(skill.id)) continue;
+      const entry = bySkill.get(skill.id) ?? { ...skill, projects: 0 };
+      entry.projects += 1;
+      bySkill.set(skill.id, entry);
+    }
+  }
+
+  return Array.from(bySkill.values()).sort(
+    (a, b) => b.projects - a.projects || a.name.localeCompare(b.name, 'pt-BR')
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Busca o portfólio público por username
 // Lança erros específicos para que o handler possa retornar os status corretos
@@ -83,6 +139,9 @@ export async function getPublicPortfolio(
         },
       },
       stacksTaken: {
+        // Só projetos que saíram do papel: o projeto em BUSCANDO ainda está
+        // formando a equipe e não vai para o portfólio público, nem no JSON.
+        where: { project: { status: { in: PUBLIC_PROJECT_STATUSES } } },
         select: {
           stackId: true,
           stack: { select: { name: true } },
@@ -91,10 +150,15 @@ export async function getPublicPortfolio(
               id: true,
               name: true,
               description: true,
-              deadline: true,
+              completedAt: true,
+              startedAt: true,
               status: true,
               github: true,
               siteUrl: true,
+              // Dados do cartão do projeto (#1188): quem está na equipe, para
+              // contar pessoas distintas, e as tecnologias do projeto.
+              stacksTaken: { select: { userId: true } },
+              skills: { select: { skill: { select: { name: true } } } },
             },
           },
         },
@@ -109,6 +173,23 @@ export async function getPublicPortfolio(
           date: true,
           url: true,
           description: true,
+        },
+      },
+      // Contribuição da pessoa em cada projeto concluído (#1189).
+      contributions: {
+        select: {
+          projectId: true,
+          text: true,
+          skills: {
+            select: {
+              skill: { select: { id: true, name: true, iconUrl: true } },
+            },
+          },
+          // Skills que o projeto tem hoje: marcação de skill que saiu do
+          // projeto fica guardada, mas não aparece nem conta.
+          project: {
+            select: { status: true, skills: { select: { skillId: true } } },
+          },
         },
       },
       // Só o texto que pode ser público (governanca-dados-lgpd.md, 6.6 a 6.8):
@@ -143,14 +224,46 @@ export async function getPublicPortfolio(
         projectId: st.project.id,
         projectName: st.project.name,
         description: st.project.description,
-        deadline: st.project.deadline.toISOString(),
+        // Só a data de conclusão sai: o prazo é dado interno da equipe
+        // (#1148). Sem `completedAt` (projetos antigos), sem data.
+        ...(st.project.status === ProjectStatus.CONCLUIDO &&
+        st.project.completedAt
+          ? { completedAt: st.project.completedAt.toISOString() }
+          : {}),
+        // Quando a produção começou (#1188). Sem a data (projetos antigos),
+        // sem "Desde".
+        ...(st.project.startedAt
+          ? { startedAt: st.project.startedAt.toISOString() }
+          : {}),
         status: st.project.status,
         // Links que a dona do projeto cadastrou (#1146).
         github: st.project.github,
         siteUrl: st.project.siteUrl,
         stacks: [{ stackId: st.stackId, stackName: st.stack.name }],
+        teamSize: new Set(st.project.stacksTaken.map((t) => t.userId)).size,
+        skills: uniqueSortedNames(st.project.skills.map((ps) => ps.skill.name)),
       });
     }
+  }
+
+  // Contribuição no cartão do projeto (#1189): só o que foi preenchido.
+  for (const contribution of user.contributions) {
+    const project = projectMap.get(contribution.projectId);
+    if (!project) continue;
+
+    const projectSkillIds = new Set(
+      contribution.project.skills.map((ps) => ps.skillId)
+    );
+    const skills = contribution.skills
+      .map(({ skill }) => ({ id: skill.id, name: skill.name }))
+      .filter((skill) => projectSkillIds.has(skill.id))
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    if (!contribution.text && skills.length === 0) continue;
+
+    project.contribution = {
+      ...(contribution.text ? { text: contribution.text } : {}),
+      ...(skills.length > 0 ? { skills } : {}),
+    };
   }
 
   const response: PortfolioPublicResponse = {
@@ -158,7 +271,7 @@ export async function getPublicPortfolio(
     name: user.name,
     bio: user.bio,
     avatar: user.avatar,
-    skills: user.skills.map((us) => us.skill),
+    skills: skillsWithProjects(user.skills, user.contributions),
   };
 
   if (user.headline) response.headline = user.headline;

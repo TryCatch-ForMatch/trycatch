@@ -76,6 +76,34 @@ describe('<InviteForm /> com o useInvites (#867)', () => {
     expect(screen.getByLabelText('E-mail do convidado')).toHaveValue('');
   });
 
+  it('mostra o código sem esperar a lista carregar de novo', async () => {
+    const user = userEvent.setup();
+    mockedApi.get.mockResolvedValueOnce({ data: [] });
+    mockedApi.get.mockReturnValue(new Promise(() => {}));
+    mockedApi.post.mockResolvedValue({
+      data: { data: { email: caio.email, code: caio.code, role: 'USER' } },
+    });
+    const { Wrapper } = createQueryWrapper();
+    render(
+      <>
+        <InviteForm />
+        <InviteList />
+      </>,
+      { wrapper: Wrapper }
+    );
+    await screen.findByText('Nenhum convite encontrado.');
+
+    await user.type(
+      screen.getByLabelText('E-mail do convidado'),
+      'caio@example.com'
+    );
+    await user.click(screen.getByRole('button', { name: 'Criar Convite' }));
+
+    expect(await screen.findByText('code-caio')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Criar Convite' })).toBeEnabled();
+    expect(mockedApi.get).toHaveBeenCalledTimes(2);
+  });
+
   it('mostra o erro e mantém o que foi digitado quando a criação falha', async () => {
     const user = userEvent.setup();
     jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -170,6 +198,33 @@ describe('<InviteForm /> envio do convite (#1179)', () => {
     expect(mockedApi.post).toHaveBeenLastCalledWith('/invite/i3/send');
     expect(toast.success).toHaveBeenCalledWith('Convite enviado por e-mail!');
     expect(screen.getByRole('button', { name: 'Copiar' })).toBeInTheDocument();
+  });
+
+  it('copia o código e avisa', async () => {
+    const user = await createInvite();
+
+    await user.click(screen.getByRole('button', { name: 'Copiar' }));
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Código copiado!')
+    );
+    expect(await navigator.clipboard.readText()).toBe('code-caio');
+  });
+
+  it('não diz que copiou quando o navegador recusa a cópia', async () => {
+    const user = await createInvite();
+    jest
+      .spyOn(navigator.clipboard, 'writeText')
+      .mockRejectedValueOnce(new Error('NotAllowedError'));
+
+    await user.click(screen.getByRole('button', { name: 'Copiar' }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        'Não foi possível copiar o código.'
+      )
+    );
+    expect(toast.success).not.toHaveBeenCalledWith('Código copiado!');
   });
 
   it('desabilita o botão durante o envio', async () => {
