@@ -1,0 +1,121 @@
+import type { PortfolioProject } from '@/types/portfolio.types';
+import { Badge } from '@/components/ui/badge';
+import { PortfolioProjectLinks } from './PortfolioProjectLinks';
+
+const MONTHS = [
+  'Jan',
+  'Fev',
+  'Mar',
+  'Abr',
+  'Mai',
+  'Jun',
+  'Jul',
+  'Ago',
+  'Set',
+  'Out',
+  'Nov',
+  'Dez',
+];
+
+/**
+ * "Mar/2026", no fuso de Brasília. O fuso fixo faz o servidor e o navegador
+ * mostrarem o mesmo mês, sem diferença na hidratação.
+ */
+export function formatMonthYear(iso: string): string {
+  const parts = new Intl.DateTimeFormat('pt-BR', {
+    month: 'numeric',
+    year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
+  }).formatToParts(new Date(iso));
+  const month = Number(parts.find((part) => part.type === 'month')?.value);
+  const year = parts.find((part) => part.type === 'year')?.value;
+  return `${MONTHS[month - 1]}/${year}`;
+}
+
+function ProjectDate({ project }: Readonly<{ project: PortfolioProject }>) {
+  if (project.status === 'CONCLUIDO' && project.completedAt) {
+    return (
+      <time
+        dateTime={project.completedAt}
+        className="text-xs text-muted-foreground"
+      >
+        <span className="sr-only">Concluído em </span>
+        {formatMonthYear(project.completedAt)}
+      </time>
+    );
+  }
+  if (project.status === 'EM_ANDAMENTO' && project.startedAt) {
+    return (
+      <time
+        dateTime={project.startedAt}
+        className="text-xs text-muted-foreground"
+      >
+        Desde {formatMonthYear(project.startedAt)}
+      </time>
+    );
+  }
+  return null;
+}
+
+/**
+ * Cartão de projeto do portfólio público (#1193): status em texto, data,
+ * nome, descrição, as stacks da pessoa ("Atuação"), as tecnologias do
+ * projeto, o tamanho da equipe e os links. O prazo nunca aparece (regra 23).
+ */
+export function PortfolioProjectCard({
+  project,
+}: Readonly<{ project: PortfolioProject }>) {
+  const completed = project.status === 'CONCLUIDO';
+
+  return (
+    <article className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Badge variant={completed ? 'secondary' : 'outline'}>
+          {completed ? 'Concluído' : 'Em andamento'}
+        </Badge>
+        <ProjectDate project={project} />
+      </div>
+
+      <div className="space-y-1">
+        <h3 className="text-sm font-medium text-foreground">
+          {project.projectName}
+        </h3>
+        <p className="line-clamp-3 text-xs text-muted-foreground">
+          {project.description}
+        </p>
+      </div>
+
+      {project.stacks.length > 0 && (
+        <p className="text-xs text-foreground">
+          <span className="font-medium">Atuação:</span>{' '}
+          {project.stacks.map((stack) => stack.stackName).join(', ')}
+        </p>
+      )}
+
+      {project.skills.length > 0 && (
+        <ul
+          aria-label={`Tecnologias do projeto ${project.projectName}`}
+          className="flex flex-wrap gap-1.5"
+        >
+          {project.skills.map((skill) => (
+            <li
+              key={skill}
+              className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground"
+            >
+              {skill}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <p className="text-xs text-muted-foreground">
+        Equipe: {project.teamSize}{' '}
+        {project.teamSize === 1 ? 'pessoa' : 'pessoas'}
+      </p>
+
+      <div className="mt-auto">
+        <PortfolioProjectLinks project={project} />
+      </div>
+    </article>
+  );
+}
