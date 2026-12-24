@@ -103,9 +103,10 @@ Seções, exibidas conforme os toggles:
    contato". O contato abre um diálogo com LinkedIn, GitHub, e-mail e
    "Copiar link do portfólio"; cada canal só aparece com o toggle ligado, e
    sem nenhum canal o botão não aparece (#1190)
-2. **Tecnologias** — skills cadastradas
+2. **Competências** — "O que as equipes reconhecem" (comportamentos, seção 7)
+   e "Na prática" (tecnologias com o número de projetos, regra 22) (#1192)
 3. **Projetos Concluídos** — apenas status `CONCLUIDO`
-4. **Corroborações** — ver seção 7
+4. **O que as equipes escreveram** — textos publicados, ver seção 7.4.1
 5. **Certificados** — do mais recente para o mais antigo pela data de conclusão
    (texto `MM/aaaa`; no mesmo mês, o cadastrado por último vem antes)
 ### 6.3 Configuração privada
@@ -173,35 +174,43 @@ Exibido sem identificação do autor, com contexto de projeto.
 
 ### 7.4.1 O que está no ar
 
-Implementado em `PortfolioFeedbackSection` (#915, #920, #994). A seção
-"Feedback recebido" do portfólio público tem uma frase curta ("Avaliações de
-quem trabalhou com Luana nos projetos.", com o primeiro nome da pessoa, sem
-pronome) e dois blocos:
+Os comportamentos e os textos ficam em seções diferentes do portfólio
+público:
 
-- **"O que as equipes reconhecem":** um cartão por comportamento, com emoji,
-  nome, o que ele significa e "5 pessoas · 3 projetos" (para leitores de tela,
-  "Confirmado por 5 pessoas em 3 projetos."). A agregação é de
-  `getCorroborations` (`src/lib/feedback-corroborations.service.ts`): só
-  projetos liberados para a pessoa (mesma regra da aba Recebidos), sem
-  avaliações ocultadas, com a ordem (pessoas, depois projetos) feita no
-  backend e sem mínimo de pessoas. O significado do comportamento vem junto porque
-  quem visita, inclusive recrutadores, não conhece os eixos;
-- **"O que as equipes escreveram":** os textos publicados, cada um com o nome
-  do projeto, sem autoria. A ordem é a mesma da aba Recebidos: alfabética pelo
-  texto, nunca pela data de envio, que ajudaria a adivinhar quem escreveu
-  (seção 7 de `feedback-reputacao.md`).
+- **Competências** (`PortfolioCompetenciesSection`, #1192), logo depois do
+  cabeçalho, em duas colunas (uma só no celular):
+  - **"O que as equipes reconhecem"**, com a etiqueta "Avaliação por pares" e
+    uma frase visível que a explica ("Comportamentos confirmados por quem
+    trabalhou com Luana nos projetos. Sem nota e sem identificar quem
+    avaliou.", com o primeiro nome da pessoa, sem pronome). Um cartão por
+    comportamento, com emoji, nome, o que ele significa e "5 pessoas · 3
+    projetos" (para leitores de tela, "Confirmado por 5 pessoas em 3
+    projetos."). Sem selo "N×" e sem cor diferente por volume. A agregação é
+    de `getCorroborations` (`src/lib/feedback-corroborations.service.ts`): só
+    projetos liberados para a pessoa (mesma regra da aba Recebidos), sem
+    avaliações ocultadas, com a ordem (pessoas, depois projetos) feita no
+    backend e sem mínimo de pessoas. O significado do comportamento vem junto
+    porque quem visita, inclusive recrutadores, não conhece os eixos;
+  - **"Na prática"**, as tecnologias com "· 3 projetos" (regra 22); com `0`,
+    só o nome.
 
-Os comportamentos sustentam a seção: sem nenhum comportamento liberado, a seção
-inteira some, inclusive os textos publicados, e o servidor nem os envia
-(seção 7.5). Com comportamentos e sem texto, só o primeiro bloco aparece.
+  Coluna sem dado não aparece, e sem nenhuma das duas a seção some;
+- **"O que as equipes escreveram"** (`PortfolioFeedbackSection`), depois dos
+  projetos: uma frase ("Escritos por quem trabalhou com Luana nos projetos.")
+  e os textos publicados, cada um com o nome do projeto, sem autoria. A ordem
+  é a mesma da aba Recebidos: alfabética pelo texto, nunca pela data de envio,
+  que ajudaria a adivinhar quem escreveu (seção 7 de `feedback-reputacao.md`).
+
+Os comportamentos sustentam os textos: sem nenhum comportamento liberado, os
+textos publicados também não aparecem, e o servidor nem os envia (seção 7.5).
 Tudo só com `showFeedback = true`.
  
 ### 7.5 Estado vazio
  
 Quem ainda não tem nenhum comportamento liberado nem o selo "Avalia a equipe"
-**não exibe a seção**, nem os textos publicados — não exibe seção vazia, nem "0
-avaliações", nem mensagem de incompletude. Com o selo e sem comportamento
-liberado, a seção aparece só com o selo. Ausência de evidência não é sinal negativo. Quem explica o
+**não exibe a coluna "O que as equipes reconhecem"**, nem os textos publicados —
+não exibe bloco vazio, nem "0 avaliações", nem mensagem de incompletude. Com o
+selo e sem comportamento liberado, a coluna aparece só com o selo. Ausência de evidência não é sinal negativo. Quem explica o
 porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
  
 ### 7.6 Acessibilidade
@@ -487,6 +496,7 @@ Pontos relevantes:
 - **O cartão do projeto deixa de mostrar o prazo: o projeto concluído mostra a data em que foi concluído, e o em andamento fica sem data (22/12/2026, #1148).**
 - **Cartão do projeto com o início da produção, o tamanho da equipe e as tecnologias do projeto; o projeto passa a registrar `startedAt` (22/12/2026, #1188).**
 - **Regra 9 com o que está no ar: o portfólio público mostra projetos em andamento e concluídos, e a API deixa de devolver os projetos em `BUSCANDO` (23/12/2026, #1188).**
+- **Seção Competências no portfólio público, com os comportamentos ("O que as equipes reconhecem", etiqueta "Avaliação por pares") e as tecnologias com o número de projetos ("Na prática"); os textos publicados ficam numa seção própria, "O que as equipes escreveram", depois dos projetos (24/12/2026, #1192).**
 - **Mensagem pelo portfólio para o e-mail do cadastro, sem mostrar o endereço: toggle próprio desligado por padrão, envio sem login, limites por IP e por pessoa e teto diário que protege a cota do Resend; a mensagem não é guardada (24/12/2026, #1210).**
 ---
  

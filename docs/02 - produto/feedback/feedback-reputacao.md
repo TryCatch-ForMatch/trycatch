@@ -371,9 +371,10 @@ enviadas.
 5. O portfólio mostra o selo e o total de projetos: "Avalia a equipe · 4
    projetos". Nunca mostra "X de Y", nem quais projetos contaram, nem os projetos
    em que a pessoa não avaliou.
-6. Aparece na seção "Feedback recebido" do portfólio, só com `showFeedback =
-   true`. O selo sozinho faz a seção aparecer, mesmo sem nenhum comportamento
-   liberado (`portfolio.md`, seção 7.5).
+6. Aparece em Competências, abaixo dos comportamentos ("O que as equipes
+   reconhecem"), só com `showFeedback = true`. O selo sozinho faz essa coluna
+   aparecer, mesmo sem nenhum comportamento liberado (`portfolio.md`, seção
+   7.5).
 7. Quem nunca ganhou o selo não tem nada no lugar dele: ausência não é sinal
    negativo.
 
