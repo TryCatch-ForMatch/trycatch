@@ -171,7 +171,7 @@ por ADMIN.
 | E-mail nos convites recebidos (`Invite.email`) | Anonimizado | Dado pessoal; evita conflito de duplicidade se a pessoa for convidada de novo |
 | Nome e e-mail no pedido de convite (`InviteRequest`) | Anonimizados | Dado pessoal; o e-mail é único, e um novo pedido da mesma pessoa daria conflito |
 | E-mail nos tokens de redefinição de senha (`PasswordResetToken`) | Anonimizado | Dado pessoal; o token não tem valor de histórico |
-| Registros de envio de mensagem pelo portfólio em que a pessoa é a destinatária | Excluídos | Só servem aos limites de envio |
+| Registros de envio de mensagem pelo portfólio em que a pessoa é a destinatária | Vínculo com a pessoa removido; o registro continua até completar os 30 dias | Sem a destinatária, sobram o hash do IP e a data, que ainda sustentam o limite por IP e o teto diário; apagá-los liberaria novos envios antes da hora |
  
 ### 6.4 Por que a autoria não pode simplesmente ser apagada junto
  
@@ -358,5 +358,5 @@ Alinhado a:
 | v2.4 | Seção 6.8: publicação de texto passa a ser decisão só do avaliado, com aviso prévio a quem escreve (#988, 08/12/2026) |
 | v2.5 | Localização do portfólio (cidade e estado, ou país) incluída como dado pessoal; título profissional, disponibilidade para oportunidades e formato de trabalho no perfil profissional; todos removidos na anonimização (#1186, 21/12/2026) |
 | v2.6 | Contribuição em cada projeto (texto e tecnologias marcadas) no perfil profissional; excluída na anonimização (#1189, 22/12/2026) |
-| v2.7 | Mensagem pelo portfólio: conteúdo e e-mail de quem escreve não são guardados; envio por consentimento de quem recebe; registro com hash do IP por legítimo interesse, apagado em 30 dias; toggle desligado e registros excluídos na anonimização (#1210, 24/12/2026) |
+| v2.7 | Mensagem pelo portfólio: conteúdo e e-mail de quem escreve não são guardados; envio por consentimento de quem recebe; registro com hash do IP por legítimo interesse, apagado em 30 dias; toggle desligado na anonimização, e os registros perdem o vínculo com a destinatária e ficam até os 30 dias (#1210, 24/12/2026) |
 | v2.5 | Seção 9: rotas que expunham e-mail e cadastro de outras pessoas corrigidas; `PUBLIC_USER_SELECT` como padrão (11/12/2026) |

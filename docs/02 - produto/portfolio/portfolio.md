@@ -349,9 +349,10 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       contato". A mensagem só é enviada se o portfólio é público, a conta
       está ativa e o toggle está ligado; nos outros casos, 404 sem motivo,
       como na regra do portfólio privado;
-    - o portfólio público devolve só `acceptsMessages: true`, nunca o
-      e-mail. Com ele, o botão "Entre em contato" aparece mesmo sem outro
-      canal;
+    - ligar o toggle não expõe o e-mail: o portfólio público devolve
+      `acceptsMessages: true`, e o endereço só aparece se a pessoa também
+      ligar o `showEmail` (regra 4). Com `acceptsMessages`, o botão "Entre
+      em contato" aparece mesmo sem outro canal;
     - a mensagem vai para o e-mail do cadastro, com o remetente da
       plataforma e `Reply-To` para quem escreveu: a resposta sai do e-mail
       da própria pessoa, e só então quem escreveu conhece o endereço;
@@ -367,8 +368,11 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       amanhã.";
     - a plataforma não guarda a mensagem nem o e-mail de quem escreveu. Para
       os limites, fica só um registro do envio (destinatária, hash do IP com
-      segredo do servidor e data), apagado depois de 30 dias. O log registra
-      o envio sem o conteúdo e sem os e-mails;
+      segredo do servidor e data), apagado depois de 30 dias. Quando a
+      conta da destinatária é excluída, o registro perde o vínculo com ela
+      e continua até completar os 30 dias, contando para o limite por IP e
+      para o teto diário. O log registra o envio sem o conteúdo e sem os
+      e-mails;
     - o e-mail termina com "Você recebeu esta mensagem porque ativou
       'Receber mensagens pelo portfólio'. Para não receber mais, desligue em
       Meu portfólio.".
@@ -386,7 +390,7 @@ Todas aplicadas no backend e testáveis.
 |---|---|
 | Título profissional | Aparece no cabeçalho quando preenchido |
 | Email | `showEmail`; nunca no resumo |
-| Mensagem pelo portfólio | `acceptMessages`; o e-mail da pessoa nunca sai, e a mensagem não é guardada (regra 25) |
+| Mensagem pelo portfólio | `acceptMessages`; enviar mensagem não expõe o e-mail da pessoa (ele só aparece com `showEmail`), e a mensagem não é guardada (regra 25) |
 | GitHub / LinkedIn | `showGithub` / `showLinkedin` |
 | Corroborações | `showFeedback` + avaliações liberadas; avaliador sempre anônimo |
 | Texto de feedback | Escolha do avaliado, texto a texto; autor sempre anônimo |
