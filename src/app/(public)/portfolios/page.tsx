@@ -78,6 +78,7 @@ export default function PortfoliosPage() {
         isLoading={isLoading}
         isFetchingNextPage={isFetchingNextPage}
         keyExtractor={(item) => item.username}
+        gridClassName="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
         renderItem={(item) => <PortfolioCard portfolio={item} />}
         emptyState={
           <div className="space-y-1 text-center">

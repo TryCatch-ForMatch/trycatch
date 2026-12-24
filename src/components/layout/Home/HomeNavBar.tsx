@@ -115,7 +115,7 @@ export function HomeNavBar() {
             type="button"
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="size-11 lg:hidden"
             aria-label="Abrir menu"
             aria-expanded={open}
             aria-controls="mobile-menu"
@@ -132,17 +132,21 @@ export function HomeNavBar() {
             role="navigation"
             className="absolute top-full left-0 w-full bg-white/95 shadow-md backdrop-blur-md lg:hidden"
           >
-            <ul className="flex flex-col gap-4 px-6 py-6 text-lg">
+            <ul className="flex flex-col gap-1 px-6 py-4 text-lg">
               {navLinks.map(({ href, label }) => (
                 <li key={href}>
-                  <Link href={href} onClick={() => setOpen(false)}>
+                  <Link
+                    href={href}
+                    className="flex min-h-11 items-center"
+                    onClick={() => setOpen(false)}
+                  >
                     {label}
                   </Link>
                 </li>
               ))}
               <li>
                 <NavAuthButton
-                  className="mt-2"
+                  className="mt-2 h-11 px-6"
                   onClick={() => setOpen(false)}
                 />
               </li>
