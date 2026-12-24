@@ -61,6 +61,8 @@ function ProjectDate({ project }: Readonly<{ project: PortfolioProject }>) {
  * Cartão de projeto do portfólio público (#1193): status em texto, data,
  * nome, descrição, as stacks da pessoa ("Atuação"), as tecnologias do
  * projeto, o tamanho da equipe e os links. O prazo nunca aparece (regra 23).
+ * Nome ou tecnologia longa sem espaço quebra dentro do cartão, sem alargar
+ * a página no celular.
  */
 export function PortfolioProjectCard({
   project,
@@ -68,7 +70,7 @@ export function PortfolioProjectCard({
   const completed = project.status === 'CONCLUIDO';
 
   return (
-    <article className="flex flex-col gap-3 rounded-lg border border-border bg-card p-4">
+    <article className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4 [overflow-wrap:anywhere]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Badge variant={completed ? 'secondary' : 'outline'}>
           {completed ? 'Concluído' : 'Em andamento'}
@@ -100,7 +102,7 @@ export function PortfolioProjectCard({
           {project.skills.map((skill) => (
             <li
               key={skill}
-              className="rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground"
+              className="max-w-full min-w-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground"
             >
               {skill}
             </li>
