@@ -107,7 +107,11 @@ export function useInvites() {
     onSuccess: (updated) =>
       updateInviteList(queryClient, (list) =>
         list.map((invite) =>
-          invite.id === updated.id ? { ...invite, ...updated } : invite
+          // Só os campos editados: a resposta pode trazer um `sentAt` anterior a
+          // um envio que terminou nesse meio-tempo.
+          invite.id === updated.id
+            ? { ...invite, email: updated.email, role: updated.role }
+            : invite
         )
       ),
   });

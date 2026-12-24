@@ -41,8 +41,12 @@ export function InviteList() {
     useInvites();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
-  const [pendingResend, setPendingResend] = useState<Invite | null>(null);
+  const [pendingResendId, setPendingResendId] = useState<string | null>(null);
   const { sendInvite, isSending } = useSendInvite();
+
+  const pendingResend = invites.find(
+    (invite) => invite.id === pendingResendId && !invite.used && invite.sentAt
+  );
 
   const {
     register,
@@ -101,17 +105,16 @@ export function InviteList() {
 
   const handleSend = (invite: Invite) => {
     if (invite.sentAt) {
-      setPendingResend(invite);
+      setPendingResendId(invite.id);
       return;
     }
     void send(invite.id);
   };
 
   const confirmResend = () => {
-    const invite = pendingResend;
-    if (!invite) return;
-    setPendingResend(null);
-    void send(invite.id);
+    if (!pendingResend) return;
+    setPendingResendId(null);
+    void send(pendingResend.id);
   };
 
   return (
@@ -296,7 +299,7 @@ export function InviteList() {
       </div>
 
       <ConfirmModal
-        open={pendingResend !== null}
+        open={pendingResend !== undefined}
         title="Reenviar convite"
         description={
           pendingResend?.sentAt
@@ -305,7 +308,7 @@ export function InviteList() {
         }
         confirmLabel="Enviar de novo"
         onConfirm={confirmResend}
-        onCancel={() => setPendingResend(null)}
+        onCancel={() => setPendingResendId(null)}
       />
 
       <ConfirmModal

@@ -200,6 +200,50 @@ describe('<InviteForm /> envio do convite (#1179)', () => {
     expect(screen.getByRole('button', { name: 'Copiar' })).toBeInTheDocument();
   });
 
+  it('não marca como enviado o convite criado enquanto outro era enviado', async () => {
+    const user = await createInvite();
+    let finishSend: (value: unknown) => void = () => {};
+    mockedApi.post.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishSend = resolve;
+      })
+    );
+    await user.click(
+      screen.getByRole('button', { name: 'Enviar convite por e-mail' })
+    );
+
+    mockedApi.post.mockResolvedValueOnce({
+      data: {
+        data: {
+          id: 'i4',
+          email: 'duda@example.com',
+          code: 'code-duda',
+          role: 'USER',
+        },
+      },
+    });
+    await user.type(
+      screen.getByLabelText('E-mail do convidado'),
+      'duda@example.com'
+    );
+    await user.click(screen.getByRole('button', { name: 'Criar Convite' }));
+    await screen.findByText('code-duda');
+
+    finishSend({
+      data: { data: { id: caio.id, sentAt: '2026-12-23T15:30:00.000Z' } },
+    });
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Convite enviado por e-mail!')
+    );
+    expect(
+      screen.getByRole('button', { name: 'Enviar convite por e-mail' })
+    ).toBeEnabled();
+    expect(
+      screen.queryByText(/Convite enviado por e-mail em/)
+    ).not.toBeInTheDocument();
+  });
+
   it('copia o código e avisa', async () => {
     const user = await createInvite();
 

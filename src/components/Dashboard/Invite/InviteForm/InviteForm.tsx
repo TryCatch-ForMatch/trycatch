@@ -34,8 +34,8 @@ export function InviteForm() {
   const [createdInvite, setCreatedInvite] = useState<{
     id: string;
     code: string;
+    sentAt: string | null;
   } | null>(null);
-  const [sentAt, setSentAt] = useState<string | null>(null);
 
   const form = useForm<InviteSchema>({
     resolver: zodResolver(inviteSchema),
@@ -59,8 +59,7 @@ export function InviteForm() {
   const onSubmit = async (data: InviteSchema) => {
     try {
       const invite = await createInvite(data);
-      setCreatedInvite({ id: invite.id, code: invite.code });
-      setSentAt(null);
+      setCreatedInvite({ id: invite.id, code: invite.code, sentAt: null });
       toast.success('Código de convite gerado!');
       reset();
     } catch (error) {
@@ -74,7 +73,10 @@ export function InviteForm() {
 
     try {
       const sent = await sendInvite(createdInvite.id);
-      setSentAt(sent.sentAt);
+      // Outro convite pode ter sido criado durante o envio.
+      setCreatedInvite((current) =>
+        current?.id === sent.id ? { ...current, sentAt: sent.sentAt } : current
+      );
       toast.success('Convite enviado por e-mail!');
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao enviar o convite.'));
@@ -154,9 +156,10 @@ export function InviteForm() {
           </div>
 
           <div className="mt-3" aria-live="polite">
-            {sentAt ? (
+            {createdInvite.sentAt ? (
               <p className="text-sm text-muted-foreground">
-                Convite enviado por e-mail em {formatDateTime(sentAt)}.
+                Convite enviado por e-mail em{' '}
+                {formatDateTime(createdInvite.sentAt)}.
               </p>
             ) : (
               <Button

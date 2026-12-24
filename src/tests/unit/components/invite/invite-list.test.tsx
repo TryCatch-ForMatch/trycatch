@@ -1,9 +1,10 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AxiosError, AxiosHeaders } from 'axios';
 import { toast } from 'sonner';
 import { InviteList } from '@/components/Dashboard/Invite';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import { queryKeys } from '@/hooks/api/query-keys';
 import type { Invite } from '@/types/interface/invite';
 import { formatDateTime } from '@/lib/format-date-time';
 import { createQueryWrapper } from '../../hooks/query-wrapper';
@@ -58,8 +59,9 @@ const caio: Invite = {
 };
 
 function renderList() {
-  const { Wrapper } = createQueryWrapper();
-  return render(<InviteList />, { wrapper: Wrapper });
+  const { Wrapper, queryClient } = createQueryWrapper();
+  render(<InviteList />, { wrapper: Wrapper });
+  return { queryClient };
 }
 
 function apiError(message: string, status = 409) {
@@ -241,6 +243,40 @@ describe('<InviteList /> envio do convite (#1179)', () => {
     await waitFor(() =>
       expect(mockedApi.post).toHaveBeenCalledWith('/invite/i2/send')
     );
+  });
+
+  it('acompanha a lista enquanto a confirmação está aberta', async () => {
+    const user = userEvent.setup();
+    const newSentAt = '2026-12-23T15:30:00.000Z';
+    const { queryClient } = renderList();
+    await user.click(
+      await screen.findByRole('button', {
+        name: 'Reenviar convite para bruno@example.com',
+      })
+    );
+
+    act(() => {
+      queryClient.setQueryData(queryKeys.invites, [
+        ana,
+        { ...bruno, sentAt: newSentAt },
+      ]);
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('alertdialog')).toHaveTextContent(
+        `O convite já foi enviado em ${formatDateTime(newSentAt)}.`
+      )
+    );
+
+    act(() => {
+      queryClient.setQueryData(queryKeys.invites, [
+        ana,
+        { ...bruno, used: true },
+      ]);
+    });
+    await waitFor(() =>
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    );
+    expect(mockedApi.post).not.toHaveBeenCalled();
   });
 
   it('não reenvia quando a confirmação é cancelada', async () => {

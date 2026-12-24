@@ -145,6 +145,27 @@ describe('useInvites (#867)', () => {
     ]);
   });
 
+  it('a edição mantém a data de um envio que terminou antes dela', async () => {
+    const { result, queryClient } = await renderLoaded();
+    const sentAt = '2026-12-23T12:00:00.000Z';
+    queryClient.setQueryData(queryKeys.invites, [{ ...ana, sentAt }, bruno]);
+    mockedApi.patch.mockResolvedValue({
+      data: { ...ana, email: 'ana.souza@example.com', sentAt: null },
+    });
+
+    await act(() =>
+      result.current.updateInvite('i1', {
+        email: 'ana.souza@example.com',
+        role: 'USER',
+      })
+    );
+
+    expect(queryClient.getQueryData(queryKeys.invites)).toEqual([
+      { ...ana, email: 'ana.souza@example.com', sentAt },
+      bruno,
+    ]);
+  });
+
   it('tira da lista o convite excluído', async () => {
     const { result, queryClient } = await renderLoaded();
     mockedApi.delete.mockResolvedValue({ data: {} });
