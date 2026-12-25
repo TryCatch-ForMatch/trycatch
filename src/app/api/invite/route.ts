@@ -74,7 +74,12 @@ export async function POST(request: NextRequest) {
     return buildResponse({
       success: true,
       message: MESSAGES.INVITE.VALID,
-      data: { email: invite.email, code: invite.code, role: invite.role },
+      data: {
+        id: invite.id,
+        email: invite.email,
+        code: invite.code,
+        role: invite.role,
+      },
       status: 201,
     });
   } catch (error) {
