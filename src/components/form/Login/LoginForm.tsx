@@ -86,7 +86,7 @@ export function LoginForm() {
               <InputGroupAddon align="inline-end">
                 <InputGroupButton
                   size="icon-xs"
-                  aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                  aria-label="Mostrar senha"
                   aria-pressed={showPassword}
                   onClick={() => setShowPassword((show) => !show)}
                 >
