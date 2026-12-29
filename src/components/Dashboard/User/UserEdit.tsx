@@ -74,7 +74,8 @@ export function UserEdit({ user }: UserEditProps) {
     defaultValues: toFormValues(user),
   });
 
-  // Atualiza os dados recebidos sem perder os campos que a pessoa já editou.
+  // O perfil pode abrir com dados do cache e receber os do banco logo depois.
+  // Atualiza os campos que a pessoa não mexeu e mantém o que ela está editando.
   useEffect(() => {
     reset(toFormValues(user), { keepDirtyValues: true });
   }, [user, reset]);
@@ -137,7 +138,7 @@ export function UserEdit({ user }: UserEditProps) {
 
       toast.success('Perfil atualizado com sucesso!');
 
-      // Atualiza as telas que utilizam os dados do usuário.
+      // Todas as telas que leem `useMe` passam a mostrar os dados novos.
       queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao atualizar usuário'));
@@ -162,6 +163,7 @@ export function UserEdit({ user }: UserEditProps) {
                 className="h-24 w-24 rounded-full border object-cover"
               />
             ) : (
+              // Sem foto, as iniciais do nome salvo (#1211).
               <Avatar name={user.name} src={null} size="xl" />
             )}
 
@@ -236,8 +238,9 @@ export function UserEdit({ user }: UserEditProps) {
                 href="/dashboard/portfolio"
                 className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
               >
-                Meu Portfólio
-              </Link>.
+                Meu portfólio
+              </Link>
+              .
             </p>
           </div>
 

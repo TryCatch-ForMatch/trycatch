@@ -205,14 +205,14 @@ describe('UserEdit — dados atualizados do banco', () => {
     await userEvent.clear(emailInput);
     await userEvent.type(emailInput, 'user@example.com');
     rerender(
-    <UserEdit
-      user={{
-        ...user,
-        name: 'Ada King',
-        email: 'ada.updated@example.com',
-      }}
-    />
-  );
+      <UserEdit
+        user={{
+          ...user,
+          name: 'Ada King',
+          email: 'ada.updated@example.com',
+        }}
+      />
+    );
 
     await waitFor(() => expect(nameInput).toHaveValue('Ada King'));
     expect(emailInput).toHaveValue('user@example.com');
