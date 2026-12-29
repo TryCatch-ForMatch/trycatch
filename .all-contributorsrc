@@ -212,6 +212,16 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "GustaReis-bit",
+      "name": "Gustavo Gonçalves dos Reis",
+      "avatar_url": "https://avatars.githubusercontent.com/u/200959764?v=4",
+      "profile": "https://portifolio-gustavo-tan.vercel.app/",
+      "contributions": [
+        "code",
+        "a11y"
+      ]
     }
   ]
 }
