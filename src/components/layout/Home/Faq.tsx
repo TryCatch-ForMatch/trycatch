@@ -93,7 +93,6 @@ export default function FAQ() {
                   key={i}
                   type="button"
                   onClick={() => setAtivo(i)}
-                  aria-expanded={false}
                   aria-controls="faq-resposta-mobile"
                   className="flex w-full cursor-pointer items-center justify-between rounded-2xl bg-primary-light px-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default"
                 >
@@ -116,7 +115,7 @@ export default function FAQ() {
                   key={index}
                   type="button"
                   onClick={() => setAtivo(index)}
-                  aria-expanded={ativo === index}
+                  aria-pressed={ativo === index}
                   aria-controls="faq-resposta-desktop"
                   className={`flex h-full w-full cursor-pointer items-center justify-between rounded-[20px] px-6 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-default xxl:h-[104px] ${
                     ativo === index
