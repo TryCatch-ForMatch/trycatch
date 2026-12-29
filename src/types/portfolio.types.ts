@@ -167,3 +167,23 @@ export interface UserPortfolioCardData {
   githubUrl: string | null;
   linkedinUrl: string | null;
 }
+
+/**
+ * Projeto em Meu portfólio, com a contribuição da pessoa (#1189, #1194).
+ * Vem de `GET /api/portfolio/me`, em `contributions`.
+ */
+export interface MyProjectContribution {
+  projectId: string;
+  projectName: string;
+  /**
+   * Em andamento, o espaço ainda não abre: vem sem skills para marcar e sem
+   * nada preenchido.
+   */
+  status: 'CONCLUIDO' | 'EM_ANDAMENTO';
+  /** Skills do projeto, que a pessoa pode marcar. Vazio em andamento. */
+  availableSkills: Array<{ id: string; name: string }>;
+  text: string | null;
+  skillIds: string[];
+  /** `null` enquanto a pessoa não escreveu nem marcou nada. */
+  updatedAt: string | null;
+}

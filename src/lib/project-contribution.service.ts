@@ -4,6 +4,9 @@
 import { prisma } from '@/lib/prisma';
 import { ProjectStatus } from '@prisma/client';
 import type { ContributionInput } from '@/lib/validations/contribution.schema';
+import type { MyProjectContribution } from '@/types/portfolio.types';
+
+export type { MyProjectContribution };
 
 export type ContributionErrorCode =
   'PROJECT_NOT_FOUND' | 'NOT_MEMBER' | 'NOT_COMPLETED' | 'INVALID_SKILL';
@@ -21,17 +24,6 @@ export type SavedContribution = {
   text: string | null;
   skillIds: string[];
   updatedAt: string;
-};
-
-export type MyProjectContribution = {
-  projectId: string;
-  projectName: string;
-  /** Skills do projeto, que a pessoa pode marcar. */
-  availableSkills: Array<{ id: string; name: string }>;
-  text: string | null;
-  skillIds: string[];
-  /** `null` enquanto a pessoa não escreveu nem marcou nada. */
-  updatedAt: string | null;
 };
 
 /**
@@ -130,21 +122,30 @@ export async function deleteContribution(
 }
 
 /**
- * Projetos concluídos em que a pessoa assumiu stack, cada um com as skills
- * que ela pode marcar e o que já escreveu e marcou. Usado por Meu portfólio.
+ * Projetos em que a pessoa assumiu stack, concluídos e em andamento. Os
+ * concluídos vêm primeiro, com as skills que ela pode marcar e o que já
+ * escreveu e marcou. Os em andamento vêm depois, só com nome e status: o
+ * espaço abre quando o projeto for concluído (#1194). Usado por Meu portfólio.
  */
 export async function listMyContributions(
   userId: string
 ): Promise<MyProjectContribution[]> {
   const projects = await prisma.project.findMany({
     where: {
-      status: ProjectStatus.CONCLUIDO,
+      status: { in: [ProjectStatus.CONCLUIDO, ProjectStatus.EM_ANDAMENTO] },
       stacksTaken: { some: { userId } },
     },
-    orderBy: [{ completedAt: 'desc' }, { name: 'asc' }],
+    // Em andamento não tem `completedAt`: com `nulls: 'last'`, os concluídos
+    // vêm primeiro, do mais recente para o mais antigo.
+    orderBy: [
+      { completedAt: { sort: 'desc', nulls: 'last' } },
+      { startedAt: { sort: 'desc', nulls: 'last' } },
+      { name: 'asc' },
+    ],
     select: {
       id: true,
       name: true,
+      status: true,
       skills: { select: { skill: { select: { id: true, name: true } } } },
       contributions: {
         where: { userId },
@@ -158,6 +159,18 @@ export async function listMyContributions(
   });
 
   return projects.map((project) => {
+    if (project.status !== ProjectStatus.CONCLUIDO) {
+      return {
+        projectId: project.id,
+        projectName: project.name,
+        status: 'EM_ANDAMENTO' as const,
+        availableSkills: [],
+        text: null,
+        skillIds: [],
+        updatedAt: null,
+      };
+    }
+
     const contribution = project.contributions[0];
     // Marcação de skill que saiu do projeto fica guardada, mas não volta para
     // a tela: se voltasse, o próximo salvamento seria recusado (INVALID_SKILL).
@@ -165,6 +178,7 @@ export async function listMyContributions(
     return {
       projectId: project.id,
       projectName: project.name,
+      status: 'CONCLUIDO' as const,
       availableSkills: project.skills
         .map((ps) => ps.skill)
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),

@@ -14,6 +14,7 @@ import {
   createPortfolioSchema,
   type PortfolioFormData,
 } from '@/lib/validations/portfolio.schema';
+import type { MyProjectContribution } from '@/types/portfolio.types';
 import { portfolioKeys } from './portfolioKeys';
 import { queryKeys } from './query-keys';
 
@@ -33,12 +34,18 @@ const DEFAULT_VALUES: PortfolioFormData = {
   showFeedback: false,
 };
 
-type PortfolioSettings = {
+export type PortfolioSettings = {
   username: string | null;
   values: PortfolioFormData;
+  /**
+   * Projetos da pessoa com a contribuição (#1194). Vêm na mesma resposta de
+   * `/portfolio/me`, mas ficam fora do formulário: cada projeto é salvo
+   * separadamente, por `useContributions`.
+   */
+  contributions: MyProjectContribution[];
 };
 
-async function fetchPortfolioSettings(): Promise<PortfolioSettings> {
+export async function fetchPortfolioSettings(): Promise<PortfolioSettings> {
   const { data } = await apiTryCatch.get('/portfolio/me');
 
   return {
@@ -60,6 +67,7 @@ async function fetchPortfolioSettings(): Promise<PortfolioSettings> {
       showCertificates: data.showCertificates ?? false,
       showFeedback: data.showFeedback ?? false,
     },
+    contributions: data.contributions ?? [],
   };
 }
 

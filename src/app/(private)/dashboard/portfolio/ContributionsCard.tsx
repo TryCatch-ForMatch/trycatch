@@ -1,0 +1,269 @@
+'use client';
+
+import { useId, useState } from 'react';
+import { toast } from 'sonner';
+import { PenLine, Save, Trash } from 'lucide-react';
+import {
+  SettingsCard,
+  SettingsCardHeader,
+} from '@/components/ui/settings-card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { ConfirmModal } from '@/components/ui/modal';
+import { useContributions } from '@/hooks/api/useContributions';
+import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import {
+  CONTRIBUTION_MAX_LENGTH,
+  contributionInputSchema,
+  type ContributionInput,
+} from '@/lib/validations/contribution.schema';
+import type { MyProjectContribution } from '@/types/portfolio.types';
+
+type SaveFn = (
+  projectId: string,
+  input: ContributionInput
+) => Promise<{ message?: string; data?: { text: string | null } | null }>;
+type DeleteFn = (projectId: string) => Promise<{ message?: string }>;
+
+function sameIds(a: string[], b: string[]) {
+  return a.length === b.length && a.every((id) => b.includes(id));
+}
+
+/**
+ * Um projeto concluído: o texto sobre o que a pessoa fez e as tecnologias do
+ * projeto em que ela trabalhou. Salva e apaga sozinho, fora do formulário do
+ * portfólio.
+ */
+function ContributionForm({
+  project,
+  onSave,
+  onDelete,
+}: Readonly<{
+  project: MyProjectContribution;
+  onSave: SaveFn;
+  onDelete: DeleteFn;
+}>) {
+  const id = useId();
+  const textId = `${id}-text`;
+  const errorId = `${id}-error`;
+
+  const [text, setText] = useState(project.text ?? '');
+  const [skillIds, setSkillIds] = useState(project.skillIds);
+  const [error, setError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const isDirty =
+    text !== (project.text ?? '') || !sameIds(skillIds, project.skillIds);
+  const hasSaved = project.updatedAt !== null;
+
+  const toggleSkill = (skillId: string, checked: boolean) =>
+    setSkillIds((current) =>
+      checked ? [...current, skillId] : current.filter((s) => s !== skillId)
+    );
+
+  const save = async (event: React.FormEvent) => {
+    event.preventDefault();
+    // A mesma regra da API: tamanho, caracteres aceitos e skills sem repetir.
+    const parsed = contributionInputSchema.safeParse({ text, skillIds });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? 'Confira o texto.');
+      return;
+    }
+
+    setError(null);
+    setIsSaving(true);
+    try {
+      const response = await onSave(project.projectId, parsed.data);
+      // A API devolve o texto como ficou salvo, sem espaços nas pontas.
+      setText(response.data?.text ?? '');
+      setSkillIds(parsed.data.skillIds);
+      toast.success(response.message ?? 'Contribuição salva.');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Erro ao salvar a contribuição.'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    setConfirmDelete(false);
+    setIsSaving(true);
+    try {
+      const response = await onDelete(project.projectId);
+      setText('');
+      setSkillIds([]);
+      setError(null);
+      toast.success(response.message ?? 'Contribuição apagada.');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Erro ao apagar a contribuição.'));
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={save}
+      aria-label={`Contribuição em ${project.projectName}`}
+      className="space-y-4"
+    >
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={textId} className="text-sm font-medium">
+            Sua contribuição
+          </Label>
+          <span className="text-xs text-muted-foreground tabular-nums">
+            {text.length}/{CONTRIBUTION_MAX_LENGTH} caracteres
+          </span>
+        </div>
+        <Textarea
+          id={textId}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          rows={3}
+          placeholder="Ex.: Fiz as telas de login e cadastro e os testes delas."
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className="resize-none"
+        />
+        {error && (
+          <p id={errorId} className="text-xs leading-normal text-destructive">
+            {error}
+          </p>
+        )}
+      </div>
+
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-medium text-foreground">
+          Em quais tecnologias você trabalhou?
+        </legend>
+        {project.availableSkills.length > 0 ? (
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
+            {project.availableSkills.map((skill) => (
+              <li key={skill.id}>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                  <input
+                    type="checkbox"
+                    checked={skillIds.includes(skill.id)}
+                    onChange={(event) =>
+                      toggleSkill(skill.id, event.target.checked)
+                    }
+                    className="size-4 accent-primary"
+                  />
+                  {skill.name}
+                </label>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Este projeto não tem tecnologias cadastradas.
+          </p>
+        )}
+      </fieldset>
+
+      <div className="flex flex-wrap justify-end gap-2">
+        {hasSaved && (
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setConfirmDelete(true)}
+            disabled={isSaving}
+            className="text-destructive hover:text-destructive"
+          >
+            <Trash aria-hidden />
+            Apagar
+          </Button>
+        )}
+        <Button type="submit" variant="outline" disabled={isSaving || !isDirty}>
+          <Save aria-hidden />
+          {isSaving ? 'Salvando...' : 'Salvar'}
+        </Button>
+      </div>
+
+      <ConfirmModal
+        open={confirmDelete}
+        onConfirm={remove}
+        onCancel={() => setConfirmDelete(false)}
+        title="Apagar a contribuição?"
+        description={`O texto e as tecnologias marcadas em ${project.projectName} saem do seu portfólio.`}
+        confirmLabel="Apagar"
+        destructive
+      />
+    </form>
+  );
+}
+
+/**
+ * Cartão "Contribuição nos projetos" de Meu portfólio (#1194): em cada
+ * projeto concluído, a pessoa conta o que fez e marca as tecnologias em que
+ * trabalhou. O projeto em andamento aparece sem o espaço, com a explicação.
+ */
+export function ContributionsCard() {
+  const { projects, isLoading, isError, saveContribution, deleteContribution } =
+    useContributions();
+
+  if (isLoading) return null;
+
+  return (
+    <SettingsCard>
+      <SettingsCardHeader
+        icon={<PenLine />}
+        title="Contribuição nos projetos"
+        description="Conte o que você fez em cada projeto concluído. O texto aparece no cartão do projeto no seu portfólio. Cada projeto é salvo pelo próprio botão."
+      />
+
+      <div className="p-5">
+        {isError ? (
+          <p role="alert" className="text-sm text-destructive">
+            Erro ao carregar os projetos.
+          </p>
+        ) : projects.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            Quando você assumir uma stack em um projeto, ele aparece aqui.
+          </p>
+        ) : (
+          <ul className="space-y-4">
+            {projects.map((project) => (
+              <li
+                key={project.projectId}
+                className="space-y-3 rounded-lg border border-border p-4 [overflow-wrap:anywhere]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-medium text-foreground">
+                    {project.projectName}
+                  </h3>
+                  <Badge
+                    variant={
+                      project.status === 'CONCLUIDO' ? 'secondary' : 'outline'
+                    }
+                  >
+                    {project.status === 'CONCLUIDO'
+                      ? 'Concluído'
+                      : 'Em andamento'}
+                  </Badge>
+                </div>
+
+                {project.status === 'CONCLUIDO' ? (
+                  <ContributionForm
+                    project={project}
+                    onSave={saveContribution}
+                    onDelete={deleteContribution}
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    O espaço para contar o que você fez abre quando o projeto
+                    for concluído.
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </SettingsCard>
+  );
+}

@@ -1,0 +1,107 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
+import type { ContributionInput } from '@/lib/validations/contribution.schema';
+import type { MyProjectContribution } from '@/types/portfolio.types';
+import { portfolioKeys } from './portfolioKeys';
+import {
+  fetchPortfolioSettings,
+  type PortfolioSettings,
+} from './usePortfolioSettings';
+
+type SavedContribution = {
+  projectId: string;
+  text: string | null;
+  skillIds: string[];
+  updatedAt: string;
+};
+
+type ApiResponse<T> = { message?: string; data?: T | null };
+
+/**
+ * Contribuição da pessoa em cada projeto, em Meu portfólio (#1194). Lê da
+ * mesma query de `usePortfolioSettings`, sem buscar `/portfolio/me` de novo.
+ * Salvar e apagar atualizam só o projeto mexido no cache, sem mexer no
+ * formulário do portfólio.
+ */
+export function useContributions() {
+  const queryClient = useQueryClient();
+  const queryKey = portfolioKeys.settings();
+
+  const { data, isPending, isError } = useQuery({
+    queryKey,
+    queryFn: fetchPortfolioSettings,
+    select: (settings) => settings.contributions,
+  });
+
+  function updateProject(
+    projectId: string,
+    changes: Pick<MyProjectContribution, 'text' | 'skillIds' | 'updatedAt'>
+  ) {
+    queryClient.setQueryData<PortfolioSettings>(queryKey, (current) =>
+      current
+        ? {
+            ...current,
+            contributions: current.contributions.map((project) =>
+              project.projectId === projectId
+                ? { ...project, ...changes }
+                : project
+            ),
+          }
+        : current
+    );
+  }
+
+  const saveMutation = useMutation({
+    mutationFn: async ({
+      projectId,
+      input,
+    }: {
+      projectId: string;
+      input: ContributionInput;
+    }) => {
+      const response = await apiTryCatch.put<ApiResponse<SavedContribution>>(
+        `/portfolio/me/contributions/${projectId}`,
+        input
+      );
+      return response.data;
+    },
+    onSuccess: (response, { projectId }) => {
+      const saved = response.data;
+      // Sem texto e sem skills, a API apaga e devolve `data: null`.
+      updateProject(
+        projectId,
+        saved
+          ? {
+              text: saved.text,
+              skillIds: saved.skillIds,
+              updatedAt: saved.updatedAt,
+            }
+          : { text: null, skillIds: [], updatedAt: null }
+      );
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (projectId: string) => {
+      const response = await apiTryCatch.delete<ApiResponse<null>>(
+        `/portfolio/me/contributions/${projectId}`
+      );
+      return response.data;
+    },
+    onSuccess: (_response, projectId) => {
+      updateProject(projectId, { text: null, skillIds: [], updatedAt: null });
+    },
+  });
+
+  return {
+    projects: data ?? [],
+    isLoading: isPending,
+    isError,
+    saveContribution: (projectId: string, input: ContributionInput) =>
+      saveMutation.mutateAsync({ projectId, input }),
+    deleteContribution: (projectId: string) =>
+      deleteMutation.mutateAsync(projectId),
+  };
+}

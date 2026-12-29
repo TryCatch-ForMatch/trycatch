@@ -62,7 +62,8 @@ junto.
 - Listagem pública resumida em `/portfolios` com busca e filtros;
 - Compartilhamento externo via URL baseada em `username`;
 - Retorna 404 quando o portfólio não deve ser exibido;
-- Permite configurar bio, GitHub, LinkedIn e visibilidade no dashboard privado.
+- Permite configurar bio, GitHub, LinkedIn, visibilidade e a contribuição em
+  cada projeto concluído no dashboard privado.
 ### 4.2 O que não faz
  
 - Não exibe projetos em busca de equipe;
@@ -119,7 +120,8 @@ Seções, exibidas conforme os toggles:
 Layout da página (#1006): cabeçalho com "Ver portfólio" e "Salvar alterações";
 abaixo, uma grade de 12 colunas a partir de `lg`. À esquerda (7 colunas), o
 **conteúdo**: Dados pessoais (bio com contador, GitHub e LinkedIn), Skills
-(escolhidas no topo e as disponíveis como pílulas "+ nome") e Certificados.
+(escolhidas no topo e as disponíveis como pílulas "+ nome"), Contribuição
+nos projetos (regra 21) e Certificados.
 À direita (5 colunas), a **visibilidade**: Visibilidade do portfólio, com o
 endereço público, e O que exibir no portfólio, um switch por seção. No
 celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
@@ -291,7 +293,7 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       livre para outra pessoa; a tela avisa antes de salvar;
     - um nome gerado no cadastro fora desse tamanho continua valendo enquanto
       a pessoa não o mudar.
-21. Contribuição no projeto (#1189): em cada projeto **concluído** em que
+21. Contribuição no projeto (#1189, #1194): em cada projeto **concluído** em que
     assumiu stack, a pessoa escreve o que fez e marca, entre as skills do
     projeto, as que usou:
     - uma contribuição por pessoa e projeto, mesmo com mais de uma stack
@@ -316,9 +318,20 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       das pessoas e dos projetos;
     - o texto é da própria pessoa, sobre ela mesma, como a bio: sem
       moderação prévia, e nunca vai para o log;
-    - `GET /api/portfolio/me` devolve, para cada projeto concluído, as skills
-      para marcar e o que já foi preenchido; o portfólio público põe a
-      contribuição no cartão do projeto, só com o que foi preenchido;
+    - `GET /api/portfolio/me` devolve, em `contributions`, os projetos em que
+      a pessoa assumiu stack: primeiro os concluídos, do mais recente para o
+      mais antigo, com as skills para marcar e o que já foi preenchido; depois
+      os em andamento, só com nome e status, sem skills para marcar;
+    - em Meu portfólio, o cartão "Contribuição nos projetos" tem um
+      formulário por projeto concluído, com o texto (contador x/400) e as
+      skills do projeto como caixas de seleção. Cada projeto é salvo pelo
+      próprio botão, fora de "Salvar alterações"; apagar pede confirmação. O
+      projeto em andamento aparece sem o formulário, com a explicação de que
+      o espaço abre quando ele for concluído;
+    - o portfólio público põe a contribuição no cartão do projeto. O cartão
+      mostra o bloco "Contribuição no projeto" só quando há texto, com as
+      quebras de linha; as skills marcadas não aparecem no cartão, só na
+      contagem "Na prática";
     - as skills marcadas são a fonte da contagem "Na prática" (#1187):
       participar de um projeto que usa uma tecnologia não quer dizer ter
       trabalhado com ela.
@@ -396,7 +409,8 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       ("Mar/2026", de `completedAt`, no concluído; "Desde Jan/2026", de
       `startedAt`, no em andamento; sem data quando não houver), nome,
       descrição, "Atuação:" com as stacks da pessoa, as tecnologias do
-      projeto, "Equipe: N pessoas" e os links (regra 17);
+      projeto, a contribuição escrita pela pessoa (regra 21), "Equipe: N
+      pessoas" e os links (regra 17);
     - o mês é o de Brasília, para o servidor e o navegador mostrarem o
       mesmo;
     - sem projeto (ou com `showProjects` desligado), a seção não aparece.
@@ -514,6 +528,7 @@ Pontos relevantes:
 - **Seção Competências no portfólio público, com os comportamentos ("O que as equipes reconhecem", etiqueta "Avaliação por pares") e as tecnologias com o número de projetos ("Na prática"); os textos publicados ficam numa seção própria, "O que as equipes escreveram", depois dos projetos (24/12/2026, #1192).**
 - **Projetos concluídos e em andamento numa seção só, "Projetos em equipe", com filtro por status e o cartão novo (24/12/2026, #1193).**
 - **Mensagem pelo portfólio para o e-mail do cadastro, sem mostrar o endereço: toggle próprio desligado por padrão, envio sem login, limites por IP e por pessoa e teto diário que protege a cota do Resend; a mensagem não é guardada (24/12/2026, #1210).**
+- **Contribuição no projeto escrita em Meu portfólio, um formulário por projeto concluído, e exibida no cartão do projeto só com texto; o projeto em andamento aparece com a explicação de que o espaço abre na conclusão (29/12/2026, #1194).**
 ---
  
 ## 15. Status e Próximos Passos
@@ -535,6 +550,7 @@ Pontos relevantes:
 - ✅ Geração automática de `username` no cadastro (#617, #1129)
 - ✅ Links do repositório e do projeto publicado nos cartões de projeto (#1146, #1147)
 - ✅ Edição de `username` pelo titular (#618)
+- ✅ Contribuição no projeto: escrita em Meu portfólio e exibida no cartão do projeto (#1189, #1194)
 ### Pendente
  
 - ⚪ Selo "Avalia a equipe" na seção de feedback (#1075, #1076)

@@ -34,6 +34,7 @@ import { PortfolioPageSkeleton } from '@/components/Dashboard/Portfolio/Portfoli
 import { usePortfolioSettings } from '@/hooks/api/usePortfolioSettings';
 import { SkillSelector } from '@/components/shared/SkillSelector';
 import { CertificatesCard } from './CertificatesCard';
+import { ContributionsCard } from './ContributionsCard';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 import { HEADLINE_MAX_LENGTH } from '@/lib/validations/headline.schema';
 import { USERNAME_MAX_LENGTH } from '@/lib/validations/username.schema';
@@ -130,9 +131,10 @@ export default function DashboardPortfolioClient() {
       {/* Conteúdo à esquerda; o que fica visível à direita (#1006). */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
-          {/* Os cartões de Certificados ficam fora deste form: a modal dele
-              tem um form próprio, e o submit atravessaria o portal do React
-              até este. */}
+          {/* Os cartões de Contribuição e de Certificados ficam fora deste
+              form: cada um tem forms próprios. Form dentro de form não é
+              válido no HTML, e o submit da modal de Certificados atravessaria
+              o portal do React até este. */}
           <form
             id="portfolio-form"
             aria-label="Dados do portfólio"
@@ -276,6 +278,8 @@ export default function DashboardPortfolioClient() {
               </div>
             </SettingsCard>
           </form>
+
+          <ContributionsCard />
 
           <CertificatesCard />
         </div>

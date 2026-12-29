@@ -54,9 +54,12 @@ jest.mock('@/hooks/api/useSkills', () => ({
   }),
 }));
 
-// O cartão de certificados tem testes próprios.
+// Os cartões de certificados e de contribuição têm testes próprios.
 jest.mock('@/app/(private)/dashboard/portfolio/CertificatesCard', () => ({
   CertificatesCard: () => <section aria-label="Certificados (mock)" />,
+}));
+jest.mock('@/app/(private)/dashboard/portfolio/ContributionsCard', () => ({
+  ContributionsCard: () => <section aria-label="Contribuição (mock)" />,
 }));
 
 describe('DashboardPortfolioClient (layout #1006)', () => {

@@ -60,7 +60,8 @@ function ProjectDate({ project }: Readonly<{ project: PortfolioProject }>) {
 /**
  * Cartão de projeto do portfólio público (#1193): status em texto, data,
  * nome, descrição, as stacks da pessoa ("Atuação"), as tecnologias do
- * projeto, o tamanho da equipe e os links. O prazo nunca aparece (regra 23).
+ * projeto, a contribuição escrita pela pessoa (#1194), o tamanho da equipe e
+ * os links. O prazo nunca aparece (regra 23).
  * Nome ou tecnologia longa sem espaço quebra dentro do cartão, sem alargar
  * a página no celular.
  */
@@ -108,6 +109,19 @@ export function PortfolioProjectCard({
             </li>
           ))}
         </ul>
+      )}
+
+      {/* Só com texto (#1194). As skills marcadas na contribuição entram na
+          contagem "Na prática" da seção Competências, não aqui. */}
+      {project.contribution?.text && (
+        <div className="space-y-1 rounded-md bg-muted/50 p-3">
+          <h4 className="text-xs font-medium text-foreground">
+            Contribuição no projeto
+          </h4>
+          <p className="text-xs whitespace-pre-line text-muted-foreground">
+            {project.contribution.text}
+          </p>
+        </div>
       )}
 
       <p className="text-xs text-muted-foreground">

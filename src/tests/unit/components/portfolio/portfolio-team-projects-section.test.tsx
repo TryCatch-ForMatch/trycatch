@@ -209,4 +209,42 @@ describe('datas no cartão do projeto (#1148, #1188)', () => {
     expect(formatMonthYear('2026-04-01T02:00:00.000Z')).toBe('Mar/2026');
     expect(formatMonthYear('2026-12-15T12:00:00.000Z')).toBe('Dez/2026');
   });
+
+  it('mostra a contribuição escrita pela pessoa, com as quebras de linha (#1194)', () => {
+    render(
+      <PortfolioTeamProjectsSection
+        data={portfolio([
+          project({
+            contribution: {
+              text: 'Fiz o login.\nE os testes.',
+              skills: [{ id: 'react', name: 'React' }],
+            },
+          }),
+        ])}
+      />
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Contribuição no projeto' })
+    ).toBeInTheDocument();
+    const text = screen.getByText(/Fiz o login\./);
+    expect(text.textContent).toBe('Fiz o login.\nE os testes.');
+    expect(text).toHaveClass('whitespace-pre-line');
+  });
+
+  it('sem texto, não mostra o bloco de contribuição, mesmo com skills marcadas', () => {
+    render(
+      <PortfolioTeamProjectsSection
+        data={portfolio([
+          project({
+            contribution: { skills: [{ id: 'react', name: 'React' }] },
+          }),
+        ])}
+      />
+    );
+
+    expect(
+      screen.queryByText('Contribuição no projeto')
+    ).not.toBeInTheDocument();
+  });
 });
