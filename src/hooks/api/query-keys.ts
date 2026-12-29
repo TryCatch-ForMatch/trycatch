@@ -27,6 +27,8 @@ export const queryKeys = {
   },
 
   invites: ['invites'] as const,
+  /** Chave da mutação de envio do convite, para saber quais estão enviando. */
+  inviteSend: ['invites', 'send'] as const,
 
   adminUsers: {
     all: ['admin-users'] as const,

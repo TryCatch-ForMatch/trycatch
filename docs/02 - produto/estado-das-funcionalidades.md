@@ -331,3 +331,4 @@ documento de produto novo; ao descobrir divergência.
 | 20/12/2026 | Dashboard do membro: card "Reconhecimentos" no lugar do cartão "Feedbacks" (#1163) |
 | 21/12/2026 | Portfólio público passa a 🟢 com a edição do `username` em Meu portfólio (#618) |
 | 24/12/2026 | Portfólio público: seção Competências com os comportamentos e as tecnologias "Na prática"; os textos publicados em seção própria (#1192) |
+| 24/12/2026 | Portfólio público: projetos concluídos e em andamento numa seção só, "Projetos em equipe", com filtro e o cartão novo (#1193) |

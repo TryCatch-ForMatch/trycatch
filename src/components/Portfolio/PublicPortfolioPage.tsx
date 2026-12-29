@@ -1,8 +1,7 @@
 import type { PortfolioPublicResponse } from '@/types/portfolio.types';
 import { PortfolioHeaderSection } from './sections/PortfolioHeaderSection';
 import { PortfolioCompetenciesSection } from './sections/PortfolioCompetenciesSection';
-import { PortfolioProjectsSection } from './sections/PortfolioProjectsSection';
-import { PortfolioProjectSectionInProgress } from './sections/PortfolioProjectSectionInProgress';
+import { PortfolioTeamProjectsSection } from './sections/PortfolioTeamProjectsSection';
 import { PortfolioCertificatesSection } from './sections/PortfolioCertificatesSection';
 import { PortfolioFeedbackSection } from './sections/PortfolioFeedbackSection';
 
@@ -21,8 +20,7 @@ export function PublicPortfolioPage({ data }: PublicPortfolioPageProps) {
       <div className="mx-auto max-w-5xl space-y-8 px-4 py-6 sm:px-6 sm:py-10">
         <PortfolioHeaderSection data={data} />
         <PortfolioCompetenciesSection data={data} />
-        <PortfolioProjectSectionInProgress data={data} />
-        <PortfolioProjectsSection data={data} />
+        <PortfolioTeamProjectsSection data={data} />
         <PortfolioFeedbackSection data={data} />
         <PortfolioCertificatesSection data={data} />
       </div>

@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { PortfolioProjectSectionInProgress } from '@/components/Portfolio/sections/PortfolioProjectSectionInProgress';
-import { PortfolioProjectsSection } from '@/components/Portfolio/sections/PortfolioProjectsSection';
+import { PortfolioTeamProjectsSection as Section } from '@/components/Portfolio/sections/PortfolioTeamProjectsSection';
 import type {
   PortfolioProject,
   PortfolioPublicResponse,
@@ -31,9 +30,9 @@ const project = (
 });
 
 describe.each([
-  ['concluídos', PortfolioProjectsSection, 'CONCLUIDO'],
-  ['em andamento', PortfolioProjectSectionInProgress, 'EM_ANDAMENTO'],
-] as const)('links do cartão — projetos %s (#1147)', (_, Section, status) => {
+  ['concluídos', 'CONCLUIDO'],
+  ['em andamento', 'EM_ANDAMENTO'],
+] as const)('links do cartão — projetos %s (#1147)', (_, status) => {
   it('mostra o projeto publicado e o repositório, em nova aba', () => {
     render(
       <Section

@@ -200,14 +200,21 @@ describe('UserEdit — dados atualizados do banco', () => {
     const { rerender } = renderWithRerender();
     const textboxes = screen.getAllByRole('textbox');
     const nameInput = textboxes[0];
-    const bioInput = textboxes[textboxes.length - 1];
+    const emailInput = textboxes[1];
 
-    await userEvent.type(bioInput, 'Nova bio');
+    await userEvent.clear(emailInput);
+    await userEvent.type(emailInput, 'user@example.com');
     rerender(
-      <UserEdit user={{ ...user, name: 'Ada King', bio: 'Bio do banco' }} />
+      <UserEdit
+        user={{
+          ...user,
+          name: 'Ada King',
+          email: 'ada.updated@example.com',
+        }}
+      />
     );
 
     await waitFor(() => expect(nameInput).toHaveValue('Ada King'));
-    expect(bioInput).toHaveValue('Nova bio');
+    expect(emailInput).toHaveValue('user@example.com');
   });
 });
