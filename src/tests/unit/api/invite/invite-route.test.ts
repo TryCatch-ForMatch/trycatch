@@ -150,6 +150,7 @@ describe('POST /api/invite', () => {
     expect(response.status).toBe(201);
     expect(body.success).toBe(true);
     expect(body.data).toEqual({
+      id: 'invite-1',
       email: 'newuser@example.com',
       code: expect.any(String),
       role: 'USER',

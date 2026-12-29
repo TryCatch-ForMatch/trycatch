@@ -13,7 +13,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useCreateInvite } from '@/hooks/api/useInvites';
+import { useCreateInvite, useSendInvite } from '@/hooks/api/useInvites';
+import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
+import { formatDateTime } from '@/lib/format-date-time';
+import { Mail } from 'lucide-react';
 import { ROLE_OPTIONS } from '@/lib/role-labels';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,7 +30,12 @@ type InviteSchema = z.infer<typeof inviteSchema>;
 
 export function InviteForm() {
   const { createInvite, isCreating } = useCreateInvite();
-  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const { sendInvite, isSending } = useSendInvite();
+  const [createdInvite, setCreatedInvite] = useState<{
+    id: string;
+    code: string;
+    sentAt: string | null;
+  } | null>(null);
 
   const form = useForm<InviteSchema>({
     resolver: zodResolver(inviteSchema),
@@ -51,7 +59,7 @@ export function InviteForm() {
   const onSubmit = async (data: InviteSchema) => {
     try {
       const invite = await createInvite(data);
-      setInviteCode(invite.code);
+      setCreatedInvite({ id: invite.id, code: invite.code, sentAt: null });
       toast.success('Código de convite gerado!');
       reset();
     } catch (error) {
@@ -60,11 +68,30 @@ export function InviteForm() {
     }
   };
 
-  const copyToClipboard = () => {
-    if (!inviteCode) return;
+  const handleSend = async () => {
+    if (!createdInvite) return;
 
-    navigator.clipboard.writeText(inviteCode);
-    toast.success('Código copiado!');
+    try {
+      const sent = await sendInvite(createdInvite.id);
+      // Outro convite pode ter sido criado durante o envio.
+      setCreatedInvite((current) =>
+        current?.id === sent.id ? { ...current, sentAt: sent.sentAt } : current
+      );
+      toast.success('Convite enviado por e-mail!');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Erro ao enviar o convite.'));
+    }
+  };
+
+  const copyToClipboard = async () => {
+    if (!createdInvite) return;
+
+    try {
+      await navigator.clipboard.writeText(createdInvite.code);
+      toast.success('Código copiado!');
+    } catch {
+      toast.error('Não foi possível copiar o código.');
+    }
   };
 
   return (
@@ -114,18 +141,39 @@ export function InviteForm() {
         </Button>
       </form>
 
-      {inviteCode && (
+      {createdInvite && (
         <div className="mt-6 rounded-xl border bg-muted p-4">
           <p className="mb-2 text-sm font-medium">Código de convite criado:</p>
 
           <div className="flex items-center gap-2">
             <span className="flex-1 rounded-md border bg-white px-3 py-2 font-mono text-lg tracking-wide">
-              {inviteCode}
+              {createdInvite.code}
             </span>
 
             <Button onClick={copyToClipboard} variant="secondary">
               Copiar
             </Button>
+          </div>
+
+          <div className="mt-3" aria-live="polite">
+            {createdInvite.sentAt ? (
+              <p className="text-sm text-muted-foreground">
+                Convite enviado por e-mail em{' '}
+                {formatDateTime(createdInvite.sentAt)}.
+              </p>
+            ) : (
+              <Button
+                type="button"
+                onClick={handleSend}
+                disabled={isSending(createdInvite.id)}
+                className="w-full"
+              >
+                <Mail aria-hidden />
+                {isSending(createdInvite.id)
+                  ? 'Enviando e-mail...'
+                  : 'Enviar convite por e-mail'}
+              </Button>
+            )}
           </div>
         </div>
       )}
