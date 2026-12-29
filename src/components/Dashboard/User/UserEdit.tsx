@@ -6,18 +6,16 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { User } from '@/types/interface/user';
 import { z } from 'zod';
-import { optionalWebUrlSchema } from '@/lib/validations/web-url.schema';
-import { bioSchema } from '@/lib/validations/bio.schema';
 
+import Link from 'next/link';
+import Image from 'next/image';
 import { Input } from '@/components/ui/input';
 import { InputField } from '@/components/ui/input-field';
-import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Avatar } from '@/components/ui/avatar';
 import { toast } from 'sonner';
-import Image from 'next/image';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 import { queryKeys } from '@/hooks/api/query-keys';
@@ -36,9 +34,6 @@ const userEditFormSchema = z.object({
     .optional()
     .or(z.literal('')),
   avatar: z.url('URL inválida').optional().or(z.literal('')),
-  linkedin: optionalWebUrlSchema,
-  github: optionalWebUrlSchema,
-  bio: bioSchema.optional(),
 });
 
 type UserEditFormValues = z.infer<typeof userEditFormSchema>;
@@ -57,9 +52,6 @@ function toFormValues(user: User): UserEditFormValues {
     email: user.email,
     password: '',
     avatar: user.avatar || '',
-    linkedin: user.linkedin || '',
-    github: user.github || '',
-    bio: user.bio || '',
   };
 }
 
@@ -69,6 +61,7 @@ interface UserEditProps {
 
 export function UserEdit({ user }: UserEditProps) {
   const queryClient = useQueryClient();
+
   const {
     register,
     handleSubmit,
@@ -81,11 +74,11 @@ export function UserEdit({ user }: UserEditProps) {
     defaultValues: toFormValues(user),
   });
 
-  // O perfil pode abrir com dados do cache e receber os do banco logo depois.
-  // Atualiza os campos que a pessoa não mexeu e mantém o que ela está editando.
+  // Atualiza os dados recebidos sem perder os campos que a pessoa já editou.
   useEffect(() => {
     reset(toFormValues(user), { keepDirtyValues: true });
   }, [user, reset]);
+
   const savedAvatar = watch('avatar');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [localPreview, setLocalPreview] = useState<string | null>(null);
@@ -101,6 +94,7 @@ export function UserEdit({ user }: UserEditProps) {
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     e.target.value = '';
+
     if (!file) return;
 
     if (!AVATAR_TYPES.includes(file.type)) {
@@ -140,8 +134,10 @@ export function UserEdit({ user }: UserEditProps) {
       setValue('avatar', avatar ?? '');
       setAvatarFile(null);
       setLocalPreview(null);
+
       toast.success('Perfil atualizado com sucesso!');
-      // Todas as telas que leem `useMe` passam a mostrar os dados novos.
+
+      // Atualiza as telas que utilizam os dados do usuário.
       queryClient.invalidateQueries({ queryKey: queryKeys.currentUser });
     } catch (error) {
       toast.error(getApiErrorMessage(error, 'Erro ao atualizar usuário'));
@@ -166,7 +162,6 @@ export function UserEdit({ user }: UserEditProps) {
                 className="h-24 w-24 rounded-full border object-cover"
               />
             ) : (
-              // Sem foto, as iniciais do nome salvo (#1211).
               <Avatar name={user.name} src={null} size="xl" />
             )}
 
@@ -234,34 +229,18 @@ export function UserEdit({ user }: UserEditProps) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <Label>LinkedIn</Label>
-              <InputField {...register('linkedin')} />
-              {errors.linkedin && (
-                <p className="text-sm text-destructive">
-                  {errors.linkedin.message}
-                </p>
-              )}
-            </div>
-            <div>
-              <Label>GitHub</Label>
-              <InputField {...register('github')} />
-              {errors.github && (
-                <p className="text-sm text-destructive">
-                  {errors.github.message}
-                </p>
-              )}
-            </div>
+          <div className="rounded-lg border p-4">
+            <p className="text-sm text-muted-foreground">
+              Para editar sua biografia e seus links profissionais, acesse{' '}
+              <Link
+                href="/dashboard/portfolio"
+                className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
+              >
+                Meu Portfólio
+              </Link>.
+            </p>
           </div>
 
-          <div>
-            <Label>Bio</Label>
-            <Textarea {...register('bio')} className="min-h-[150px] resize-y" />
-            {errors.bio && (
-              <p className="text-sm text-destructive">{errors.bio.message}</p>
-            )}
-          </div>
           <Button type="submit" disabled={isSubmitting} className="w-full">
             {isSubmitting ? 'Salvando...' : 'Salvar Alterações'}
           </Button>
