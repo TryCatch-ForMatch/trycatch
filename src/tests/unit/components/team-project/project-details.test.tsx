@@ -316,3 +316,40 @@ describe('ProjectDetails — designar stack (#1010)', () => {
     });
   });
 });
+describe('ProjectDetails — mensagens de erro das stacks (#849)', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('mostra a mensagem da API quando falha ao assumir uma stack', async () => {
+    const user = userEvent.setup();
+    (apiTryCatch.post as jest.Mock).mockRejectedValue({
+      isAxiosError: true,
+      response: {
+        data: { message: 'Esta stack já foi assumida.' },
+      },
+    });
+
+    renderAs({ id: 'user-2', role: 'USER' }, project('BUSCANDO', [freeStack]));
+
+    await user.click(screen.getByRole('button', { name: 'Entrar' }));
+
+    expect(toast.error).toHaveBeenCalledWith('Esta stack já foi assumida.');
+  });
+
+  it('mostra a mensagem da API quando falha ao liberar uma stack', async () => {
+    const user = userEvent.setup();
+    (apiTryCatch.delete as jest.Mock).mockRejectedValue({
+      isAxiosError: true,
+      response: {
+        data: { message: 'Não foi possível liberar esta stack.' },
+      },
+    });
+
+    renderAs({ id: 'user-3', role: 'USER' });
+
+    await user.click(screen.getByRole('button', { name: 'Sair' }));
+
+    expect(toast.error).toHaveBeenCalledWith(
+      'Não foi possível liberar esta stack.'
+    );
+  });
+});
