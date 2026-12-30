@@ -70,6 +70,15 @@ describe('Footer', () => {
     });
   });
 
+  it('mostra o ano atual no copyright', () => {
+    render(<Footer />);
+
+    const year = new Date().getFullYear();
+    expect(
+      screen.getByText(`© ${year} TryCatch®. Todos os direitos reservados.`)
+    ).toBeInTheDocument();
+  });
+
   it('mantém o mesmo estilo nos links das colunas', () => {
     render(<Footer />);
 
