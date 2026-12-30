@@ -53,8 +53,8 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
       const response = await apiTryCatch.post('/stack-taken', data);
       toast.success(response?.data?.message || 'Stack assumida com sucesso!');
       void invalidateProjects();
-    } catch {
-      toast.error('Erro ao assumir stack');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Erro ao assumir stack'));
     }
   };
 
@@ -82,8 +82,8 @@ export function ProjectDetails({ projectId }: Readonly<{ projectId: string }>) {
       const response = await apiTryCatch.delete(`/stack-taken/${stackTakenId}`);
       toast.success(response?.data?.message || 'Stack liberada com sucesso!');
       void invalidateProjects();
-    } catch {
-      toast.error('Erro ao liberar stack');
+    } catch (error) {
+      toast.error(getApiErrorMessage(error, 'Erro ao liberar stack'));
     }
   };
 
