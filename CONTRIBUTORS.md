@@ -36,6 +36,9 @@ Agradecemos a cada pessoa que dedicou tempo, código, testes e ideias para melho
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/jay23606"><img src="https://avatars.githubusercontent.com/u/4602056?v=4&size=100" width="100px" height="100px" alt="Jay"/><br /><sub><b>Jay</b></sub></a><br /><a href="https://github.com/TryCatch-ForMatch/trycatch/commits?author=jay23606" title="Code">💻</a> <a href="https://github.com/TryCatch-ForMatch/trycatch/commits?author=jay23606" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://portifolio-gustavo-tan.vercel.app/"><img src="https://avatars.githubusercontent.com/u/200959764?v=4&size=100" width="100px" height="100px" alt="Gustavo Gonçalves dos Reis"/><br /><sub><b>Gustavo Gonçalves dos Reis</b></sub></a><br /><a href="https://github.com/TryCatch-ForMatch/trycatch/commits?author=GustaReis-bit" title="Code">💻</a> <a href="#a11y-GustaReis-bit" title="Accessibility">️️️️♿️</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/Deepak-01-tech"><img src="https://avatars.githubusercontent.com/u/232887420?v=4&size=100" width="100px" height="100px" alt="Deepak"/><br /><sub><b>Deepak</b></sub></a><br /><a href="https://github.com/TryCatch-ForMatch/trycatch/commits?author=Deepak-01-tech" title="Code">💻</a> <a href="https://github.com/TryCatch-ForMatch/trycatch/commits?author=Deepak-01-tech" title="Tests">⚠️</a></td>
+    </tr>
   </tbody>
 </table>
 
