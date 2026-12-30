@@ -148,4 +148,32 @@ describe('useContributions (#1194)', () => {
       updatedAt: null,
     });
   });
+
+  it('cancela a busca pendente antes de gravar no cache', async () => {
+    const { result, queryClient } = await renderLoaded();
+    const cancel = jest.spyOn(queryClient, 'cancelQueries');
+    mockedApi.delete.mockResolvedValue({ data: { data: null } });
+
+    await act(async () => {
+      await result.current.deleteContribution('p1');
+    });
+
+    expect(cancel).toHaveBeenCalledWith({
+      queryKey: portfolioKeys.settings(),
+    });
+  });
+
+  it('com os projetos já carregados, uma falha na nova busca não vira erro', async () => {
+    const { result, queryClient } = await renderLoaded();
+    mockedApi.get.mockRejectedValue(new Error('rede'));
+
+    await act(async () => {
+      await queryClient
+        .refetchQueries({ queryKey: portfolioKeys.settings() })
+        .catch(() => {});
+    });
+
+    expect(result.current.isError).toBe(false);
+    expect(result.current.projects).toEqual(contributions);
+  });
 });

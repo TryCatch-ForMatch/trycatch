@@ -140,7 +140,9 @@ export function usePortfolioSettings() {
     form,
     username: data?.username ?? null,
     isLoading: isPending,
-    isError,
+    // Só a primeira busca bloqueia a página. Com dados já carregados, uma
+    // falha numa nova busca mantém o formulário, sem perder o que foi editado.
+    isError: isError && data === undefined,
     error,
     refetch,
     isSaving,

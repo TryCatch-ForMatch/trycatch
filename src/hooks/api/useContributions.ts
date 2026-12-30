@@ -35,10 +35,13 @@ export function useContributions() {
     select: (settings) => settings.contributions,
   });
 
-  function updateProject(
+  async function updateProject(
     projectId: string,
     changes: Pick<MyProjectContribution, 'text' | 'skillIds' | 'updatedAt'>
   ) {
+    // Uma busca que já estava em andamento chegaria depois com os dados de
+    // antes e desfaria o que acabou de ser salvo.
+    await queryClient.cancelQueries({ queryKey });
     queryClient.setQueryData<PortfolioSettings>(queryKey, (current) =>
       current
         ? {
@@ -70,7 +73,7 @@ export function useContributions() {
     onSuccess: (response, { projectId }) => {
       const saved = response.data;
       // Sem texto e sem skills, a API apaga e devolve `data: null`.
-      updateProject(
+      return updateProject(
         projectId,
         saved
           ? {
@@ -90,15 +93,16 @@ export function useContributions() {
       );
       return response.data;
     },
-    onSuccess: (_response, projectId) => {
-      updateProject(projectId, { text: null, skillIds: [], updatedAt: null });
-    },
+    onSuccess: (_response, projectId) =>
+      updateProject(projectId, { text: null, skillIds: [], updatedAt: null }),
   });
 
   return {
     projects: data ?? [],
     isLoading: isPending,
-    isError,
+    // Com dados já carregados, uma falha numa nova busca não tira os
+    // formulários da tela: quem está escrevendo não perde o texto.
+    isError: isError && data === undefined,
     saveContribution: (projectId: string, input: ContributionInput) =>
       saveMutation.mutateAsync({ projectId, input }),
     deleteContribution: (projectId: string) =>

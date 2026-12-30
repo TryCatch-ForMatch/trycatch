@@ -135,4 +135,27 @@ describe('listMyContributions (#1189)', () => {
       },
     ]);
   });
+
+  it('põe os concluídos antes dos em andamento, mesmo sem data de conclusão', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([
+      {
+        id: 'andamento',
+        name: 'Em produção',
+        status: 'EM_ANDAMENTO',
+        skills: [],
+        contributions: [],
+      },
+      {
+        id: 'antigo',
+        name: 'Concluído antigo',
+        status: 'CONCLUIDO',
+        skills: [],
+        contributions: [],
+      },
+    ]);
+
+    const result = await listMyContributions('user-1');
+
+    expect(result.map((p) => p.projectId)).toEqual(['antigo', 'andamento']);
+  });
 });

@@ -135,8 +135,9 @@ export async function listMyContributions(
       status: { in: [ProjectStatus.CONCLUIDO, ProjectStatus.EM_ANDAMENTO] },
       stacksTaken: { some: { userId } },
     },
-    // Em andamento não tem `completedAt`: com `nulls: 'last'`, os concluídos
-    // vêm primeiro, do mais recente para o mais antigo.
+    // Dentro de cada status, do mais recente para o mais antigo. A separação
+    // entre concluídos e em andamento é feita depois, porque um concluído
+    // antigo pode não ter `completedAt`.
     orderBy: [
       { completedAt: { sort: 'desc', nulls: 'last' } },
       { startedAt: { sort: 'desc', nulls: 'last' } },
@@ -158,7 +159,13 @@ export async function listMyContributions(
     },
   });
 
-  return projects.map((project) => {
+  // Concluídos primeiro, depois os em andamento, mantendo a ordem de cada um.
+  const ordered = [
+    ...projects.filter((p) => p.status === ProjectStatus.CONCLUIDO),
+    ...projects.filter((p) => p.status !== ProjectStatus.CONCLUIDO),
+  ];
+
+  return ordered.map((project) => {
     if (project.status !== ProjectStatus.CONCLUIDO) {
       return {
         projectId: project.id,

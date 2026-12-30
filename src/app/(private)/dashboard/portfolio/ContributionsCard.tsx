@@ -56,8 +56,33 @@ function ContributionForm({
   const [isSaving, setIsSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  // Os dados salvos podem mudar com a tela aberta (uma nova busca de
+  // `/portfolio/me`). Quem não mexeu no formulário passa a ver os novos; quem
+  // está editando mantém o que escreveu.
+  const [saved, setSaved] = useState({
+    text: project.text,
+    skillIds: project.skillIds,
+  });
+  if (
+    saved.text !== project.text ||
+    !sameIds(saved.skillIds, project.skillIds)
+  ) {
+    const isPristine =
+      text === (saved.text ?? '') && sameIds(skillIds, saved.skillIds);
+    setSaved({ text: project.text, skillIds: project.skillIds });
+    if (isPristine) {
+      setText(project.text ?? '');
+      setSkillIds(project.skillIds);
+    }
+  }
+
+  // Uma tecnologia que saiu do projeto com a tela aberta some da lista e não
+  // vai no salvamento: a API recusaria (INVALID_SKILL).
+  const availableIds = new Set(project.availableSkills.map((s) => s.id));
+  const selectedIds = skillIds.filter((skillId) => availableIds.has(skillId));
+
   const isDirty =
-    text !== (project.text ?? '') || !sameIds(skillIds, project.skillIds);
+    text !== (project.text ?? '') || !sameIds(selectedIds, project.skillIds);
   const hasSaved = project.updatedAt !== null;
 
   const toggleSkill = (skillId: string, checked: boolean) =>
@@ -68,7 +93,10 @@ function ContributionForm({
   const save = async (event: React.FormEvent) => {
     event.preventDefault();
     // A mesma regra da API: tamanho, caracteres aceitos e skills sem repetir.
-    const parsed = contributionInputSchema.safeParse({ text, skillIds });
+    const parsed = contributionInputSchema.safeParse({
+      text,
+      skillIds: selectedIds,
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? 'Confira o texto.');
       return;
@@ -125,7 +153,12 @@ function ContributionForm({
           <Textarea
             id={textId}
             value={text}
-            onChange={(event) => setText(event.target.value)}
+            onChange={(event) => {
+              setText(event.target.value);
+              // O erro é do texto enviado; ao corrigir, ele sai.
+              setError(null);
+            }}
+            disabled={isSaving}
             rows={3}
             placeholder="Ex.: Fiz as telas de login e cadastro e os testes delas."
             aria-invalid={Boolean(error)}
@@ -139,7 +172,9 @@ function ContributionForm({
           )}
         </div>
 
-        <fieldset className="space-y-2">
+        {/* Desabilitado enquanto salva: a resposta substitui o formulário
+            pelo que foi gravado. */}
+        <fieldset className="space-y-2" disabled={isSaving}>
           <legend className="text-sm font-medium text-foreground">
             Em quais tecnologias você trabalhou?
           </legend>

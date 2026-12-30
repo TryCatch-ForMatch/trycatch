@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { ContributionsCard } from '@/app/(private)/dashboard/portfolio/ContributionsCard';
@@ -261,5 +261,125 @@ describe('ContributionsCard (#1194)', () => {
     expect(
       screen.getByText('Este projeto não tem tecnologias cadastradas.')
     ).toBeInTheDocument();
+  });
+
+  it('ao corrigir o texto, o erro sai do campo', async () => {
+    const user = userEvent.setup();
+    mockHook({ projects: [completed()] });
+    render(<ContributionsCard />);
+
+    const form = projectForm('Agenda Solidária');
+    const field = within(form).getByLabelText('Sua contribuição');
+    await user.click(field);
+    await user.paste('a'.repeat(401));
+    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
+    expect(field).toHaveAttribute('aria-invalid', 'true');
+
+    await user.type(field, '{Backspace}');
+
+    expect(field).toHaveAttribute('aria-invalid', 'false');
+    expect(
+      screen.queryByText('Use no máximo 400 caracteres.')
+    ).not.toBeInTheDocument();
+  });
+
+  it('desabilita o texto e as tecnologias enquanto salva', async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => {};
+    mockHook({
+      projects: [completed()],
+      saveContribution: jest.fn(
+        () =>
+          new Promise((resolve) => {
+            finish = () =>
+              resolve({
+                data: {
+                  projectId: 'p1',
+                  text: 'Fiz.',
+                  skillIds: [],
+                  updatedAt: '2026-12-30T10:00:00.000Z',
+                },
+              });
+          })
+      ),
+    });
+    render(<ContributionsCard />);
+
+    const form = projectForm('Agenda Solidária');
+    await user.type(within(form).getByLabelText('Sua contribuição'), 'Fiz.');
+    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
+
+    expect(within(form).getByLabelText('Sua contribuição')).toBeDisabled();
+    expect(
+      within(form).getByRole('checkbox', { name: 'React' })
+    ).toBeDisabled();
+
+    await act(async () => finish());
+    expect(within(form).getByLabelText('Sua contribuição')).toBeEnabled();
+  });
+
+  it('não envia a tecnologia que saiu do projeto com a tela aberta', async () => {
+    const user = userEvent.setup();
+    const saved = completed({
+      text: 'Fiz o login.',
+      skillIds: ['react'],
+      updatedAt: '2026-12-22T10:00:00.000Z',
+    });
+    const { saveContribution } = mockHook({ projects: [saved] });
+    const { rerender } = render(<ContributionsCard />);
+
+    const field = within(projectForm('Agenda Solidária')).getByLabelText(
+      'Sua contribuição'
+    );
+    await user.type(field, ' E o cadastro.');
+
+    // A equipe tirou React do projeto; a nova busca chega com a tela aberta.
+    mockHook({
+      projects: [
+        {
+          ...saved,
+          availableSkills: [{ id: 'css', name: 'CSS' }],
+          skillIds: [],
+        },
+      ],
+      saveContribution,
+    });
+    rerender(<ContributionsCard />);
+
+    const form = projectForm('Agenda Solidária');
+    expect(
+      within(form).queryByRole('checkbox', { name: 'React' })
+    ).not.toBeInTheDocument();
+    expect(within(form).getByLabelText('Sua contribuição')).toHaveValue(
+      'Fiz o login. E o cadastro.'
+    );
+    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
+
+    expect(saveContribution).toHaveBeenCalledWith('p1', {
+      text: 'Fiz o login. E o cadastro.',
+      skillIds: [],
+    });
+  });
+
+  it('sem edição, mostra os dados novos de uma nova busca', () => {
+    mockHook({ projects: [completed({ text: 'Antes.' })] });
+    const { rerender } = render(<ContributionsCard />);
+
+    mockHook({
+      projects: [
+        completed({
+          text: 'Depois.',
+          skillIds: ['css'],
+          updatedAt: '2026-12-29T10:00:00.000Z',
+        }),
+      ],
+    });
+    rerender(<ContributionsCard />);
+
+    const form = projectForm('Agenda Solidária');
+    expect(within(form).getByLabelText('Sua contribuição')).toHaveValue(
+      'Depois.'
+    );
+    expect(within(form).getByRole('checkbox', { name: 'CSS' })).toBeChecked();
   });
 });
