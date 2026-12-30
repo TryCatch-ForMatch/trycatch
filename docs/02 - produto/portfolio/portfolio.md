@@ -108,8 +108,12 @@ Seções, exibidas conforme os toggles:
    e "Na prática" (tecnologias com o número de projetos, regra 22) (#1192)
 3. **Projetos em equipe** — concluídos e em andamento, com filtro (regra 26)
 4. **O que as equipes escreveram** — textos publicados, ver seção 7.4.1
-5. **Certificados** — do mais recente para o mais antigo pela data de conclusão
-   (texto `MM/aaaa`; no mesmo mês, o cadastrado por último vem antes)
+5. **Certificados e formação complementar** — do mais recente para o mais
+   antigo pela data de conclusão (texto `MM/aaaa`; no mesmo mês, o cadastrado
+   por último vem antes). Cada certificado mostra ícone, título, emissor e o
+   mês de conclusão ("Alura · Concluído em Fev/2026"; data em outro formato
+   aparece como está), a descrição quando houver e "Ver credencial" só com
+   link, em nova aba, dizendo de qual certificado é (#1196)
 ### 6.3 Configuração privada
  
 1. Acessa `/dashboard/portfolio`;
@@ -537,6 +541,7 @@ Pontos relevantes:
 - **Mensagem pelo portfólio para o e-mail do cadastro, sem mostrar o endereço: toggle próprio desligado por padrão, envio sem login, limites por IP e por pessoa e teto diário que protege a cota do Resend; a mensagem não é guardada (24/12/2026, #1210).**
 - **Contribuição no projeto escrita em Meu portfólio, um formulário por projeto concluído, e exibida no cartão do projeto só com texto; o projeto em andamento aparece com a explicação de que o espaço abre na conclusão (29/12/2026, #1194).**
 - **O cartão do projeto deixa de listar todas as tecnologias do projeto e passa a mostrar só as que a pessoa marcou na contribuição, e só no projeto concluído; o filtro dos projetos fica com duas abas, Concluídos e Em andamento, sem a aba Todos (30/12/2026, #1194).**
+- **Certificados com o visual novo, na seção "Certificados e formação complementar": ícone, emissor com o mês de conclusão abreviado ("Fev/2026") e "Ver credencial" (30/12/2026, #1196).**
 ---
  
 ## 15. Status e Próximos Passos

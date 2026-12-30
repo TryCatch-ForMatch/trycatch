@@ -333,3 +333,4 @@ documento de produto novo; ao descobrir divergência.
 | 24/12/2026 | Portfólio público: seção Competências com os comportamentos e as tecnologias "Na prática"; os textos publicados em seção própria (#1192) |
 | 24/12/2026 | Portfólio público: projetos concluídos e em andamento numa seção só, "Projetos em equipe", com filtro e o cartão novo (#1193) |
 | 29/12/2026 | Portfólio: contribuição no projeto escrita em Meu portfólio e exibida no cartão do projeto público (#1194) |
+| 30/12/2026 | Portfólio público: certificados com o visual novo, em "Certificados e formação complementar" (#1196) |

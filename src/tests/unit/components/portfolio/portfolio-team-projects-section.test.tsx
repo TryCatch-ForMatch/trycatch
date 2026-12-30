@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PortfolioTeamProjectsSection } from '@/components/Portfolio/sections/PortfolioTeamProjectsSection';
-import { formatMonthYear } from '@/components/Portfolio/sections/PortfolioProjectCard';
+import { formatMonthYear } from '@/lib/format-month-year';
 import type {
   PortfolioProject,
   PortfolioPublicResponse,

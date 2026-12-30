@@ -1,36 +1,7 @@
 import type { PortfolioProject } from '@/types/portfolio.types';
 import { Badge } from '@/components/ui/badge';
+import { formatMonthYear } from '@/lib/format-month-year';
 import { PortfolioProjectLinks } from './PortfolioProjectLinks';
-
-const MONTHS = [
-  'Jan',
-  'Fev',
-  'Mar',
-  'Abr',
-  'Mai',
-  'Jun',
-  'Jul',
-  'Ago',
-  'Set',
-  'Out',
-  'Nov',
-  'Dez',
-];
-
-/**
- * "Mar/2026", no fuso de Brasília. O fuso fixo faz o servidor e o navegador
- * mostrarem o mesmo mês, sem diferença na hidratação.
- */
-export function formatMonthYear(iso: string): string {
-  const parts = new Intl.DateTimeFormat('pt-BR', {
-    month: 'numeric',
-    year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
-  }).formatToParts(new Date(iso));
-  const month = Number(parts.find((part) => part.type === 'month')?.value);
-  const year = parts.find((part) => part.type === 'year')?.value;
-  return `${MONTHS[month - 1]}/${year}`;
-}
 
 function ProjectDate({ project }: Readonly<{ project: PortfolioProject }>) {
   if (project.status === 'CONCLUIDO' && project.completedAt) {
