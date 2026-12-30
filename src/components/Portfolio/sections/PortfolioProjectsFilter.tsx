@@ -19,9 +19,9 @@ function ProjectGrid({ projects }: Readonly<{ projects: PortfolioProject[] }>) {
 }
 
 /**
- * Filtro dos projetos em equipe (#1193): Todos, Concluídos e Em andamento,
- * com a contagem em cada aba. Aba sem projeto não aparece; com um status só,
- * as abas repetiriam a mesma lista, então o filtro não aparece.
+ * Filtro dos projetos em equipe (#1193): uma aba para os concluídos e outra
+ * para os em andamento, com a contagem em cada uma. Abre nos concluídos. Com
+ * um status só, uma aba sozinha não filtraria nada, então só a lista aparece.
  */
 export function PortfolioProjectsFilter({
   projects,
@@ -34,12 +34,11 @@ export function PortfolioProjectsFilter({
   }
 
   return (
-    <Tabs defaultValue="todos" className="gap-4">
+    <Tabs defaultValue="concluidos" className="gap-4">
       <TabsList
         aria-label="Filtrar projetos"
         className="h-auto max-w-full flex-wrap justify-start"
       >
-        <TabsTrigger value="todos">Todos ({projects.length})</TabsTrigger>
         <TabsTrigger value="concluidos">
           Concluídos ({completed.length})
         </TabsTrigger>
@@ -47,9 +46,6 @@ export function PortfolioProjectsFilter({
           Em andamento ({inProgress.length})
         </TabsTrigger>
       </TabsList>
-      <TabsContent value="todos">
-        <ProjectGrid projects={projects} />
-      </TabsContent>
       <TabsContent value="concluidos">
         <ProjectGrid projects={completed} />
       </TabsContent>

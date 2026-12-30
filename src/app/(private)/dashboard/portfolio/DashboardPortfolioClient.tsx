@@ -131,7 +131,7 @@ export default function DashboardPortfolioClient() {
       {/* Conteúdo à esquerda; o que fica visível à direita (#1006). */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-7">
-          {/* Os cartões de Contribuição e de Certificados ficam fora deste
+          {/* Os cartões de Certificados e de Contribuição ficam fora deste
               form: cada um tem forms próprios. Form dentro de form não é
               válido no HTML, e o submit da modal de Certificados atravessaria
               o portal do React até este. */}
@@ -279,8 +279,6 @@ export default function DashboardPortfolioClient() {
             </SettingsCard>
           </form>
 
-          <ContributionsCard />
-
           <CertificatesCard />
         </div>
 
@@ -368,6 +366,10 @@ export default function DashboardPortfolioClient() {
           </SettingsCard>
         </div>
       </div>
+
+      {/* Na largura toda, abaixo da grade: a lista cresce com os projetos e,
+          numa das colunas, deixaria um vazio grande ao lado (#1194). */}
+      <ContributionsCard />
     </div>
   );
 }

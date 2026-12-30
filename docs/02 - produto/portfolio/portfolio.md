@@ -120,11 +120,12 @@ Seções, exibidas conforme os toggles:
 Layout da página (#1006): cabeçalho com "Ver portfólio" e "Salvar alterações";
 abaixo, uma grade de 12 colunas a partir de `lg`. À esquerda (7 colunas), o
 **conteúdo**: Dados pessoais (bio com contador, GitHub e LinkedIn), Skills
-(escolhidas no topo e as disponíveis como pílulas "+ nome"), Contribuição
-nos projetos (regra 21) e Certificados.
+(escolhidas no topo e as disponíveis como pílulas "+ nome") e Certificados.
 À direita (5 colunas), a **visibilidade**: Visibilidade do portfólio, com o
-endereço público, e O que exibir no portfólio, um switch por seção. No
-celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
+endereço público, e O que exibir no portfólio, um switch por seção. Abaixo
+da grade, na largura toda, Contribuição nos projetos (regra 21), porque a
+lista cresce com os projetos e, numa das colunas, deixaria um vazio ao lado.
+No celular, uma coluna só, nessa ordem. Usa as cores, fontes e ícones do tema.
 ---
  
 ## 7. Seção de Corroborações — especificação
@@ -323,15 +324,16 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       mais antigo, com as skills para marcar e o que já foi preenchido; depois
       os em andamento, só com nome e status, sem skills para marcar;
     - em Meu portfólio, o cartão "Contribuição nos projetos" tem um
-      formulário por projeto concluído, com o texto (contador x/400) e as
-      skills do projeto como caixas de seleção. Cada projeto é salvo pelo
-      próprio botão, fora de "Salvar alterações"; apagar pede confirmação. O
-      projeto em andamento aparece sem o formulário, com a explicação de que
-      o espaço abre quando ele for concluído;
+      formulário por projeto concluído, dois por linha a partir de telas
+      médias, com o texto (contador x/400) e as skills do projeto como caixas
+      de seleção. Cada projeto é salvo pelo próprio botão, fora de "Salvar
+      alterações"; apagar pede confirmação. Os projetos em andamento
+      aparecem depois, só pelo nome, com a explicação de que o espaço abre
+      quando o projeto for concluído;
     - o portfólio público põe a contribuição no cartão do projeto. O cartão
       mostra o bloco "Contribuição no projeto" só quando há texto, com as
-      quebras de linha; as skills marcadas não aparecem no cartão, só na
-      contagem "Na prática";
+      quebras de linha, e as skills marcadas em "Tecnologias que usou"
+      (regra 26). Elas também entram na contagem "Na prática";
     - as skills marcadas são a fonte da contagem "Na prática" (#1187):
       participar de um projeto que usa uma tecnologia não quer dizer ter
       trabalhado com ela.
@@ -362,7 +364,8 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
     - `teamSize`, o número de pessoas distintas com stack assumida no
       projeto (quem tem duas stacks conta uma vez);
     - `skills`, os nomes das tecnologias do projeto, sem repetição e em
-      ordem alfabética.
+      ordem alfabética. O cartão não mostra essa lista: mostra só as
+      tecnologias que a pessoa marcou na contribuição (regra 26).
 25. Mensagem pelo portfólio (#1207, #1208, #1209): quem visita pode escrever
     para a pessoa sem ver o e-mail dela:
     - receber mensagens é escolha da pessoa: o toggle "Receber mensagens
@@ -401,16 +404,20 @@ porquê é o card "Reconhecimentos" do dashboard, que só a própria pessoa vê.
       Meu portfólio.".
 26. Projetos em equipe (#1193): os projetos concluídos e em andamento ficam
     numa seção só, na ordem do servidor:
-    - filtro com as abas Todos, Concluídos e Em andamento, cada uma com a
-      contagem ("Concluídos (3)") e navegável pelo teclado. Aba sem projeto
-      não aparece; com um status só, o filtro não aparece, porque as abas
-      repetiriam a mesma lista;
+    - filtro com duas abas, Concluídos e Em andamento, cada uma com a
+      contagem ("Concluídos (3)") e navegável pelo teclado. Abre em
+      Concluídos. Com um status só, o filtro não aparece, porque uma aba
+      sozinha não filtraria nada;
     - cartão: status em texto ("Concluído" ou "Em andamento"), a data
       ("Mar/2026", de `completedAt`, no concluído; "Desde Jan/2026", de
       `startedAt`, no em andamento; sem data quando não houver), nome,
-      descrição, "Atuação:" com as stacks da pessoa, as tecnologias do
-      projeto, a contribuição escrita pela pessoa (regra 21), "Equipe: N
-      pessoas" e os links (regra 17);
+      descrição, "Atuação:" com as stacks da pessoa, "Tecnologias que usou",
+      o texto da contribuição (regra 21), "Equipe: N pessoas" e os links
+      (regra 17);
+    - "Tecnologias que usou" mostra só as tecnologias que a pessoa marcou na
+      contribuição, e só no projeto concluído. Sem marcação, e no projeto em
+      andamento, o cartão não mostra tecnologias: participar de um projeto
+      que usa uma tecnologia não quer dizer ter trabalhado com ela;
     - o mês é o de Brasília, para o servidor e o navegador mostrarem o
       mesmo;
     - sem projeto (ou com `showProjects` desligado), a seção não aparece.
@@ -529,6 +536,7 @@ Pontos relevantes:
 - **Projetos concluídos e em andamento numa seção só, "Projetos em equipe", com filtro por status e o cartão novo (24/12/2026, #1193).**
 - **Mensagem pelo portfólio para o e-mail do cadastro, sem mostrar o endereço: toggle próprio desligado por padrão, envio sem login, limites por IP e por pessoa e teto diário que protege a cota do Resend; a mensagem não é guardada (24/12/2026, #1210).**
 - **Contribuição no projeto escrita em Meu portfólio, um formulário por projeto concluído, e exibida no cartão do projeto só com texto; o projeto em andamento aparece com a explicação de que o espaço abre na conclusão (29/12/2026, #1194).**
+- **O cartão do projeto deixa de listar todas as tecnologias do projeto e passa a mostrar só as que a pessoa marcou na contribuição, e só no projeto concluído; o filtro dos projetos fica com duas abas, Concluídos e Em andamento, sem a aba Todos (30/12/2026, #1194).**
 ---
  
 ## 15. Status e Próximos Passos

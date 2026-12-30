@@ -7,7 +7,6 @@ import {
   SettingsCard,
   SettingsCardHeader,
 } from '@/components/ui/settings-card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -143,7 +142,7 @@ function ContributionForm({
       <form
         onSubmit={save}
         aria-label={`Contribuição em ${project.projectName}`}
-        className="space-y-4"
+        className="flex flex-1 flex-col gap-4"
       >
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
@@ -208,7 +207,7 @@ function ContributionForm({
           )}
         </fieldset>
 
-        <div className="flex flex-wrap justify-end gap-2">
+        <div className="mt-auto flex flex-wrap justify-end gap-2">
           {hasSaved && (
             <Button
               type="button"
@@ -257,6 +256,9 @@ export function ContributionsCard() {
 
   if (isLoading) return null;
 
+  const completed = projects.filter((p) => p.status === 'CONCLUIDO');
+  const inProgress = projects.filter((p) => p.status !== 'CONCLUIDO');
+
   return (
     <SettingsCard>
       <SettingsCardHeader
@@ -265,7 +267,7 @@ export function ContributionsCard() {
         description="Conte o que você fez em cada projeto concluído. O texto aparece no cartão do projeto no seu portfólio. Cada projeto é salvo pelo próprio botão."
       />
 
-      <div className="p-5">
+      <div className="space-y-5 p-5">
         {isError ? (
           <p role="alert" className="text-sm text-destructive">
             Erro ao carregar os projetos.
@@ -275,42 +277,52 @@ export function ContributionsCard() {
             Quando você assumir uma stack em um projeto, ele aparece aqui.
           </p>
         ) : (
-          <ul className="space-y-4">
-            {projects.map((project) => (
-              <li
-                key={project.projectId}
-                className="space-y-3 rounded-lg border border-border p-4 [overflow-wrap:anywhere]"
+          <>
+            {completed.length > 0 && (
+              <ul
+                aria-label="Projetos concluídos"
+                className="grid gap-4 md:grid-cols-2"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-sm font-medium text-foreground">
-                    {project.projectName}
-                  </h3>
-                  <Badge
-                    variant={
-                      project.status === 'CONCLUIDO' ? 'secondary' : 'outline'
-                    }
+                {completed.map((project) => (
+                  <li
+                    key={project.projectId}
+                    className="flex min-w-0 flex-col gap-3 rounded-lg border border-border p-4 [overflow-wrap:anywhere]"
                   >
-                    {project.status === 'CONCLUIDO'
-                      ? 'Concluído'
-                      : 'Em andamento'}
-                  </Badge>
-                </div>
+                    <h3 className="text-sm font-medium text-foreground">
+                      {project.projectName}
+                    </h3>
+                    <ContributionForm
+                      project={project}
+                      onSave={saveContribution}
+                      onDelete={deleteContribution}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
 
-                {project.status === 'CONCLUIDO' ? (
-                  <ContributionForm
-                    project={project}
-                    onSave={saveContribution}
-                    onDelete={deleteContribution}
-                  />
-                ) : (
-                  <p className="text-sm text-muted-foreground">
-                    O espaço para contar o que você fez abre quando o projeto
-                    for concluído.
-                  </p>
-                )}
-              </li>
-            ))}
-          </ul>
+            {/* Em andamento, só os nomes: o espaço abre na conclusão. */}
+            {inProgress.length > 0 && (
+              <div className="space-y-1 text-sm [overflow-wrap:anywhere]">
+                <h3 className="font-medium text-foreground">Em andamento</h3>
+                <ul
+                  aria-label="Projetos em andamento"
+                  className="flex flex-wrap gap-x-1 text-muted-foreground"
+                >
+                  {inProgress.map((project, index) => (
+                    <li key={project.projectId}>
+                      {project.projectName}
+                      {index < inProgress.length - 1 && ','}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-muted-foreground">
+                  O espaço para contar o que você fez abre quando o projeto for
+                  concluído.
+                </p>
+              </div>
+            )}
+          </>
         )}
       </div>
     </SettingsCard>

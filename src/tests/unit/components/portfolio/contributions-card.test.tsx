@@ -94,20 +94,38 @@ describe('ContributionsCard (#1194)', () => {
     ).toBeInTheDocument();
   });
 
-  it('mostra o projeto em andamento sem o espaço, com a explicação', () => {
-    mockHook({ projects: [inProgress] });
+  it('lista os em andamento só pelo nome, depois dos concluídos, com a explicação', () => {
+    mockHook({
+      projects: [
+        completed(),
+        inProgress,
+        { ...inProgress, projectId: 'p3', projectName: 'Banco de Livros' },
+      ],
+    });
     render(<ContributionsCard />);
 
     expect(
-      screen.getByRole('heading', { level: 3, name: 'Horta Comunitária' })
+      within(screen.getByRole('list', { name: 'Projetos concluídos' }))
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent)
+    ).toEqual(['Agenda Solidária']);
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: 'Em andamento' })
     ).toBeInTheDocument();
-    expect(screen.getByText('Em andamento')).toBeInTheDocument();
+    const doing = screen.getByRole('list', { name: 'Projetos em andamento' });
+    expect(
+      within(doing)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent)
+    ).toEqual(['Horta Comunitária,', 'Banco de Livros']);
     expect(
       screen.getByText(
         'O espaço para contar o que você fez abre quando o projeto for concluído.'
       )
     ).toBeInTheDocument();
-    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    // Só o concluído tem formulário.
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
   });
 
   it('preenche o texto e as tecnologias já salvos, com o contador', () => {
