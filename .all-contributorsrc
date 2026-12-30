@@ -222,6 +222,16 @@
         "code",
         "a11y"
       ]
+    },
+    {
+      "login": "Deepak-01-tech",
+      "name": "Deepak",
+      "avatar_url": "https://avatars.githubusercontent.com/u/232887420?v=4",
+      "profile": "https://github.com/Deepak-01-tech",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ]
 }
