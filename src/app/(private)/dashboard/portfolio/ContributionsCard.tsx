@@ -18,13 +18,13 @@ import {
   CONTRIBUTION_MAX_LENGTH,
   contributionInputSchema,
   normalizeContributionText,
-  type ContributionInput,
+  type ContributionRequest,
 } from '@/lib/validations/contribution.schema';
 import type { MyProjectContribution } from '@/types/portfolio.types';
 
 type SaveFn = (
   projectId: string,
-  input: ContributionInput
+  input: ContributionRequest
 ) => Promise<{ message?: string; data?: { text: string | null } | null }>;
 type DeleteFn = (projectId: string) => Promise<{ message?: string }>;
 
@@ -105,7 +105,12 @@ function ContributionForm({
     setError(null);
     setIsSaving(true);
     try {
-      const response = await onSave(project.projectId, parsed.data);
+      // A API valida de novo: o texto vai como texto, vazio quando a pessoa
+      // apagou, e não como o `null` que a validação daqui produz.
+      const response = await onSave(project.projectId, {
+        text: parsed.data.text ?? '',
+        skillIds: parsed.data.skillIds,
+      });
       // A API devolve o texto como ficou salvo, sem espaços nas pontas.
       setText(response.data?.text ?? '');
       setSkillIds(parsed.data.skillIds);

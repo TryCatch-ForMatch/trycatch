@@ -119,7 +119,7 @@ describe('useContributions (#1194)', () => {
     });
 
     await act(async () => {
-      await result.current.saveContribution('p1', { text: null, skillIds: [] });
+      await result.current.saveContribution('p1', { text: '', skillIds: [] });
     });
 
     expect(cached(queryClient)!.contributions[0]).toMatchObject({

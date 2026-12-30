@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { ContributionsCard } from '@/app/(private)/dashboard/portfolio/ContributionsCard';
 import { useContributions } from '@/hooks/api/useContributions';
+import { contributionInputSchema } from '@/lib/validations/contribution.schema';
 import type { MyProjectContribution } from '@/types/portfolio.types';
 
 jest.mock('@/hooks/api/useContributions', () => ({
@@ -176,6 +177,30 @@ describe('ContributionsCard (#1194)', () => {
     );
 
     expect(within(form).getByText('4/400 caracteres')).toBeInTheDocument();
+  });
+
+  it('salva só as tecnologias, sem texto, com um corpo que a API aceita', async () => {
+    const user = userEvent.setup();
+    const { saveContribution } = mockHook({
+      projects: [
+        completed({
+          text: 'Fiz o login.',
+          skillIds: [],
+          updatedAt: '2026-12-22T10:00:00.000Z',
+        }),
+      ],
+    });
+    render(<ContributionsCard />);
+
+    const form = projectForm('Agenda Solidária');
+    await user.clear(within(form).getByLabelText('Sua contribuição'));
+    await user.click(within(form).getByRole('checkbox', { name: 'React' }));
+    await user.click(within(form).getByRole('button', { name: 'Salvar' }));
+
+    const body = (saveContribution as jest.Mock).mock.calls[0][1];
+    expect(body).toEqual({ text: '', skillIds: ['react'] });
+    // A rota valida o corpo de novo com o mesmo schema.
+    expect(contributionInputSchema.safeParse(body).success).toBe(true);
   });
 
   it('acima de 400 caracteres, mostra o erro no campo e não chama a API', async () => {

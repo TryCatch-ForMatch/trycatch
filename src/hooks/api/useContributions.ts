@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
-import type { ContributionInput } from '@/lib/validations/contribution.schema';
+import type { ContributionRequest } from '@/lib/validations/contribution.schema';
 import type { MyProjectContribution } from '@/types/portfolio.types';
 import { portfolioKeys } from './portfolioKeys';
 import {
@@ -62,7 +62,7 @@ export function useContributions() {
       input,
     }: {
       projectId: string;
-      input: ContributionInput;
+      input: ContributionRequest;
     }) => {
       const response = await apiTryCatch.put<ApiResponse<SavedContribution>>(
         `/portfolio/me/contributions/${projectId}`,
@@ -103,7 +103,7 @@ export function useContributions() {
     // Com dados já carregados, uma falha numa nova busca não tira os
     // formulários da tela: quem está escrevendo não perde o texto.
     isError: isError && data === undefined,
-    saveContribution: (projectId: string, input: ContributionInput) =>
+    saveContribution: (projectId: string, input: ContributionRequest) =>
       saveMutation.mutateAsync({ projectId, input }),
     deleteContribution: (projectId: string) =>
       deleteMutation.mutateAsync(projectId),

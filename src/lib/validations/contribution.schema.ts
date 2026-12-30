@@ -54,3 +54,10 @@ export const contributionInputSchema = z.object({
 });
 
 export type ContributionInput = z.infer<typeof contributionInputSchema>;
+
+/**
+ * O corpo como ele é enviado à API, antes da validação: `text` é sempre
+ * texto (vazio apaga). Não mande a saída de `contributionInputSchema`, em que
+ * o texto vazio já virou `null`: a API valida de novo e recusaria.
+ */
+export type ContributionRequest = z.input<typeof contributionInputSchema>;
