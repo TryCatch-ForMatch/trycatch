@@ -12,7 +12,7 @@ jest.mock('@/lib/prisma', () => ({
 describe('listMyContributions (#1189)', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('busca só projetos concluídos em que a pessoa assumiu stack', async () => {
+  it('busca os projetos concluídos e em andamento em que a pessoa assumiu stack', async () => {
     (prisma.project.findMany as jest.Mock).mockResolvedValue([]);
 
     await listMyContributions('user-1');
@@ -20,13 +20,18 @@ describe('listMyContributions (#1189)', () => {
     expect(prisma.project.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: {
-          status: 'CONCLUIDO',
+          status: { in: ['CONCLUIDO', 'EM_ANDAMENTO'] },
           stacksTaken: { some: { userId: 'user-1' } },
         },
       })
     );
-    const { select } = (prisma.project.findMany as jest.Mock).mock.calls[0][0];
+    const { select, orderBy } = (prisma.project.findMany as jest.Mock).mock
+      .calls[0][0];
     expect(select.contributions.where).toEqual({ userId: 'user-1' });
+    // Concluídos primeiro: em andamento não tem `completedAt`.
+    expect(orderBy[0]).toEqual({
+      completedAt: { sort: 'desc', nulls: 'last' },
+    });
   });
 
   it('devolve as skills para marcar e o que a pessoa já preencheu', async () => {
@@ -34,6 +39,7 @@ describe('listMyContributions (#1189)', () => {
       {
         id: 'p1',
         name: 'TryCatch',
+        status: 'CONCLUIDO',
         skills: [
           { skill: { id: 'react', name: 'React' } },
           { skill: { id: 'css', name: 'CSS' } },
@@ -49,6 +55,7 @@ describe('listMyContributions (#1189)', () => {
       {
         id: 'p2',
         name: 'Outro',
+        status: 'CONCLUIDO',
         skills: [],
         contributions: [],
       },
@@ -60,6 +67,7 @@ describe('listMyContributions (#1189)', () => {
       {
         projectId: 'p1',
         projectName: 'TryCatch',
+        status: 'CONCLUIDO',
         availableSkills: [
           { id: 'css', name: 'CSS' },
           { id: 'react', name: 'React' },
@@ -71,6 +79,7 @@ describe('listMyContributions (#1189)', () => {
       {
         projectId: 'p2',
         projectName: 'Outro',
+        status: 'CONCLUIDO',
         availableSkills: [],
         text: null,
         skillIds: [],
@@ -84,6 +93,7 @@ describe('listMyContributions (#1189)', () => {
       {
         id: 'p1',
         name: 'TryCatch',
+        status: 'CONCLUIDO',
         skills: [{ skill: { id: 'react', name: 'React' } }],
         contributions: [
           {
@@ -98,5 +108,54 @@ describe('listMyContributions (#1189)', () => {
     const [p1] = await listMyContributions('user-1');
 
     expect(p1.skillIds).toEqual(['react']);
+  });
+
+  it('devolve o projeto em andamento sem skills para marcar e sem nada preenchido (#1194)', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([
+      {
+        id: 'p3',
+        name: 'Em produção',
+        status: 'EM_ANDAMENTO',
+        skills: [{ skill: { id: 'react', name: 'React' } }],
+        contributions: [],
+      },
+    ]);
+
+    const result = await listMyContributions('user-1');
+
+    expect(result).toEqual([
+      {
+        projectId: 'p3',
+        projectName: 'Em produção',
+        status: 'EM_ANDAMENTO',
+        availableSkills: [],
+        text: null,
+        skillIds: [],
+        updatedAt: null,
+      },
+    ]);
+  });
+
+  it('põe os concluídos antes dos em andamento, mesmo sem data de conclusão', async () => {
+    (prisma.project.findMany as jest.Mock).mockResolvedValue([
+      {
+        id: 'andamento',
+        name: 'Em produção',
+        status: 'EM_ANDAMENTO',
+        skills: [],
+        contributions: [],
+      },
+      {
+        id: 'antigo',
+        name: 'Concluído antigo',
+        status: 'CONCLUIDO',
+        skills: [],
+        contributions: [],
+      },
+    ]);
+
+    const result = await listMyContributions('user-1');
+
+    expect(result.map((p) => p.projectId)).toEqual(['antigo', 'andamento']);
   });
 });

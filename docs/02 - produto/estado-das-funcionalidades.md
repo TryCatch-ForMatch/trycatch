@@ -332,3 +332,4 @@ documento de produto novo; ao descobrir divergência.
 | 21/12/2026 | Portfólio público passa a 🟢 com a edição do `username` em Meu portfólio (#618) |
 | 24/12/2026 | Portfólio público: seção Competências com os comportamentos e as tecnologias "Na prática"; os textos publicados em seção própria (#1192) |
 | 24/12/2026 | Portfólio público: projetos concluídos e em andamento numa seção só, "Projetos em equipe", com filtro e o cartão novo (#1193) |
+| 29/12/2026 | Portfólio: contribuição no projeto escrita em Meu portfólio e exibida no cartão do projeto público (#1194) |

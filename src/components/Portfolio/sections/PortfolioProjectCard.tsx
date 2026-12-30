@@ -59,15 +59,16 @@ function ProjectDate({ project }: Readonly<{ project: PortfolioProject }>) {
 
 /**
  * Cartão de projeto do portfólio público (#1193): status em texto, data,
- * nome, descrição, as stacks da pessoa ("Atuação"), as tecnologias do
- * projeto, o tamanho da equipe e os links. O prazo nunca aparece (regra 23).
- * Nome ou tecnologia longa sem espaço quebra dentro do cartão, sem alargar
- * a página no celular.
+ * nome, descrição, as stacks da pessoa ("Atuação"), as tecnologias que ela
+ * marcou e o texto da contribuição (#1194), o tamanho da equipe e os links.
+ * O prazo nunca aparece (regra 23). Nome ou tecnologia longa sem espaço
+ * quebra dentro do cartão, sem alargar a página no celular.
  */
 export function PortfolioProjectCard({
   project,
 }: Readonly<{ project: PortfolioProject }>) {
   const completed = project.status === 'CONCLUIDO';
+  const usedSkills = completed ? (project.contribution?.skills ?? []) : [];
 
   return (
     <article className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-4 [overflow-wrap:anywhere]">
@@ -94,20 +95,40 @@ export function PortfolioProjectCard({
         </p>
       )}
 
-      {project.skills.length > 0 && (
-        <ul
-          aria-label={`Tecnologias do projeto ${project.projectName}`}
-          className="flex flex-wrap gap-1.5"
-        >
-          {project.skills.map((skill) => (
-            <li
-              key={skill}
-              className="max-w-full min-w-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground"
-            >
-              {skill}
-            </li>
-          ))}
-        </ul>
+      {/* Só as tecnologias que a pessoa marcou na contribuição, e só no
+          projeto concluído (#1194): participar de um projeto que usa uma
+          tecnologia não quer dizer ter trabalhado com ela (regra 21). */}
+      {usedSkills.length > 0 && (
+        <div className="space-y-1.5">
+          <p aria-hidden className="text-xs font-medium text-foreground">
+            Tecnologias que usou
+          </p>
+          <ul
+            aria-label={`Tecnologias que usou no projeto ${project.projectName}`}
+            className="flex flex-wrap gap-1.5"
+          >
+            {usedSkills.map((skill) => (
+              <li
+                key={skill.id}
+                className="max-w-full min-w-0 rounded-md border border-border px-2 py-0.5 text-xs text-muted-foreground"
+              >
+                {skill.name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Só com texto (#1194). */}
+      {project.contribution?.text && (
+        <div className="space-y-1 rounded-md bg-muted/50 p-3">
+          <h4 className="text-xs font-medium text-foreground">
+            Contribuição no projeto
+          </h4>
+          <p className="text-xs whitespace-pre-line text-muted-foreground">
+            {project.contribution.text}
+          </p>
+        </div>
       )}
 
       <p className="text-xs text-muted-foreground">

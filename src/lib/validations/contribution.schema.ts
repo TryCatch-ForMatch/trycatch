@@ -9,6 +9,15 @@ export const CONTRIBUTION_MESSAGES = {
 } as const;
 
 /**
+ * O texto como ele é medido e salvo: a quebra de linha do Windows (`\r\n`)
+ * vira `\n` e os espaços das pontas saem. O contador do formulário usa a
+ * mesma conta, para não mostrar um tamanho diferente do que a API mede.
+ */
+export function normalizeContributionText(value: string): string {
+  return value.replace(/\r\n?/g, '\n').trim();
+}
+
+/**
  * Texto da contribuição: escrito pela própria pessoa, sobre o que ela fez no
  * projeto. Texto simples, sem espaços nas pontas, até 400 caracteres. Aceita
  * quebra de linha, para separar parágrafos; recusa os outros caracteres de
@@ -18,7 +27,7 @@ export const contributionTextSchema = z
   .string()
   // A quebra de linha vira `\n` antes de medir: `\r\n` (Windows) conta como
   // um caractere, igual ao `\n`.
-  .transform((value) => value.replace(/\r\n?/g, '\n').trim())
+  .transform(normalizeContributionText)
   .pipe(
     z
       .string()
@@ -45,3 +54,10 @@ export const contributionInputSchema = z.object({
 });
 
 export type ContributionInput = z.infer<typeof contributionInputSchema>;
+
+/**
+ * O corpo como ele é enviado à API, antes da validação: `text` é sempre
+ * texto (vazio apaga). Não mande a saída de `contributionInputSchema`, em que
+ * o texto vazio já virou `null`: a API valida de novo e recusaria.
+ */
+export type ContributionRequest = z.input<typeof contributionInputSchema>;
