@@ -164,6 +164,20 @@ describe('ContributionsCard (#1194)', () => {
     );
   });
 
+  it('o contador não conta os espaços das pontas, como a API', async () => {
+    const user = userEvent.setup();
+    mockHook({ projects: [completed()] });
+    render(<ContributionsCard />);
+
+    const form = projectForm('Agenda Solidária');
+    await user.type(
+      within(form).getByLabelText('Sua contribuição'),
+      '  Fiz.  '
+    );
+
+    expect(within(form).getByText('4/400 caracteres')).toBeInTheDocument();
+  });
+
   it('acima de 400 caracteres, mostra o erro no campo e não chama a API', async () => {
     const user = userEvent.setup();
     const { saveContribution } = mockHook({ projects: [completed()] });

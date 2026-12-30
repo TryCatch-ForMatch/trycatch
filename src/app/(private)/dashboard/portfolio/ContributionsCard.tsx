@@ -17,6 +17,7 @@ import { getApiErrorMessage } from '@/lib/axios/get-api-error-message';
 import {
   CONTRIBUTION_MAX_LENGTH,
   contributionInputSchema,
+  normalizeContributionText,
   type ContributionInput,
 } from '@/lib/validations/contribution.schema';
 import type { MyProjectContribution } from '@/types/portfolio.types';
@@ -105,85 +106,93 @@ function ContributionForm({
   };
 
   return (
-    <form
-      onSubmit={save}
-      aria-label={`Contribuição em ${project.projectName}`}
-      className="space-y-4"
-    >
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2">
-          <Label htmlFor={textId} className="text-sm font-medium">
-            Sua contribuição
-          </Label>
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {text.length}/{CONTRIBUTION_MAX_LENGTH} caracteres
-          </span>
+    <>
+      <form
+        onSubmit={save}
+        aria-label={`Contribuição em ${project.projectName}`}
+        className="space-y-4"
+      >
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={textId} className="text-sm font-medium">
+              Sua contribuição
+            </Label>
+            <span className="text-xs text-muted-foreground tabular-nums">
+              {normalizeContributionText(text).length}/{CONTRIBUTION_MAX_LENGTH}{' '}
+              caracteres
+            </span>
+          </div>
+          <Textarea
+            id={textId}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            rows={3}
+            placeholder="Ex.: Fiz as telas de login e cadastro e os testes delas."
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? errorId : undefined}
+            className="resize-none"
+          />
+          {error && (
+            <p id={errorId} className="text-xs leading-normal text-destructive">
+              {error}
+            </p>
+          )}
         </div>
-        <Textarea
-          id={textId}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          rows={3}
-          placeholder="Ex.: Fiz as telas de login e cadastro e os testes delas."
-          aria-invalid={Boolean(error)}
-          aria-describedby={error ? errorId : undefined}
-          className="resize-none"
-        />
-        {error && (
-          <p id={errorId} className="text-xs leading-normal text-destructive">
-            {error}
-          </p>
-        )}
-      </div>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-foreground">
-          Em quais tecnologias você trabalhou?
-        </legend>
-        {project.availableSkills.length > 0 ? (
-          <ul className="flex flex-wrap gap-x-4 gap-y-2">
-            {project.availableSkills.map((skill) => (
-              <li key={skill.id}>
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={skillIds.includes(skill.id)}
-                    onChange={(event) =>
-                      toggleSkill(skill.id, event.target.checked)
-                    }
-                    className="size-4 accent-primary"
-                  />
-                  {skill.name}
-                </label>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-sm text-muted-foreground">
-            Este projeto não tem tecnologias cadastradas.
-          </p>
-        )}
-      </fieldset>
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-foreground">
+            Em quais tecnologias você trabalhou?
+          </legend>
+          {project.availableSkills.length > 0 ? (
+            <ul className="flex flex-wrap gap-x-4 gap-y-2">
+              {project.availableSkills.map((skill) => (
+                <li key={skill.id}>
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={skillIds.includes(skill.id)}
+                      onChange={(event) =>
+                        toggleSkill(skill.id, event.target.checked)
+                      }
+                      className="size-4 accent-primary"
+                    />
+                    {skill.name}
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Este projeto não tem tecnologias cadastradas.
+            </p>
+          )}
+        </fieldset>
 
-      <div className="flex flex-wrap justify-end gap-2">
-        {hasSaved && (
+        <div className="flex flex-wrap justify-end gap-2">
+          {hasSaved && (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setConfirmDelete(true)}
+              disabled={isSaving}
+              className="text-destructive hover:text-destructive"
+            >
+              <Trash aria-hidden />
+              Apagar
+            </Button>
+          )}
           <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setConfirmDelete(true)}
-            disabled={isSaving}
-            className="text-destructive hover:text-destructive"
+            type="submit"
+            variant="outline"
+            disabled={isSaving || !isDirty}
           >
-            <Trash aria-hidden />
-            Apagar
+            <Save aria-hidden />
+            {isSaving ? 'Salvando...' : 'Salvar'}
           </Button>
-        )}
-        <Button type="submit" variant="outline" disabled={isSaving || !isDirty}>
-          <Save aria-hidden />
-          {isSaving ? 'Salvando...' : 'Salvar'}
-        </Button>
-      </div>
+        </div>
+      </form>
 
+      {/* Fora do form: o diálogo não salva nada, só confirma o apagar. */}
       <ConfirmModal
         open={confirmDelete}
         onConfirm={remove}
@@ -193,7 +202,7 @@ function ContributionForm({
         confirmLabel="Apagar"
         destructive
       />
-    </form>
+    </>
   );
 }
 
