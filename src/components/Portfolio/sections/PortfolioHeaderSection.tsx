@@ -51,13 +51,13 @@ export function PortfolioHeaderSection({ data }: PortfolioHeaderSectionProps) {
       className="rounded-2xl border bg-card p-5 text-card-foreground sm:p-8"
     >
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-start">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-          <Avatar name={name} src={avatar} size="lg" className="sm:size-24" />
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-5">
+          <Avatar name={name} src={avatar} size="lg" className="md:size-24" />
 
           <div className="min-w-0 space-y-1.5">
             <h1
               id="portfolio-nome"
-              className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
+              className="text-2xl font-bold tracking-tight break-words text-foreground sm:text-3xl"
             >
               {name}
             </h1>
@@ -69,7 +69,7 @@ export function PortfolioHeaderSection({ data }: PortfolioHeaderSectionProps) {
                 <>
                   <span
                     aria-hidden
-                    className="hidden text-muted-foreground/50 sm:inline"
+                    className="hidden text-muted-foreground/50 md:inline"
                   >
                     ·
                   </span>

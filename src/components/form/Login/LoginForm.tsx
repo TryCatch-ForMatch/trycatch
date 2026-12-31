@@ -53,7 +53,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-3">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-3 px-4">
       <Card className="w-full max-w-md gap-4 px-4 py-8">
         <h1 className="mx-auto text-2xl font-bold text-primary-default">
           TryCatch
