@@ -3,6 +3,7 @@ import { AxiosError, AxiosHeaders } from 'axios';
 import { toast } from 'sonner';
 import { apiTryCatch } from '@/lib/axios/axiosTryCatch';
 import { usePortfolioSettings } from '@/hooks/api/usePortfolioSettings';
+import { portfolioKeys } from '@/hooks/api/portfolioKeys';
 import { createQueryWrapper } from './query-wrapper';
 
 jest.mock('@/lib/axios/axiosTryCatch', () => ({
@@ -212,5 +213,31 @@ describe('usePortfolioSettings', () => {
     expect(toast.error).toHaveBeenCalledWith(
       'Erro ao salvar. Tente novamente.'
     );
+  });
+
+  it('só a primeira busca vira erro; depois, uma falha mantém o formulário', async () => {
+    mockedApi.get.mockRejectedValue(new Error('rede'));
+    const { Wrapper } = createQueryWrapper();
+    const { result: first } = renderHook(() => usePortfolioSettings(), {
+      wrapper: Wrapper,
+    });
+    await waitFor(() => expect(first.current.isError).toBe(true));
+
+    mockedApi.get.mockResolvedValue({ data: apiPortfolio });
+    const { Wrapper: LoadedWrapper, queryClient } = createQueryWrapper();
+    const { result } = renderHook(() => usePortfolioSettings(), {
+      wrapper: LoadedWrapper,
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    mockedApi.get.mockRejectedValue(new Error('rede'));
+    await act(async () => {
+      await queryClient
+        .refetchQueries({ queryKey: portfolioKeys.settings() })
+        .catch(() => {});
+    });
+
+    expect(result.current.isError).toBe(false);
+    expect(result.current.form.getValues('userName')).toBe('maria');
   });
 });

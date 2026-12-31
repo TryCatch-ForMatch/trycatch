@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PortfolioTeamProjectsSection } from '@/components/Portfolio/sections/PortfolioTeamProjectsSection';
-import { formatMonthYear } from '@/components/Portfolio/sections/PortfolioProjectCard';
+import { formatMonthYear } from '@/lib/format-month-year';
 import type {
   PortfolioProject,
   PortfolioPublicResponse,
@@ -55,19 +55,13 @@ describe('PortfolioTeamProjectsSection (#1193)', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('junta concluídos e em andamento numa seção, na ordem do servidor', () => {
-    render(
-      <PortfolioTeamProjectsSection data={portfolio([doing, done, done2])} />
-    );
+  it('mostra os projetos de um status só numa lista, na ordem do servidor', () => {
+    render(<PortfolioTeamProjectsSection data={portfolio([done2, done])} />);
 
     expect(
       screen.getByRole('heading', { level: 2, name: 'Projetos em equipe' })
     ).toBeInTheDocument();
-    expect(projectNames()).toEqual([
-      'Horta Comunitária',
-      'Agenda Solidária',
-      'Banco de Livros',
-    ]);
+    expect(projectNames()).toEqual(['Banco de Livros', 'Agenda Solidária']);
   });
 
   it('não mostra projeto em busca de equipe', () => {
@@ -83,21 +77,22 @@ describe('PortfolioTeamProjectsSection (#1193)', () => {
     expect(screen.queryByText('Novo')).not.toBeInTheDocument();
   });
 
-  it('filtra por status, com a contagem em cada aba', async () => {
+  it('separa por status em duas abas, com a contagem, abrindo nos concluídos', async () => {
     const user = userEvent.setup();
     render(
       <PortfolioTeamProjectsSection data={portfolio([doing, done, done2])} />
     );
 
+    const tablist = screen.getByRole('tablist', { name: 'Filtrar projetos' });
     expect(
-      screen.getByRole('tablist', { name: 'Filtrar projetos' })
-    ).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'Todos (3)' })).toHaveAttribute(
+      within(tablist)
+        .getAllByRole('tab')
+        .map((tab) => tab.textContent)
+    ).toEqual(['Concluídos (2)', 'Em andamento (1)']);
+    expect(screen.getByRole('tab', { name: 'Concluídos (2)' })).toHaveAttribute(
       'aria-selected',
       'true'
     );
-
-    await user.click(screen.getByRole('tab', { name: 'Concluídos (2)' }));
     expect(projectNames()).toEqual(['Agenda Solidária', 'Banco de Livros']);
 
     await user.click(screen.getByRole('tab', { name: 'Em andamento (1)' }));
@@ -108,14 +103,13 @@ describe('PortfolioTeamProjectsSection (#1193)', () => {
     const user = userEvent.setup();
     render(<PortfolioTeamProjectsSection data={portfolio([doing, done])} />);
 
-    await user.click(screen.getByRole('tab', { name: 'Todos (2)' }));
+    await user.click(screen.getByRole('tab', { name: 'Concluídos (1)' }));
     await user.keyboard('{ArrowRight}');
 
-    expect(screen.getByRole('tab', { name: 'Concluídos (1)' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
-    expect(projectNames()).toEqual(['Agenda Solidária']);
+    expect(
+      screen.getByRole('tab', { name: 'Em andamento (1)' })
+    ).toHaveAttribute('aria-selected', 'true');
+    expect(projectNames()).toEqual(['Horta Comunitária']);
   });
 
   it('sem os dois status, não mostra o filtro', () => {
@@ -125,7 +119,7 @@ describe('PortfolioTeamProjectsSection (#1193)', () => {
     expect(projectNames()).toHaveLength(2);
   });
 
-  it('mostra status, atuação, tecnologias e equipe no cartão', () => {
+  it('mostra status, atuação, as tecnologias que a pessoa usou e equipe no cartão', () => {
     render(
       <PortfolioTeamProjectsSection
         data={portfolio([
@@ -134,7 +128,13 @@ describe('PortfolioTeamProjectsSection (#1193)', () => {
               { stackId: 's1', stackName: 'Frontend' },
               { stackId: 's2', stackName: 'Design' },
             ],
-            skills: ['Next.js', 'React'],
+            skills: ['CSS', 'Next.js', 'React'],
+            contribution: {
+              skills: [
+                { id: 'next', name: 'Next.js' },
+                { id: 'react', name: 'React' },
+              ],
+            },
             teamSize: 4,
           }),
         ])}
@@ -144,15 +144,46 @@ describe('PortfolioTeamProjectsSection (#1193)', () => {
     const card = screen.getByRole('article');
     expect(within(card).getByText('Concluído')).toBeInTheDocument();
     expect(card).toHaveTextContent('Atuação: Frontend, Design');
+    expect(within(card).getByText('Tecnologias que usou')).toBeInTheDocument();
     const skills = within(card).getByRole('list', {
-      name: 'Tecnologias do projeto Agenda Solidária',
+      name: 'Tecnologias que usou no projeto Agenda Solidária',
     });
     expect(
       within(skills)
         .getAllByRole('listitem')
         .map((item) => item.textContent)
     ).toEqual(['Next.js', 'React']);
+    // As tecnologias do projeto que a pessoa não marcou não aparecem.
+    expect(within(card).queryByText('CSS')).not.toBeInTheDocument();
     expect(card).toHaveTextContent('Equipe: 4 pessoas');
+  });
+
+  it('sem tecnologia marcada, o cartão não mostra tecnologias (#1194)', () => {
+    render(
+      <PortfolioTeamProjectsSection
+        data={portfolio([project({ skills: ['CSS', 'React'] })])}
+      />
+    );
+
+    expect(screen.queryByText('Tecnologias que usou')).not.toBeInTheDocument();
+    expect(screen.queryByText('CSS')).not.toBeInTheDocument();
+  });
+
+  it('projeto em andamento não mostra tecnologias (#1194)', () => {
+    render(
+      <PortfolioTeamProjectsSection
+        data={portfolio([
+          project({
+            status: 'EM_ANDAMENTO',
+            skills: ['React'],
+            contribution: { skills: [{ id: 'react', name: 'React' }] },
+          }),
+        ])}
+      />
+    );
+
+    expect(screen.queryByText('Tecnologias que usou')).not.toBeInTheDocument();
+    expect(screen.queryByText('React')).not.toBeInTheDocument();
   });
 
   it('equipe de uma pessoa fica no singular', () => {
@@ -208,5 +239,43 @@ describe('datas no cartão do projeto (#1148, #1188)', () => {
   it('usa o mês de Brasília, mesmo perto da virada do mês', () => {
     expect(formatMonthYear('2026-04-01T02:00:00.000Z')).toBe('Mar/2026');
     expect(formatMonthYear('2026-12-15T12:00:00.000Z')).toBe('Dez/2026');
+  });
+
+  it('mostra a contribuição escrita pela pessoa, com as quebras de linha (#1194)', () => {
+    render(
+      <PortfolioTeamProjectsSection
+        data={portfolio([
+          project({
+            contribution: {
+              text: 'Fiz o login.\nE os testes.',
+              skills: [{ id: 'react', name: 'React' }],
+            },
+          }),
+        ])}
+      />
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 4, name: 'Contribuição no projeto' })
+    ).toBeInTheDocument();
+    const text = screen.getByText(/Fiz o login\./);
+    expect(text.textContent).toBe('Fiz o login.\nE os testes.');
+    expect(text).toHaveClass('whitespace-pre-line');
+  });
+
+  it('sem texto, não mostra o bloco de contribuição, mesmo com skills marcadas', () => {
+    render(
+      <PortfolioTeamProjectsSection
+        data={portfolio([
+          project({
+            contribution: { skills: [{ id: 'react', name: 'React' }] },
+          }),
+        ])}
+      />
+    );
+
+    expect(
+      screen.queryByText('Contribuição no projeto')
+    ).not.toBeInTheDocument();
   });
 });
