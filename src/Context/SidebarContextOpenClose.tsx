@@ -4,19 +4,24 @@ import { useState, createContext, ReactNode, useContext } from 'react';
 type SidebarContextType = {
   isOpen: boolean;
   toggleSidebar: () => void;
+  isMobileOpen: boolean;
+  setIsMobileOpen: (open: boolean) => void;
 };
 
 const SidebarContext = createContext<SidebarContextType | null>(null);
 
 export function SidebarProvider({ children }: { children: ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   function toggleSidebar() {
     setIsOpen(!isOpen);
-    console.log(isOpen);
   }
+
   return (
-    <SidebarContext.Provider value={{ isOpen, toggleSidebar }}>
+    <SidebarContext.Provider
+      value={{ isOpen, toggleSidebar, isMobileOpen, setIsMobileOpen }}
+    >
       {children}
     </SidebarContext.Provider>
   );
