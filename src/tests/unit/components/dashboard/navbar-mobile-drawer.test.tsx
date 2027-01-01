@@ -106,7 +106,9 @@ describe('Navbar — gaveta mobile (#1118)', () => {
     fireEvent.click(trigger);
 
     const dialog = await screen.findByRole('dialog');
-    fireEvent.click(within(dialog).getByRole('button', { name: /close/i }));
+    fireEvent.click(
+      within(dialog).getByRole('button', { name: /fechar menu/i })
+    );
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveAttribute('aria-expanded', 'false');

@@ -196,11 +196,10 @@ export function Navbar() {
       </aside>
 
       {/* Mobile: gaveta controlada pelo botão no cabeçalho */}
-      {/* Mobile: gaveta controlada pelo botão no cabeçalho */}
       <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
         <SheetContent
           side="left"
-          className="flex w-60 flex-col justify-between bg-background px-4 py-6 sm:max-w-[240px]"
+          className="flex w-60 flex-col justify-between overflow-y-auto bg-background px-4 py-6 sm:max-w-[240px]"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             document
