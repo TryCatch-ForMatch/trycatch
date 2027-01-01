@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { useSidebar } from '@/Context/SidebarContextOpenClose';
 import { useMe } from '@/hooks/api/useMe';
@@ -49,16 +50,19 @@ function NavLink({
   item,
   isActive,
   isCollapsed,
+  onNavigate,
 }: {
   item: NavItem;
   isActive: boolean;
   isCollapsed: boolean;
+  onNavigate?: () => void;
 }) {
   const Icon = item.icon;
 
   return (
     <Link
       href={item.href}
+      onClick={onNavigate}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
         'flex items-center gap-2',
@@ -74,24 +78,22 @@ function NavLink({
   );
 }
 
-export function Navbar() {
-  // Mesma origem da página de perfil: ao salvar o perfil, a barra lateral
-  // se atualiza junto, sem esperar um novo login.
+function SidebarContent({
+  isCollapsed,
+  onNavigate,
+}: {
+  isCollapsed: boolean;
+  onNavigate?: () => void;
+}) {
   const { user } = useMe();
   const pathname = usePathname();
 
-  const { isOpen: isCollapsed, toggleSidebar } = useSidebar();
-
   return (
-    <aside
-      className={cn(
-        'sticky top-0 flex h-screen flex-col justify-between bg-background px-4 py-6 shadow-sm transition-[width] duration-300',
-        isCollapsed ? 'w-20' : 'w-60'
-      )}
-    >
+    <>
       <div>
         <Link
           href="/dashboard"
+          onClick={onNavigate}
           aria-label="Ir para a página dashboard"
           className={isCollapsed ? 'hidden' : 'block'}
         >
@@ -107,11 +109,10 @@ export function Navbar() {
 
         <Link
           href="/dashboard/profile"
+          onClick={onNavigate}
           aria-label={user ? undefined : 'Meu perfil'}
           className="mt-8 mb-8 flex items-center gap-3"
         >
-          {/* Com a pessoa carregada: foto ou iniciais (#1211). Antes disso,
-              o ícone genérico. */}
           {user ? (
             <Avatar name={user.name} src={user.avatar} size="md" />
           ) : (
@@ -139,6 +140,7 @@ export function Navbar() {
                   item={item}
                   isActive={pathname === item.href}
                   isCollapsed={isCollapsed}
+                  onNavigate={onNavigate}
                 />
               </li>
             ))}
@@ -146,28 +148,75 @@ export function Navbar() {
         </nav>
       </div>
 
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={toggleSidebar}
-        aria-label={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
-        aria-expanded={!isCollapsed}
-        className="absolute top-40 left-full -translate-x-1/2 -translate-y-1/2 rounded-full p-2"
-      >
-        {isCollapsed ? (
-          <ChevronLeft aria-hidden size={20} />
-        ) : (
-          <ChevronRight aria-hidden size={20} />
-        )}
-      </Button>
-
       <div className="text-sm">
         <NavLink
           item={faqItem}
           isActive={pathname === faqItem.href}
           isCollapsed={isCollapsed}
+          onNavigate={onNavigate}
         />
       </div>
-    </aside>
+    </>
+  );
+}
+
+export function Navbar() {
+  const {
+    isOpen: isCollapsed,
+    toggleSidebar,
+    isMobileOpen,
+    setIsMobileOpen,
+  } = useSidebar();
+
+  return (
+    <>
+      {/* Desktop: barra lateral fixa e recolhível */}
+      <aside
+        className={cn(
+          'sticky top-0 hidden h-screen flex-col justify-between bg-background px-4 py-6 shadow-sm transition-[width] duration-300 md:flex',
+          isCollapsed ? 'w-20' : 'w-60'
+        )}
+      >
+        <SidebarContent isCollapsed={isCollapsed} />
+
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={toggleSidebar}
+          aria-label={isCollapsed ? 'Expandir menu' : 'Recolher menu'}
+          aria-expanded={!isCollapsed}
+          className="absolute top-40 left-full -translate-x-1/2 -translate-y-1/2 rounded-full p-2"
+        >
+          {isCollapsed ? (
+            <ChevronLeft aria-hidden size={20} />
+          ) : (
+            <ChevronRight aria-hidden size={20} />
+          )}
+        </Button>
+      </aside>
+
+      {/* Mobile: gaveta controlada pelo botão no cabeçalho */}
+      {/* Mobile: gaveta controlada pelo botão no cabeçalho */}
+      <Sheet open={isMobileOpen} onOpenChange={setIsMobileOpen}>
+        <SheetContent
+          side="left"
+          className="flex w-60 flex-col justify-between bg-background px-4 py-6 sm:max-w-[240px]"
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            document
+              .querySelector<HTMLButtonElement>(
+                'button[aria-label="Abrir menu"]'
+              )
+              ?.focus();
+          }}
+        >
+          <SheetTitle className="sr-only">Menu de navegação</SheetTitle>
+          <SidebarContent
+            isCollapsed={false}
+            onNavigate={() => setIsMobileOpen(false)}
+          />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

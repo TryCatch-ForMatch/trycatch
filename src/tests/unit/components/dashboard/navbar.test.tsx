@@ -13,7 +13,12 @@ jest.mock('next/navigation', () => ({
 }));
 
 jest.mock('@/Context/SidebarContextOpenClose', () => ({
-  useSidebar: () => ({ isOpen: false, toggleSidebar: jest.fn() }),
+  useSidebar: () => ({
+    isOpen: false,
+    toggleSidebar: jest.fn(),
+    isMobileOpen: false,
+    setIsMobileOpen: jest.fn(),
+  }),
 }));
 
 const mockedGet = apiTryCatch.get as jest.Mock;

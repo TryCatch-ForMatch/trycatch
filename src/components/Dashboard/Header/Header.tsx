@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProjectsCount } from '@/hooks/api/useProjects';
-import { Clock, Check, Ellipsis, LogOut } from 'lucide-react';
+import { Clock, Check, Ellipsis, LogOut, Menu } from 'lucide-react';
 import { useSidebar } from '@/Context/SidebarContextOpenClose';
 
 function ProjectStat({
@@ -38,13 +38,29 @@ function ProjectStat({
 
 export function DashboardHeader() {
   const { counts, isLoading: isProjectsLoading } = useProjectsCount();
-  const { isOpen } = useSidebar();
+  const { isOpen, isMobileOpen, setIsMobileOpen } = useSidebar();
 
   return (
     <header
-      className={`fixed top-0 right-0 z-50 flex items-center justify-between p-4 py-5 shadow-sm ${isOpen ? 'left-20 w-[calc(100%-80px)]' : 'left-60 w-[calc(100%-240px)]'} bg-background`}
+      className={`fixed top-0 right-0 left-0 z-50 flex w-full items-center justify-between bg-background p-4 py-5 shadow-sm ${
+        isOpen
+          ? 'md:left-20 md:w-[calc(100%-80px)]'
+          : 'md:left-60 md:w-[calc(100%-240px)]'
+      }`}
     >
       <div className="flex items-center gap-10">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => setIsMobileOpen(true)}
+          aria-label="Abrir menu"
+          aria-expanded={isMobileOpen}
+          className="shrink-0 md:hidden"
+        >
+          <Menu aria-hidden className="size-5" />
+        </Button>
+
         <ProjectStat
           icon={Check}
           text="Finalizados"
